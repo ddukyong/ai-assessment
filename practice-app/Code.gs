@@ -2,7 +2,8 @@
  * 서·논술형 AI 설계 실습 서버 (Google Apps Script)
  * - 연수 참여자가 만든 설계안을 스프레드시트 '설계안' 시트에 한 사람당 한 줄로 저장
  * - 같은 연수 코드 + 이름 + 비밀번호(숫자 4자리)로 다른 기기에서 이어서 할 수 있음
- * - 스프레드시트의 [확장 프로그램 > Apps Script]에 이 파일 전체를 붙여 넣고 웹 앱으로 배포
+ * - 스프레드시트의 [확장 프로그램 > Apps Script]에 이 파일과 index.html을 넣고 웹 앱으로 배포
+ * - 배포 주소(…/exec)가 곧 참여자에게 나눠 줄 앱 링크
  */
 
 /* ===== 연수 담당자가 바꾸는 곳 ===== */
@@ -15,7 +16,19 @@ const HEAD = ["저장 시각", "연수 코드", "이름", "학교급·학년·�
   "채점기준", "예시답안", "채점기준 수정", "AI 활용 안내문", "피드백(교사 확정)", "확인값", "데이터1", "데이터2", "데이터3", "데이터4"];
 const KEY_COL = 15, DATA_COL = 16, CHUNK = 45000, CELL_MAX = 45000;
 
-function doGet(){ return out_({ ok:true, msg:"서·논술형 AI 설계 실습 서버가 작동 중입니다." }); }
+/* 웹 앱 주소로 들어오면 실습 앱 화면(같은 프로젝트의 index.html)을 보여 줌 */
+function doGet(){
+  return HtmlService.createHtmlOutputFromFile("index")
+    .setTitle("서·논술형 AI 설계 실습")
+    .addMetaTag("viewport", "width=device-width, initial-scale=1")
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+/* 앱 화면이 google.script.run으로 부르는 함수 */
+function apiCall(p){
+  try { return handle_(p); }
+  catch(err){ return { ok:false, error:String(err && err.message || err) }; }
+}
 
 function doPost(e){
   let r;

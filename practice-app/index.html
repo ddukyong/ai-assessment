@@ -227,6 +227,8 @@ td input[type=text],td select{min-width:110px}
 const SERVER_URL = "";        // Apps Script 웹 앱 주소(…/exec). 비워 두면 이 브라우저에만 저장됨
 const COURSE_CODE_HINT = "";  // 연수 코드를 미리 채워 두려면 입력 (Code.gs의 COURSE_CODES와 같게)
 /* ================================== */
+const IN_GAS = typeof google !== "undefined" && !!(google.script && google.script.run);   // Apps Script 웹 앱으로 열렸는지
+const HAS_SERVER = IN_GAS || !!SERVER_URL;
 
 const KEY = "seonon-ai-lab-v1";
 const $ = id => document.getElementById(id);
@@ -622,12 +624,15 @@ const sheetSummary = () => {
     rubric:S.s3.final, model:S.s4.final, fix:S.s4.fix, notice:S.s5.final || notice(), feedback:S.s6.final };
 };
 async function api(action, extra = {}){
-  const r = await fetch(SERVER_URL, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(Object.assign({ action }, login, extra)) });
-  const j = await r.json(); if (!j.ok) throw new Error(j.error || "저장하지 못했어요.");
+  const p = Object.assign({ action }, login, extra);
+  const j = IN_GAS
+    ? await new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(e => no(new Error("Failed to fetch"))).apiCall(p))
+    : await (await fetch(SERVER_URL, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(p) })).json();
+  if (!j.ok) throw new Error(j.error || "저장하지 못했어요.");
   return j;
 }
 async function saveSheet(){
-  if (!login || !SERVER_URL) return;
+  if (!login || !HAS_SERVER) return;
   clearTimeout(saveTimer); setStatus("시트에 저장하는 중…");
   const data = JSON.parse(JSON.stringify(S)); data.s6.ans = "";   // 학생 답안은 시트에 보내지 않음
   try { await api("save", { data, summary:sheetSummary() }); dirty = false;
@@ -637,7 +642,7 @@ async function saveSheet(){
 function syncUI(){
   $("btnSave").hidden = !login;
   $("btnLogin").textContent = login ? "연결 바꾸기" : "시트에 연결";
-  if (!SERVER_URL) { $("btnLogin").hidden = true; setStatus("이 브라우저에 자동 저장 중"); }
+  if (!HAS_SERVER) { $("btnLogin").hidden = true; setStatus("이 브라우저에 자동 저장 중"); }
   else if (login) setStatus(`${login.name} · 시트 연결됨`, "ok");
 }
 $("btnLogin").onclick = () => { $("lgCode").value = login?.code || COURSE_CODE_HINT; $("lgName").value = login?.name || ""; $("lgPin").value = ""; $("lgMsg").textContent = ""; $("loginModal").hidden = false; $("lgCode").focus(); };
