@@ -1253,7 +1253,8 @@ function parseRub(t){
     if (/^\[.*채점.*\]$/.test(l)) return;
     if ((m = l.match(/^(?:\d+[.)]\s*)?(.+?)\s*[(（]\s*(\d+)\s*점\s*[)）]\s*$/)) && !/^\d+\s*점/.test(l)) { cur = { name:m[1].trim(), pts:+m[2], levels:[] }; out.elems.push(cur); return; }
     if ((m = l.match(/^(\d+)\s*점\s*([^:：]*)[:：]\s*(.+)$/)) && cur) { cur.levels.push({ sc:+m[1], lab:m[2].trim(), text:m[3].trim() }); return; }
-    if (/^※/.test(l) || /0점|감점|처리/.test(l)) { out.notes.push(l.replace(/^※\s*/, "")); cur = null; return; }
+    if (/0점|감점|처리|유의|미준수|지키지/.test(l) && !/설계 참고|구성 참고|배정하였|배점을 배정/.test(l)) { out.notes.push(l.replace(/^※\s*/, "")); cur = null; return; }
+    if (/^※/.test(l)) { cur = null; return; }   // 설계 설명 같은 다른 ※ 줄은 처리 기준이 아님
   });
   return out;
 }
