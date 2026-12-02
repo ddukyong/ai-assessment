@@ -337,6 +337,32 @@ details.att .btn{margin-bottom:8px}
 .padd{font:inherit;font-size:13px;color:#c3303b;background:none;border:1px dashed #e0b9bc;border-radius:6px;padding:3px 10px;margin:4px 0 2px;cursor:pointer}
 .padd:hover{background:#fbe9ea}
 .pfix{margin-top:12px}
+/* 3단계 채점기준표 */
+.rpaper{background:#fffdf8;color:#1a2330;border:1px solid #e4dccb;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.06);padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.rtw{overflow-x:auto}
+.rtbl{border-collapse:collapse;width:100%;font-size:14px;line-height:1.6}
+.rtbl th{background:#f3ecdd;border:1px solid #d9d0bd;padding:6px 8px;font-size:13px;white-space:nowrap}
+.rtbl td{border:1px solid #d9d0bd;padding:6px 8px;vertical-align:top}
+.rtbl td.rel{width:26%;min-width:150px;background:#fbf7ee}
+.rtbl td.rsc{white-space:nowrap;text-align:center;width:72px}
+.rtbl td.rsc small{display:block;color:#8a8270}
+.relno{font-weight:700;color:#8a8270;font-size:12px}
+.rpts{font-size:13px;color:#5a6575}
+.rtbl tr.rdropped td{color:#a7a39a}
+.rtbl tr.rdropped .rbody,.rdropped>.rbody{text-decoration:line-through}
+.rbody{outline:none;border-radius:4px;cursor:text}
+.rbody:focus{background:#fff;box-shadow:0 0 0 2px #c3303b}
+.rbody.redited{color:#c3303b}
+.rbody:empty::before{content:attr(data-ph);color:#b9b1a0}
+.rorig{display:block;font-size:12px;color:#a7a39a;text-decoration:line-through}
+.rauto{font-size:11.5px;color:#9a5a00;background:#fbf0dc;border-radius:4px;padding:0 5px;margin-left:4px}
+.rtools{display:inline-flex;gap:4px;margin-top:4px}
+.rtools button{font:inherit;border:1px solid #d8dde5;background:#fff;color:#5a6575;border-radius:6px;font-size:12px;padding:1px 8px;cursor:pointer}
+.rtools button.x:hover{border-color:#c3303b;color:#c3303b}
+.rnote{font-size:13px;color:#5a6575;background:#fbf7ee}
+.rnotes{font-size:13.5px;display:flex;flex-direction:column;gap:2px}
+.rnotes>div.rdropped .rbody{text-decoration:line-through;color:#a7a39a}
+.radd-l{font-size:13.5px;color:#c3303b}
 .petc{margin-top:12px}
 
 @media (max-width:560px){ .cand-a{grid-template-columns:minmax(0,1fr)} }
@@ -498,7 +524,7 @@ const blank = () => ({
   custom:[],
   s1:{ ai:"", final:"", judge:{} },
   s2:{ type:"논술형", cmode:"AI가 제안", situation:"", data:"", points:"", length:"", ai:"", q:"", d:"", c:"", judge:{}, link:{}, add:[], order:{}, etc:"" },
-  s3:{ mode:"분석적", n:"3", ai:"", final:"", judge:{} },
+  s3:{ mode:"분석적", n:"3", ai:"", final:"", judge:{}, add:[], etc:"" },
   s4:{ ai:"", rows:[{},{},{},{},{}], grades:{}, open:false, key:"", final:"", fix:"" },
   s5:{ rows:H5(), mark:true, honest:false, self:true, ai:"", final:"" },
   s6:{ ans:"", n:"2", len:"300자", ai:"", final:"" },
@@ -1082,7 +1108,9 @@ ${v("s0.std","성취기준")}
 1. (채점 요소) (○점)
    ○점 (수준): (답안에 있어야 할 내용)
    ○점 (수준): …
+   0점: (답안에 무엇이 없을 때 0점인지)
 2. …
+채점 요소마다 0점 수준까지 쓰세요.
 마지막에 '채점 시 유의점'으로 0점 처리 기준과 형식·분량 조건을 지키지 못한 답안 처리 방법을 한두 줄로 쓰세요.`,
   4: () => `아래 문항과 채점기준으로 가채점 연습 자료를 만들어 주세요. 교사가 가상 답안을 먼저 직접 채점한 뒤 AI 채점과 비교할 거예요.
 
@@ -1388,8 +1416,6 @@ function parseCands(t){
   });
   return out;
 }
-const STOP = new Set("사례 사례의 분석 분석하기 설명 설명하기 제안 제안하기 방안 비교 비교하기 적용 적용하여 기준 문제 해결 해결하기 위한 구체적인 구체적 관련 관련하여 근거 근거하여 조사한 조사 자료 직접 대상 특징 이유 의미 요구되는 만들기 사회 학생 내용 실질적 다양한 바탕으로 통해 대한 따른 위해 정의로운 정의의".split(" "));
-const stem = w => w.replace(/(으로|에서|에게|와|과|의|을|를|이|가|은|는|에|로|하기|하여|하고|한|적인|적)$/, "");
 const judgeCard = n => card(n, "후보마다 판단하기", `<div class="qs"><b>판단 질문</b><ol><li>성취기준을 가르치려고 <b>수업에서 다룬 내용</b>인가?</li><li><b>서·논술형이어야만</b> 볼 수 있나? (선택형·단답형으로도 되면 삭제하거나 비교·적용으로 변경)</li><li>다른 후보와 <b>겹치지</b> 않나?</li></ol></div>
   <div id="judgeList"></div>
   <div class="nav"><span class="hint">유지·변경한 후보만 확정 칸으로 옮겨요. 변경한 후보는 고친 문장이 들어가요.</span><button class="btn primary" type="button" data-judge-apply>유지·변경한 후보를 확정 칸으로</button></div>`);
@@ -1733,8 +1759,9 @@ function parseRub(t){
     if (/^\[.*채점.*\]$/.test(l)) return;
     if ((m = l.match(/^(?:\d+[.)]\s*)?(.+?)\s*[(（]\s*(\d+)\s*점\s*[)）]\s*$/)) && !/^\d+\s*점/.test(l)) { cur = { name:m[1].trim(), pts:+m[2], levels:[] }; out.elems.push(cur); return; }
     if ((m = l.match(/^(\d+)\s*점\s*([^:：]*)[:：]\s*(.+)$/)) && cur) { cur.levels.push({ sc:+m[1], lab:m[2].trim(), text:m[3].trim() }); return; }
-    if (/0점|감점|처리|유의|미준수|지키지/.test(l) && !/설계 참고|구성 참고|배정하였|배점을 배정/.test(l)) { out.notes.push(l.replace(/^※\s*/, "")); cur = null; return; }
-    if (/^※/.test(l)) { cur = null; return; }   // 설계 설명 같은 다른 ※ 줄은 처리 기준이 아님
+    if (/^※/.test(l) && cur && !/설계 참고|구성 참고|배정하였|배점을 배정/.test(l)) { (cur.notes ||= []).push(l.replace(/^※\s*/, "")); return; }   // 채점 요소 안의 ※ 줄은 그 요소의 주석
+    if (/0점|감점|처리|유의|미준수|지키지/.test(l) && !/설계 참고|구성 참고|배정하였|배점을 배정/.test(l) && !/^채점\s*시\s*유의점\s*[:：]?\s*$/.test(l)) { out.notes.push(l.replace(/^※\s*|^[-·•]\s*/g, "")); cur = null; return; }
+    if (/^※/.test(l) || /^채점\s*시\s*유의점/.test(l)) { cur = null; return; }   // 설계 설명 같은 다른 ※ 줄은 처리 기준이 아님
   });
   return out;
 }
@@ -1742,7 +1769,7 @@ function parseRub(t){
 const SIM_L = ["A", "B", "C", "D", "E"];
 function simElems(){
   const r = parseRub(S.s3.final);
-  if (r.elems.length) return r.elems.map(e => ({ name:e.name, pts:e.pts, scores:[...new Set(e.levels.map(v => v.sc))].sort((a, b) => b - a) }));
+  if (r.elems.length) return r.elems.map(e => ({ name:e.name, pts:e.pts, scores:[...new Set(e.levels.map(v => v.sc).concat(0))].sort((a, b) => b - a) }));
   const tot = parseInt(S.s2.points, 10);
   return tot ? [{ name:"총점", pts:tot, scores:[] }] : [];
 }
@@ -1809,69 +1836,127 @@ function drawSim(){
     <div class="tbl-wrap"><table class="simtbl"><thead><tr><th>답안</th>${es.map(e => `<th>${esc(e.name)}</th>`).join("")}<th>합계</th><th>AI가 그렇게 본 까닭</th></tr></thead><tbody>${rows}</tbody></table></div>` +
     (p.model ? `<details class="ex" open><summary>AI가 쓴 수준별 예시답안</summary><div class="exbody"><pre>${esc(p.model)}</pre></div></details>` : "");
 }
-const elemText = e => `${e.name} (${e.pts}점)\n` + e.levels.map(v => `${v.sc}점 ${v.lab}: ${v.text}`).join("\n");
-const VAGUE = ["충분히", "적절히", "적절하게", "잘 ", "구체적으로", "믿을 만한", "타당하게", "우수하게", "뛰어나게", "다소", "어느 정도"];
-const tok = t => (String(t).match(/[가-힣A-Za-z]{2,}/g) || []).filter(w => !STOP.has(w) && !STOP.has(stem(w))).map(w => w.slice(0, 2)).filter(w => !["하기","있는","모두","것을","하고","에서","으로"].includes(w));
-function elemMatch(e){
-  const lines = String(S.s1.final || "").split("\n").map(x => x.trim()).filter(Boolean);
-  if (!lines.length) return -1;
-  const freq = {}; lines.forEach(l => new Set(tok(l)).forEach(w => freq[w] = (freq[w] || 0) + 1));
-  const common = w => freq[w] > lines.length / 2;
-  const et = new Set(tok(e.name + " " + e.levels.map(v => v.text).join(" ")));
-  let best = -1, bs = 0; lines.forEach((l, i) => { const sc = [...new Set(tok(l))].filter(w => !common(w) && et.has(w)).length; if (sc > bs) { bs = sc; best = i; } });
-  return best;
-}
-function rubFlags(e){
-  const f = [];
-  if (elemMatch(e) < 0 && S.s1.final) f.push(FW("평가 요소에 없는 요소예요"));
-  const sc = e.levels.map(v => v.sc).sort((a, b) => b - a), gaps = sc.slice(1).map((x, i) => sc[i] - x);
-  if (gaps.length && gaps.some(g => g !== gaps[0])) f.push(FW(`점수 간격이 고르지 않아요 (${sc.join("·")})`));
-  if (sc.length && sc[0] !== e.pts) f.push(FW(`가장 높은 수준(${sc[0]}점)이 배점(${e.pts}점)과 달라요`));
-  if (!e.levels.length) f.push(FW("수준별 기준이 없어요"));
-  const vg = VAGUE.filter(w => e.levels.some(v => v.text.includes(w.trim())));
-  if (vg.length) f.push(FW(`채점자마다 다르게 읽힐 말: ${vg.map(x => x.trim()).join(", ")}`));
-  return f;
-}
-const rubCard = n => card(n, "채점 요소마다 판단하기", `<div class="qs"><b>판단 질문</b><ol><li>채점 요소가 평가 요소와 <b>하나씩</b> 맞는가?</li><li>수준마다 <b>답안에 무엇이 있어야 하는지</b>가 보이는가?</li><li>수준 사이 점수 간격이 <b>고른가</b>?</li></ol></div>
+/* 3단계 채점기준표: AI 초안을 표로 보여 주고(시험지처럼) 칸을 눌러 바로 고치거나 채점 요소를 뺌. 0점 수준이 없으면 자동으로 한 줄 넣음.
+   저장: S.s3.judge[key] = { src, text, drop } (key: e0 이름, e0p 배점, e0s1 점수, e0l1 수준 내용, e0z 0점 내용, e0n0 요소 ※, n0 유의점), S.s3.add, S.s3.etc */
+const rubCard = n => card(n, "채점기준표로 보고 다듬기", `<p class="hint">AI 초안을 <b>채점기준표</b>로 보여 줘요. 괜찮으면 그냥 두고, 고칠 곳은 <b>칸을 눌러 바로 고치고</b>, 필요 없는 채점 요소나 유의점은 <b>빼기</b>를 눌러요. 0점 수준이 없으면 자동으로 넣어 둬요.</p>
   <div id="rubList"></div>
-  <div class="nav"><span class="hint">그대로 쓰기·고치기만 아래 확정 칸으로 옮겨요.</span><button class="btn primary" type="button" data-rub-apply>고른 내용을 확정 칸으로</button></div>`);
-function rubPart(key, title, bodyHtml, flagsNow, editText, flagFn, picks){
-  const j = S.s3.judge[key] || {}, ro = PREVIEW ? " disabled" : "";
-  const after = j.pick === "edit" ? flagFn(j.text || editText) : null;
-  return `<div class="cand${j.pick ? " " + j.pick : ""}"><div class="cand-h"><span class="code">${esc(title)}</span><span class="ct">${bodyHtml}</span></div>
-    ${flagsNow.length ? `<div class="flags">${flagsNow.join("")}</div>` : ""}
-    <div class="cand-a"><div class="seg">${picks.map(([k, t]) => `<label><input type="radio" name="rp${key}" data-rpick="${key}" value="${k}"${j.pick === k ? " checked" : ""}${ro}>${t}</label>`).join("")}</div>
-    <input type="text" aria-label="${esc(title)} 판단 이유" data-rreason="${key}" value="${esc(j.reason || "")}" placeholder="이유 한 줄"${PREVIEW ? " readonly" : ""}></div>
-    ${j.pick === "edit" ? `<textarea class="final" rows="${Math.min(8, editText.split("\n").length + 1)}" aria-label="${esc(title)} 고친 내용" data-rtext="${key}"${PREVIEW ? " readonly" : ""}>${esc(j.text || editText)}</textarea>
-      <div class="flags">${after.length ? after.join("") : FO("고친 내용: 걸리는 곳 없음")}</div>` : ""}</div>`;
+  <div class="nav"><span class="hint" id="rubSum"></span><button class="btn primary" type="button" data-rub-apply>이대로 확정 칸으로</button></div>`);
+function rubSync(r){
+  const J = S.s3.judge ||= {}, sig = JSON.stringify(r);
+  Object.keys(J).forEach(k => { if (J[k] && J[k].pick !== undefined) delete J[k]; });
+  if (S.s3.src !== sig) { if (S.s3.src !== undefined) { S.s3.judge = {}; S.s3.add = []; S.s3.etc = ""; } S.s3.src = sig; }
 }
+const rv = (k, t) => { const j = (S.s3.judge || {})[k] || {}; return j.text != null ? j.text : t; };
+const rdrop = k => !!((S.s3.judge || {})[k] || {}).drop;
+/* 지금 보이는 채점기준(고친 칸 반영, 0점 자동 줄 포함) */
+function rubNow(){
+  const r = parseRub(S.s3.ai);
+  return { r, elems:r.elems.map((e, i) => {
+    const k = "e" + i, lv = e.levels.map((v, n) => ({ ks:`${k}s${n}`, kl:`${k}l${n}`, sc:rv(`${k}s${n}`, String(v.sc)), lab:v.lab, text:rv(`${k}l${n}`, v.text), o:v }));
+    const zero = e.levels.some(v => v.sc === 0) ? null : { kl:k + "z", sc:"0", lab:"", text:rv(k + "z", "해당 내용이 없음"), auto:true };
+    return { k, i, drop:rdrop(k), name:rv(k, e.name), pts:rv(k + "p", String(e.pts)), lv, zero, notes:(e.notes || []).map((t, n) => ({ k:`${k}n${n}`, text:rv(`${k}n${n}`, t), o:t, drop:rdrop(`${k}n${n}`) })), o:e };
+  }), notes:r.notes.map((t, n) => ({ k:"n" + n, text:rv("n" + n, t), o:t, drop:rdrop("n" + n) })) };
+}
+const rcell = (k, text, orig, o = {}) => {
+  const edited = orig != null && text !== orig;
+  return `<span class="rbody${edited ? " redited" : ""}${o.cls ? " " + o.cls : ""}" contenteditable="${!PREVIEW && !o.ro}" spellcheck="false" data-redit="${k}"${o.ph ? ` data-ph="${esc(o.ph)}"` : ""}>${esc(text)}</span>${edited && o.orig !== false ? `<span class="rorig">${esc(orig)}</span>` : ""}`;
+};
+function rubFixPrompt(){
+  const R = rubNow(), out = [];
+  R.elems.forEach(e => { const n = `채점 요소 ${e.i + 1}`;
+    if (e.drop) { out.push(`· ${n}(${e.o.name}) 빼기`); return; }
+    if (e.name !== e.o.name) out.push(`· ${n} 이름 고침 → "${e.name}"`);
+    if (e.pts !== String(e.o.pts)) out.push(`· ${n} 배점 고침 → ${e.pts}점`);
+    e.lv.forEach(v => { if (v.sc !== String(v.o.sc)) out.push(`· ${n}의 ${v.o.sc}점 수준 점수 고침 → ${v.sc}점`);
+      if (v.text !== v.o.text) out.push(`· ${n}의 ${v.o.sc}점 수준 고침 → "${v.text}"`); });
+    if (e.zero && e.zero.text !== "해당 내용이 없음") out.push(`· ${n}의 0점 수준 → "${e.zero.text}"`);
+    e.notes.forEach(x => { if (x.drop) out.push(`· ${n}의 ※ "${x.o}" 빼기`); else if (x.text !== x.o) out.push(`· ${n}의 ※ 고침 → "${x.text}"`); }); });
+  R.notes.forEach((x, i) => { if (x.drop) out.push(`· 채점 시 유의점 "${x.o}" 빼기`); else if (x.text !== x.o) out.push(`· 채점 시 유의점 고침 → "${x.text}"`); });
+  (S.s3.add || []).filter(a => a.text.trim()).forEach(a => out.push(`· ${a.kind === "e" ? "채점 요소" : "채점 시 유의점"} 추가: "${a.text.trim()}" (내용이면 다듬어 넣고, 필요한 것을 설명한 말이면 그에 맞게 만들어 넣으세요)`));
+  String(S.s3.etc || "").split("\n").map(l => l.trim()).filter(Boolean).forEach(l => out.push(`· 기타: ${l.replace(/^[·•\-]\s*/, "")}`));
+  if (!out.length) return "";
+  return `아래는 AI가 만든 채점기준표 초안을 교사가 검토한 결과입니다. 교사의 수정 사항을 반영해 채점기준표를 다시 써 주세요.
+
+[학교급·학년·과목] ${who() || "(비어 있음)"}
+[평가 요소] ${String(S.s1.final || "").trim() || "(비어 있음)"}
+[발문] ${String(S.s2.q || "").trim() || "(비어 있음)"}
+[총점] ${String(S.s2.points || "").trim() ? S.s2.points + "점" : "(초안의 배점을 따름)"}
+
+[지금 초안]
+${unMd(S.s3.ai).trim()}
+
+[교사 수정 사항]
+${out.join("\n")}
+
+- 교사가 고친 내용과 뺀 부분은 그대로 따르세요. 수정 사항과 관계없는 부분은 꼭 필요할 때만 바꾸세요.
+- 채점 요소마다 0점 수준까지 쓰세요. 배점 합이 총점과 같게 하세요.
+- '잘', '충분히'처럼 채점자마다 다르게 읽힐 말 대신 답안에 무엇이 있어야 하는지 쓰세요.
+
+[출력 형식] 표를 쓰지 말고, 붙여 넣기 쉬운 줄글로 이렇게 쓰세요.
+1. (채점 요소) (○점)
+   ○점 (수준): (답안에 있어야 할 내용)
+   …
+   0점: (답안에 무엇이 없을 때)
+2. …
+마지막에 '채점 시 유의점'을 한두 줄로 쓰세요.
+※ 바꾼 점: 교사 수정 사항 말고 더 바꾼 곳이 있으면 한 줄씩`;
+}
+const rubFixBox = fix => fix ? `<div class="prompt pfix"><div class="bar">수정 프롬프트<span class="pnote">고친 것·뺀 것·더한 것·기타 수정이 들어가요. AI에 붙여 넣고, 받은 답을 위 'AI가 준 답' 칸에 덮어 붙여 넣으면 다시 표로 보여 줘요.</span><button class="btn primary" type="button" data-copy="rubfix">복사</button></div><pre>${esc(fix)}</pre></div>` : "";
 function drawRub(){
-  const box = $("rubList"); if (!box) return;
-  const r = parseRub(S.s3.ai); S.s3.judge = S.s3.judge || {};
-  if (!r.elems.length) { box.innerHTML = `<p class="hint">위 칸에 AI 답을 붙여 넣으면 채점 요소가 하나씩 카드로 나와요. (형식: <code>1. 채점 요소 (4점)</code> 다음 줄에 <code>4점 상: …</code>)</p>`; return; }
-  const ALL = [["keep", "그대로 쓰기"], ["edit", "고치기"], ["drop", "빼기"]];
-  const eff = (k, e) => { const j = S.s3.judge[k] || {}; if (j.pick === "drop") return null; if (j.pick === "edit") { const pe = parseRub(j.text || "").elems[0]; return pe || e; } return e; };
-  const kept = r.elems.map((e, i) => eff("e" + i, e)).filter(Boolean);
-  const total = kept.reduce((a, e) => a + e.pts, 0), want = +S.s2.points || 0;
-  const g = [];
-  if (want && total !== want) g.push(FW(`남긴 채점 요소의 배점 합(${total}점)이 문항 배점(${want}점)과 달라요`));
-  else if (want) g.push(FO(`배점 합 ${total}점 = 문항 배점`));
-  const lines = String(S.s1.final || "").split("\n").map(x => x.trim()).filter(Boolean), covered = new Set(kept.map(elemMatch));
-  lines.forEach((l, i) => { if (!covered.has(i)) g.push(FW(`평가 요소 ${"①②③④⑤⑥"[i] || i + 1}을(를) 채점하는 요소가 없어요`)); });
-  const allNotes = r.notes.join(" ");
-  if (!/0\s*점/.test(allNotes)) g.push(FW("0점 처리 기준을 더해 보세요"));
-  let html = g.length ? `<div class="flags rubsum">${g.join("")}</div>` : "";
-  html += r.elems.map((e, i) => rubPart("e" + i, `${i + 1}. ${e.name} (${e.pts}점)`, e.levels.map(v => `<span class="lvl"><b>${v.sc}점${v.lab ? " " + esc(v.lab) : ""}</b> ${esc(v.text)}</span>`).join(""), rubFlags(e), elemText(e), t => { const pe = parseRub(t).elems[0]; return pe ? rubFlags(pe) : [FW("‘채점 요소 (○점)’ 줄을 맨 위에 써 주세요")]; }, ALL)).join("");
-  if (r.notes.length) html += `<h3 class="ph">처리 기준</h3>` + r.notes.map((n, i) => rubPart("n" + i, "처리 기준", esc(n), /맞춤법|띄어쓰기|필체|성실|태도/.test(n) && /감점/.test(n) && !/감점(하지|은 하지|을 하지)?\s*않|감점\s*없|감점하지 말/.test(n) ? [FW("맞춤법·성실도처럼 평가 요소에 없는 것으로 감점하고 있어요. 평가 요소에 들어 있는지 확인하세요")] : [], n, () => [], ALL)).join("");
-  box.innerHTML = html;
+  const box = $("rubList"), sum = $("rubSum"); if (!box) return; RPENDING = false;
+  const r = parseRub(S.s3.ai);
+  if (!r.elems.length) { box.innerHTML = `<p class="hint">위 칸에 AI 답을 붙여 넣으면 채점기준표로 보여 줘요. (형식: <code>1. 채점 요소 (4점)</code> 다음 줄에 <code>4점 (상): …</code>)</p>`; if (sum) sum.textContent = ""; return; }
+  rubSync(r);
+  const R = rubNow(), live = R.elems.filter(e => !e.drop), total = live.reduce((a, e) => a + (parseFloat(e.pts) || 0), 0), want = +S.s2.points || 0;
+  const tools = (k, drop) => PREVIEW ? "" : `<button type="button" class="${drop ? "" : "x"}" data-rdrop="${k}">${drop ? "되살리기" : "빼기"}</button>`;
+  const rows = R.elems.map(e => {
+    const lv = e.lv.concat(e.zero ? [e.zero] : []), span = lv.length + (e.notes.length ? 1 : 0);
+    const head = `<td class="rel" rowspan="${span}"><div class="relno">${e.i + 1}</div>${rcell(e.k, e.name, e.o.name, { cls:"rname" })}<div class="rpts">(${rcell(e.k + "p", e.pts, String(e.o.pts), { orig:false, cls:"rnum" })}점)</div><div class="rtools">${tools(e.k, e.drop)}</div></td>`;
+    const lrows = lv.map((v, n) => `<tr class="${e.drop ? "rdropped" : ""}${n === 0 ? " rfirst" : ""}">${n === 0 ? head : ""}<td class="rsc">${v.auto ? `<span class="rbody">0</span>` : rcell(v.ks, v.sc, String(v.o.sc), { orig:false, cls:"rnum" })}점${v.lab ? ` <small>${esc(v.lab)}</small>` : ""}</td><td class="rtx">${rcell(v.kl, v.text, v.auto ? "해당 내용이 없음" : v.o.text)}${v.auto ? ` <span class="rauto">자동으로 넣은 0점</span>` : ""}</td></tr>`).join("");
+    const nrow = e.notes.length ? `<tr class="${e.drop ? "rdropped" : ""}"><td colspan="2" class="rnote">${e.notes.map(x => `<div class="${x.drop ? "rdropped" : ""}">※ ${rcell(x.k, x.text, x.o)} ${PREVIEW ? "" : `<span class="rtools">${tools(x.k, x.drop)}</span>`}</div>`).join("")}</td></tr>` : "";
+    return lrows + nrow;
+  }).join("");
+  const adds = (S.s3.add || []).map(a => `<div class="radd-l">${a.kind === "e" ? "채점 요소 추가" : "유의점 추가"}: ${rcell(a.id, a.text || "", null, { ph:a.kind === "e" ? "채점 요소를 쓰거나, 필요한 것을 말로 적어요" : "유의점을 쓰거나, 필요한 것을 말로 적어요" })} ${PREVIEW ? "" : `<button type="button" class="padd" data-rdel="${a.id}">지우기</button>`}</div>`).join("");
+  const fix = rubFixPrompt();
+  box.innerHTML = `<div class="plook"><b>볼 것</b><span>채점 요소가 평가 요소와 하나씩 맞나?</span><span>수준마다 답안에 무엇이 있어야 하는지 보이나?</span><span>점수 간격이 고른가?</span></div>` +
+    `<div class="flags rubsum">${want ? (total === want ? FO(`배점 합 ${total}점 = 문항 배점`) : FW(`배점 합 ${total}점 ≠ 문항 배점 ${want}점`)) : FO(`배점 합 ${total}점`)}</div>` +
+    `<div class="rpaper"><div class="rtw"><table class="rtbl"><thead><tr><th>채점 요소</th><th>점수</th><th>답안에 있어야 할 내용</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+    (R.notes.length ? `<div class="rnotes"><b>채점 시 유의점</b>${R.notes.map(x => `<div class="${x.drop ? "rdropped" : ""}">· ${rcell(x.k, x.text, x.o)} ${PREVIEW ? "" : `<span class="rtools">${tools(x.k, x.drop)}</span>`}</div>`).join("")}</div>` : "") +
+    adds + (PREVIEW ? "" : `<div><button type="button" class="padd" data-radd="e">+ 채점 요소 추가</button> <button type="button" class="padd" data-radd="n">+ 유의점 추가</button></div>`) + `</div>` +
+    `<div class="petc">${field("기타 수정할 내용 (있으면 한 줄씩)", "s3.etc", { area:true, rows:2, ph:"예: 수준을 4단계로 / 2번 요소의 중 수준을 더 나눠 주세요" })}</div>` +
+    `<div id="rubFix">${rubFixBox(fix)}</div>`;
+  if (sum) sum.textContent = fix ? "고친 곳이 있어요. 수정 프롬프트로 AI에게 다시 받거나, 그대로 확정해요." : "고친 곳이 없어요. 괜찮으면 그대로 확정해도 돼요.";
+}
+let RPENDING = false;
+document.addEventListener("pointerup", () => { setTimeout(() => { if (RPENDING) drawRub(); }, 0); }, true);
+document.addEventListener("focusout", e => {
+  const k = e.target.dataset && e.target.dataset.redit; if (!k || PREVIEW) return;
+  const v = e.target.innerText.replace(/\n+/g, " ").trim(), a = (S.s3.add || []).find(x => x.id === k);
+  if (a) { if (v === a.text) return; a.text = v; }
+  else { const R = rubNow(), orig = (() => { for (const el of R.elems) { if (el.k === k) return el.o.name; if (el.k + "p" === k) return String(el.o.pts); if (el.k + "z" === k) return "해당 내용이 없음";
+      for (const lv of el.lv) { if (lv.ks === k) return String(lv.o.sc); if (lv.kl === k) return lv.o.text; } for (const x of el.notes) if (x.k === k) return x.o; }
+      const x = R.notes.find(x => x.k === k); return x ? x.o : null; })();
+    if (orig == null) return; const j = (S.s3.judge[k] ||= {}); if ((j.text ?? orig) === v) return;
+    if (v === orig || !v) delete j.text; else j.text = v; }
+  touched(); if (PDOWN) RPENDING = true; else drawRub();
+});
+document.addEventListener("keydown", e => { if (e.target.dataset && e.target.dataset.redit && e.key === "Enter") { e.preventDefault(); e.target.blur(); } });
+function rubClick(e){
+  const b = e.target.closest("[data-rdrop],[data-radd],[data-rdel]"); if (!b) return false;
+  if (PREVIEW) return true; const d = b.dataset;
+  if (d.rdrop) { const j = (S.s3.judge[d.rdrop] ||= {}); j.drop = !j.drop; }
+  if (d.radd) { const id = "r" + Date.now().toString(36); (S.s3.add ||= []).push({ id, kind:d.radd, text:"" }); drawRub(); touched(); const n = document.querySelector(`[data-redit="${id}"]`); if (n) n.focus(); return true; }
+  if (d.rdel) S.s3.add = (S.s3.add || []).filter(x => x.id !== d.rdel);
+  drawRub(); touched(); return true;
 }
 function applyRub(){
-  const r = parseRub(S.s3.ai), J = S.s3.judge || {};
-  const els = r.elems.map((e, i) => { const j = J["e" + i] || {}; if (j.pick === "keep") return elemText(e); if (j.pick === "edit") return j.text || elemText(e); return null; }).filter(Boolean);
-  const nts = r.notes.map((n, i) => { const j = J["n" + i] || {}; return j.pick === "keep" ? n : j.pick === "edit" ? (j.text || n) : null; }).filter(Boolean);
+  const R = rubNow(), els = R.elems.filter(e => !e.drop);
   if (!els.length) return;
-  const total = els.reduce((a, t) => a + ((parseRub(t).elems[0] || {}).pts || 0), 0);
-  S.s3.final = `[${S.s3.mode} 채점 · 총 ${total}점]\n` + els.map((t, i) => t.split("\n").map((l, k) => k ? "   " + l : `${i + 1}. ${l}`).join("\n")).join("\n") + (nts.length ? "\n" + nts.map(n => "※ " + n).join("\n") : "");
+  const total = els.reduce((a, e) => a + (parseFloat(e.pts) || 0), 0);
+  const body = els.map((e, i) => [`${i + 1}. ${e.name} (${e.pts}점)`].concat(e.lv.concat(e.zero ? [e.zero] : []).map(v => `   ${v.sc}점${v.lab ? " " + v.lab : ""}: ${v.text}`), e.notes.filter(x => !x.drop).map(x => `   ※ ${x.text}`)).join("\n"));
+  const adds = (S.s3.add || []).filter(a => a.text.trim());
+  const nts = R.notes.filter(x => !x.drop).map(x => x.text).concat(adds.filter(a => a.kind === "n").map(a => a.text.trim()));
+  S.s3.final = `[${S.s3.mode} 채점 · 총 ${total}점]\n` + body.join("\n") + (adds.some(a => a.kind === "e") ? "\n" + adds.filter(a => a.kind === "e").map(a => "(추가할 채점 요소) " + a.text.trim()).join("\n") : "") + (nts.length ? "\n채점 시 유의점\n" + nts.map(n => "- " + n).join("\n") : "");
   touched(); draw(); const f = $("f_s3_final"); if (f) f.scrollIntoView({ block:"center" });
 }
 /* ----- 수업 실천 공유 게시판 ----- */
@@ -2136,9 +2221,6 @@ document.addEventListener("input", e => {
   if (t.dataset.s7kind) { if (PREVIEW) return; S.s7.kind = t.dataset.s7kind; touched(); return; }
   if (t.dataset.bfilter != null) { BD.filter = t.dataset.bfilter; renderBoard(); return; }
   if (t.dataset.bsort != null) { BD.sort = t.dataset.bsort; renderBoard(); return; }
-  if (t.dataset.rpick != null) { (S.s3.judge[t.dataset.rpick] ||= {}).pick = t.value; drawRub(); touched(); return; }
-  if (t.dataset.rreason != null) { (S.s3.judge[t.dataset.rreason] ||= {}).reason = t.value; touched(); return; }
-  if (t.dataset.rtext != null) { (S.s3.judge[t.dataset.rtext] ||= {}).text = t.value; touched(); clearTimeout(window._rt); window._rt = setTimeout(() => { const pos = t.selectionStart, k = t.dataset.rtext; drawRub(); const n = document.querySelector(`[data-rtext="${k}"]`); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 700); return; }
   if (t.dataset.jpick != null) { jget(t.dataset.jpick).pick = t.value; drawJudge(); touched(); return; }
   if (t.dataset.jreason != null) { jget(t.dataset.jreason).reason = t.value; touched(); return; }
   if (t.dataset.jtext != null) { jget(t.dataset.jtext).text = t.value; touched(); return; }
@@ -2156,7 +2238,7 @@ document.addEventListener("input", e => {
     t.addEventListener("blur", () => { const d = $("simRaw"); if (d && Object.keys(parseSim(S.s4.ai).ans).length) { d.open = false; d.querySelector("summary").textContent = "붙여 넣은 원문 펼치기 (AI 채점과 예시답안이 보여요)"; } }, { once:true });
     touched(); return;
   }
-  if (t.dataset.bind) { set(t.dataset.bind, t.type === "checkbox" ? t.checked : t.value); if (t.dataset.bind === "s1.ai") drawJudge(); if (t.dataset.bind === "s2.ai" || t.dataset.bind === "s1.final") drawItem(); if (t.dataset.bind === "s2.etc") { const x = $("itemFix"); if (x) x.innerHTML = fixBox(itemFixPrompt()); } if (t.dataset.bind === "s3.ai") drawRub(); }
+  if (t.dataset.bind) { set(t.dataset.bind, t.type === "checkbox" ? t.checked : t.value); if (t.dataset.bind === "s1.ai") drawJudge(); if (t.dataset.bind === "s2.ai" || t.dataset.bind === "s1.final") drawItem(); if (t.dataset.bind === "s3.etc") { const x = $("rubFix"); if (x) x.innerHTML = rubFixBox(rubFixPrompt()); } if (t.dataset.bind === "s2.etc") { const x = $("itemFix"); if (x) x.innerHTML = fixBox(itemFixPrompt()); } if (t.dataset.bind === "s3.ai") drawRub(); }
   else if (t.dataset.check) S.checks[t.dataset.check] = t.checked;
   else return;
   saveLocal(); refresh();
@@ -2164,6 +2246,7 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("click", e => {
   if (itemClick(e)) return;
+  if (rubClick(e)) return;
   if (e.target.closest("[data-sample-start]")) {
     const has = S.s0.picks.length || String(S.s1.final || S.s2.q || S.s3.final || "").trim();
     const k = e.target.closest("[data-sample-start]").dataset.sampleStart;
@@ -2221,7 +2304,7 @@ document.addEventListener("click", e => {
   if (cx) { copy(exVal(cx.dataset.copyEx), cx); return; }
   const c = e.target.closest("[data-copy]");
   if (c) { const k = c.dataset.copy;
-    copy(plain(k === "fix" ? itemFixPrompt() : k === "prompt" ? PROMPTS[curPromptKey()]() : k === "notice" ? notice() : k === "summary" ? summaryText() : allPrompts()), c); }
+    copy(plain(k === "rubfix" ? rubFixPrompt() : k === "fix" ? itemFixPrompt() : k === "prompt" ? PROMPTS[curPromptKey()]() : k === "notice" ? notice() : k === "summary" ? summaryText() : allPrompts()), c); }
 });
 let armed = null;
 $("btnReset").onclick = () => {
