@@ -693,7 +693,7 @@ ${v("s0.std","성취기준")}
 [성취기준]
 ${v("s0.std","성취기준")}
 [평가 요소] ${v("s1.final","1단계 확정 평가 요소")}
-[학생에게 줄 상황·소재] ${v("s2.situation","상황·소재")}
+[문항에 담을 상황·맥락] ${v("s2.situation","상황·맥락")}
 [자료] ${v("s2.data","자료 활용 방식")}
 [배점] ${v("s2.points","배점")}점
 [답안 분량] ${v("s2.length","분량")}
@@ -854,7 +854,7 @@ const STEPS = [
     card(4, "확정: 내가 고른 평가 요소", field("평가 요소 (2~4개)", "s1.final", { ex:true, area:true, rows:5, final:true, ph:"① …하기\n② …하기" })) },
   { t:"문항 초안", pk:2, zone:"core", ai:true, after:drawItem, r:() => head("AI 활용 ②", "발문·자료·조건으로 문항 초안 만들기", "확정한 평가 요소로 문항의 세 부분(발문, 자료, 조건)을 짜고, 문항 검토 관점으로 고칩니다.", "발문·자료·조건 틀에 맞춘 초안과 변형 문항 만들기", "자료의 사실 확인, 정답 암시와 모호한 조건 걸러 내기") +
     card(1, "문항 설계 정보", `<div class="grid">${radios("문항 유형", "s2.type", ["서술형", "논술형"])}${field("배점", "s2.points", { ph:"예: 10" })}
-      ${field("학생에게 줄 상황·소재", "s2.situation", { full:true, ph:"예: 교내 토론 동아리에서 찬성 측 입론서를 준비하는 상황" })}
+      ${field("문항에 담고 싶은 상황·맥락", "s2.situation", { full:true, hint:"학생이 문항 안에서 맡는 역할이나 장면, 다룰 소재", ph:"예: 시청에 낼 정책 제안서를 쓰는 시민의 입장 · 우리 지역 공간 불평등 사례" })}
       ${field("자료", "s2.data", { ph:"예: 제시문 2개와 통계표 1개" })}${field("답안 분량", "s2.length", { ph:"예: 500자 내외" })}</div>`) +
     promptCard(2, 2) + aiCard(3, "s2.ai", "AI가 만든 문항 초안을 붙여 넣으세요") + itemCard(4) +
     `<details class="more"><summary>점검 항목 더 보기</summary>${checkCard("·", 2, "III")}</details>` +
