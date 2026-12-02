@@ -959,7 +959,7 @@ function drawSubj(){
   }
   box.innerHTML = `<span class="subj-lbl">과목 고르기</span>
     <div class="subj-tabs" id="subjGroups" role="group" aria-label="교과"></div>
-    <p class="hint subj-note">2022 개정 교육과정의 교과 분류예요. 역사 과목은 <b>사회</b>, 윤리 과목은 <b>도덕</b>에 있어요.</p>
+    <p class="hint subj-note">2022 개정 교육과정의 교과 분류예요.</p>
     <div class="subj-search"><span aria-hidden="true">🔍</span><input type="search" id="subjQ" data-subj-q value="${esc(SUBJ_Q)}" placeholder="과목 이름으로 찾기 (예: 한국사, 미적분, 윤리)" aria-label="과목 이름으로 찾기"></div>
     <div class="subj-box"><div class="chips" id="subjList" role="group" aria-label="과목"></div>
       <div class="subj-own">${SUBJ_MANUAL ? `<input type="text" id="f_s0_subject" data-bind="s0.subject" value="${esc(S.s0.subject)}" placeholder="과목 이름 쓰기" aria-label="과목 이름 직접 쓰기"><button class="btn" type="button" data-subj-close>확인</button>` : `<button class="linkbtn" type="button" data-subj-manual>목록에 없어요 · 직접 쓰기</button>`}</div></div>
