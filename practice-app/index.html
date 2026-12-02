@@ -1632,7 +1632,7 @@ function drawItem(){
   if (!it.q && !it.data.length && !it.cond.length) { box.innerHTML = `<p class="hint">위 칸에 AI 답을 붙여 넣으면 발문, 자료, 조건을 차례로 점검할 수 있어요.</p>`; return; }
   S.s2.judge = S.s2.judge || {};
   const L = partList(it), J = S.s2.judge, n = L.length;
-  if (ICUR === null || (ICUR && !L.some(p => p.key === ICUR))) ICUR = PREVIEW ? "" : nextPart(L, "");
+  if (ICUR === null || (ICUR && !L.some(p => p.key === ICUR))) ICUR = nextPart(L, "") || L[0].key;
   const cnt = { keep:0, bad:0, mid:0 }; L.forEach(p => { const v = (J[p.key] || {}).pick; if (v) cnt[v === "keep" ? "keep" : v === "mid" ? "mid" : "bad"]++; });
   const bar = `<div class="ipro"><div class="bar"><i style="width:${cnt.keep / n * 100}%;background:var(--ok)"></i><i style="width:${cnt.bad / n * 100}%;background:var(--pen)"></i><i style="width:${cnt.mid / n * 100}%;background:var(--warn)"></i></div><b>${n}곳 중 ${cnt.keep + cnt.bad + cnt.mid}곳 봤어요</b></div>
     <p class="look"><span style="color:var(--ok)">초록</span> 문제없음 · <span style="color:var(--pen)">빨강</span> 고침·뺌 · <span style="color:var(--warn)">노랑</span> 애매함</p>`;
@@ -1888,6 +1888,7 @@ function drawRail(){
   }).join("");
 }
 
+let DRAWN_STEP = -1;
 function draw(){
   $("sampleBanner").hidden = !(S.sample || PREVIEW);
   $("bannerText").innerHTML = PREVIEW ? "<b>예시 둘러보기</b> 통합사회2 공간 불평등 정책 제안서 수업의 설계안이에요. 고쳐도 저장되지 않아요. 왼쪽 단계를 눌러 살펴보세요."
@@ -1895,6 +1896,7 @@ function draw(){
   $("bannerGo").hidden = !PREVIEW; $("btnReset").hidden = PREVIEW;
   drawRail();
   $("main").innerHTML = STEPS[S.step].r() + nav();
+  if (S.step !== DRAWN_STEP) { DRAWN_STEP = S.step; ICUR = null; }  /* 단계에 새로 들어오면 2단계 점검은 첫 부분부터 열어 둠 */
   if (STEPS[S.step].after) STEPS[S.step].after();
   if (PREVIEW) $("main").querySelectorAll("input, textarea, select").forEach(el => { if (el.type === "checkbox" || el.type === "radio" || el.tagName === "SELECT") el.disabled = true; else el.readOnly = true; });
   refresh();
