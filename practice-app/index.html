@@ -1647,8 +1647,11 @@ function itemClick(e){
   const b = e.target.closest("[data-iopen],[data-iv],[data-iiss],[data-iown],[data-iact],[data-inext],[data-ikeep],[data-ilink]"); if (!b) return false;
   const d = b.dataset, L = partList(parseItem(S.s2.ai)), J = S.s2.judge ||= {};
   const get = k => (J[k] ||= {}), kindOf = k => ({ q:"q", d:"d", c:"c" })[k[0]];
-  const focus = () => { const o = document.querySelector(".ipart.open") || $("iLink"); if (o) o.scrollIntoView({ behavior:"smooth", block:"nearest" }); };
-  if (d.iopen) { ICUR = ICUR === d.iopen ? "" : d.iopen; drawItem(); focus(); return true; }
+  /* 다음 부분으로 넘어가면 그 부분을 화면 위쪽(방금 본 부분 한 줄이 보이게)으로 올려 줌 → 스크롤 안 해도 됨 */
+  const focus = () => { const o = document.querySelector(".ipart.open") || $("iLink"); if (!o) return;
+    const head = (document.querySelector(".top") || {}).offsetHeight || 0;
+    window.scrollTo({ top:o.getBoundingClientRect().top + window.scrollY - head - 70, behavior:"smooth" }); };
+  if (d.iopen) { ICUR = ICUR === d.iopen ? "" : d.iopen; drawItem(); const o = document.querySelector(".ipart.open"); if (o) o.scrollIntoView({ behavior:"smooth", block:"nearest" }); return true; }
   if (d.inext) { ICUR = nextPart(L, d.inext); drawItem(); focus(); return true; }
   if (PREVIEW) return true;
   if (d.iv) { const [k, v] = d.iv.split("|"), j = get(k); j.pick = j.pick === v ? "" : v; j.iss = []; j.ownOpen = false; j.own = "";
