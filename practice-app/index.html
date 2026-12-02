@@ -1637,9 +1637,11 @@ function drawPicked(){
 const JPICK = { keep:"유지", edit:"변경", drop:"삭제" };
 const CIRC = "①②③④⑤⑥⑦⑧⑨⑩";
 function parseCands(t){
-  const out = [];
-  aiLines(t, 1).forEach(line => {
-    const numbered = line.replace(/^•\s+/, (out.length + 1) + ". ");
+  const out = [], lines = aiLines(t, 1), NUM = /^\s*(?:[①-⑩]|\d{1,2}[.)])\s*\S/;
+  // 번호(1. ①)로 쓴 답이면 번호 줄만 후보. 글머리(-·•)는 후보 아래 설명일 수 있으니, 번호 줄이 하나도 없을 때만 글머리 줄을 후보로 봄
+  const useBullets = !lines.some(l => NUM.test(l));
+  lines.forEach(line => {
+    const numbered = useBullets ? line.replace(/^•\s+/, (out.length + 1) + ". ") : line;
     const m = numbered.trim().match(/^(?:([①-⑩])|(\d{1,2})[.)])\s*(.+)$/); if (!m) return;
     const n = m[1] ? CIRC.indexOf(m[1]) + 1 : +m[2], parts = m[3].split(/\s+[—–-]\s+/);
     const meta = parts.slice(1).join(" — ");
@@ -1801,9 +1803,12 @@ function aiLines(text, stage){
     } else if (stage === 2) {
       const head = content.match(/^(?:\d+[.)]\s*)?(발문|자료(?:\s*\([^)]+\))?|조건)(?:\s*[:：]\s*(.*)|\s*)$/);
       if (head) line = "[" + head[1] + "] " + (head[2] || "");
-      else if (/^\[(발문|자료|조건)/.test(content)) line = content;
+      // '[자료 (가)] …'처럼 ] 뒤가 띄어쓰기·쌍점·줄 끝일 때만 머리말. '· [자료 (가)]에 나타난 …'은 조건 안에서 자료를 가리키는 말이라 그대로 둠
+      else if (/^\[(발문|자료[^\]]*|조건)\](?=\s|[:：]|$)/.test(content)) line = content;
     } else if (stage === 4) {
-      line = content.replace(/^(?:\d+[.)]\s*)?(?:가상\s*)?(?:학생\s*)?답안\s*([A-E])(?:\s*[:：]\s*|\s*$)/, "[가상 답안 $1] ").replace(/^(AI\s*채점|(?:수준별\s*)?예시\s*답안)\s*[:：]\s*$/, "[$1]");
+      // 머리말(답안 A: / AI 채점: / 예시답안:)만 형식을 맞추고, 답안 본문은 글머리(-·•)와 들여쓰기까지 원문 그대로 둠
+      const h = content.replace(/^(?:\d+[.)]\s*)?(?:가상\s*)?(?:학생\s*)?답안\s*([A-E])(?:\s*[:：]\s*|\s*$)/, "[가상 답안 $1] ").replace(/^(AI\s*채점|(?:수준별\s*)?예시\s*답안)\s*[:：]\s*$/, "[$1]");
+      line = h !== content ? h : raw.replace(/\s+$/, "");
     } else line = content;
     result.push(line);
   }
@@ -1816,11 +1821,12 @@ function parseItem(t){
     let m;
     if (/^※/.test(l)) { out.notes.push(l); cur = "n"; return; }
     if (cur === "n" && !/^\[/.test(l)) { out.notes[out.notes.length - 1] += "\n" + l; return; }
-    if ((m = l.match(/^\[?발문\]?\s*[:：]?\s*(.*)$/)) && /^\[?발문/.test(l)) { out.q = m[1]; cur = "q"; return; }
-    if ((m = l.match(/^\[자료\s*(\([^)]*\))?\]\s*(.*)$/))) { const body = m[2].trim();
+    // '[발문] …' · '발문: …' · '발문'만 머리말. '발문에서 요구한 …' 같은 조건·자료 문장은 그대로 둠
+    if ((m = l.match(/^(?:\[발문\]\s*[:：]?|발문\s*(?:[:：]|$))\s*(.*)$/))) { out.q = m[1]; cur = "q"; return; }
+    if ((m = l.match(/^\[자료\s*(\([^)]*\))?\](?=\s|[:：]|$)\s*[:：]?\s*(.*)$/))) { const body = m[2].trim();
       if (!m[1] && /^없음/.test(body)) { out.noData = true; cur = null; return; }
       out.data.push({ label:m[1] || "", text:body }); cur = "d"; return; }
-    if (/^\[조건\]/.test(l)) { cur = "c"; const rest = l.replace(/^\[조건\]\s*/, ""); if (rest && !/^없음/.test(rest)) out.cond.push(rest.replace(/^[·•\-]\s*/, "")); return; }
+    if (/^\[조건\](?=\s|[:：]|$)/.test(l)) { cur = "c"; const rest = l.replace(/^\[조건\]\s*[:：]?\s*/, ""); if (rest && !/^없음/.test(rest)) out.cond.push(rest.replace(/^[·•\-]\s*/, "")); return; }
     if (cur === "c") { out.cond.push(l.replace(/^[·•*\-]\s*|^\d+[.)]\s*/, "")); return; }
     if (cur === "d") { const d = out.data[out.data.length - 1]; d.text += (d.text ? "\n" : "") + l; return; }
     if (cur === "q") { out.q += (out.q ? " " : "") + l; return; }
@@ -2062,7 +2068,7 @@ function parseSim(t){
     if (/^\[\s*(수준별\s*)?예시\s*답안\s*\]/.test(l) || /^(수준별\s*)?예시\s*답안\s*$/.test(l)) { cur = "m"; return; }
     if (!cur) return;
     if (cur === "ai") {
-      if ((m = l.match(/^([A-E])\s*[:：.)]\s*(.+)$/))) {
+      if ((m = l.replace(/^[-+*•·]\s+/, "").match(/^([A-E])\s*[:：.)]\s*(.+)$/))) {
         const [sc, ...rest] = m[2].split(/\s*[—–]\s*|\s+-\s+/);
         out.ai[m[1]] = sc.split(/[\/|·,]/).map(x => { const n = x.replace(/합계.*$/, "").match(/(\d+(?:\.\d+)?)\s*점?\s*$/); return n ? +n[1] : null; }).filter(x => x != null);
         out.why[m[1]] = rest.join(" — ").replace(/^\(|\)$/g, "").trim();
