@@ -19,11 +19,11 @@ const HEAD = ["저장 시각", "연수 코드", "이름", "학교급·학년·�
   "채점기준", "예시답안", "채점기준 수정", "AI 활용 안내문", "피드백(교사 확정)", "확인값", "데이터1", "데이터2", "데이터3", "데이터4"];
 const KEY_COL = 15, DATA_COL = 16, CHUNK = 45000, CELL_MAX = 45000;
 const PRACTICE_SHEET = "실천기록";
-const PRACTICE_HEAD = ["저장 시각", "연수 코드", "이름", "학교급·학년·과목", "제출", "실천한 날짜·학급", "실천한 내용", "자기평가", "학생 결과물에 대한 자체 피드백", "다음에 바꿀 점", "올린 파일"];
+const PRACTICE_HEAD = ["저장 시각", "연수 코드", "이름", "학교급·학년·과목", "제출", "실천한 날짜·학급", "실천한 내용", "자기평가", "학생 결과물에 대한 자체 피드백", "다음에 바꿀 점", "올린 파일", "실천 갈래"];
 const FOLDER_NAME = "서논술형 실습 실천 기록";
 const FILE_MAX = 12 * 1024 * 1024;   // 파일 한 개 최대 12MB
 const BOARD_SHEET = "공유게시판";
-const BOARD_HEAD = ["올린 시각", "연수 코드", "이름", "학교급·학년·과목", "한 줄 요약", "잘 된 점", "고민", "붙인 안내문", "붙인 채점기준", "발표해도 좋아요", "좋아요(JSON)", "댓글(JSON)"];
+const BOARD_HEAD = ["올린 시각", "연수 코드", "이름", "학교급·학년·과목", "한 줄 요약", "잘 된 점", "고민", "붙인 안내문", "붙인 채점기준", "발표해도 좋아요", "좋아요(JSON)", "댓글(JSON)", "실천 갈래"];
 
 function doGet(){ return out_({ ok:true, msg:"서·논술형 AI 설계 실습 서버가 작동 중입니다." }); }
 
@@ -80,7 +80,8 @@ function handle_(p){
       const sh2 = boardSheet_(), rs = sh2.getDataRange().getValues();
       let at = -1; for (let i = 1; i < rs.length; i++) if (String(rs[i][1]) === code && String(rs[i][2]) === name) { at = i; break; }
       const keep = at >= 0 ? [rs[at][10] || "[]", rs[at][11] || "[]"] : ["[]", "[]"];
-      const row = [new Date(), code, name, cut(c.who, 100), cut(c.sum, 200), cut(c.good, 500), cut(c.worry, 500), cut(c.notice, 4000), cut(c.rubric, 4000), c.present ? "예" : "", keep[0], keep[1]];
+      const row = [new Date(), code, name, cut(c.who, 100), cut(c.sum, 200), cut(c.good, 500), cut(c.worry, 500), cut(c.notice, 4000), cut(c.rubric, 4000), c.present ? "예" : "", keep[0], keep[1], KINDS_[c.kind] || ""];
+      headFix_(sh2, BOARD_HEAD);
       if (at >= 0) sh2.getRange(at + 1, 1, 1, row.length).setValues([row]); else sh2.appendRow(row);
       return { ok:true };
     }
@@ -155,11 +156,17 @@ function savePractice_(code, name, who, pr){
   if (!sh) { sh = ss.insertSheet(PRACTICE_SHEET); sh.getRange(1, 1, 1, PRACTICE_HEAD.length).setValues([PRACTICE_HEAD]).setFontWeight("bold"); sh.setFrozenRows(1); sh.setFrozenColumns(3); }
   const cut = t => String(t || "").slice(0, CELL_MAX);
   const files = (pr.files || []).map(f => `${f.name} ${f.url}`).join("\n");
-  const row = [new Date(), code, name, cut(who), pr.done ? "제출함" : "작성 중", cut(pr.when), cut(pr.what), cut(pr.self), cut(pr.fb), cut(pr.next), cut(files)];
+  const row = [new Date(), code, name, cut(who), pr.done ? "제출함" : "작성 중", cut(pr.when), cut(pr.what), cut(pr.self), cut(pr.fb), cut(pr.next), cut(files), KINDS_[pr.kind] || ""];
+  headFix_(sh, PRACTICE_HEAD);
   const rows = sh.getDataRange().getValues();
   for (let i = 1; i < rows.length; i++) if (String(rows[i][1]) === code && String(rows[i][2]) === name) { sh.getRange(i + 1, 1, 1, row.length).setValues([row]); return; }
   sh.appendRow(row);
 }
+
+/* 실천 갈래: 평가 설계 / 채점 / 피드백. 예전 시트에 새 열 제목이 없으면 채운다 */
+const KINDS_ = { design:"평가 설계", grade:"채점", feedback:"피드백" };
+const KIND_OF_ = t => Object.keys(KINDS_).filter(k => KINDS_[k] === String(t || ""))[0] || "";
+function headFix_(sh, head){ const n = head.length; if (sh.getLastColumn() < n || String(sh.getRange(1, n).getValue()) !== head[n - 1]) sh.getRange(1, n).setValue(head[n - 1]).setFontWeight("bold"); }
 
 function userFolder_(code, name){
   const props = PropertiesService.getScriptProperties();
@@ -182,7 +189,7 @@ function boardCards_(code, me){
   const rs = boardSheet_().getDataRange().getValues().slice(1).filter(r => String(r[1]) === code);
   return rs.map(r => { let likes = [], cm = []; try { likes = JSON.parse(r[10] || "[]"); } catch (e) {} try { cm = JSON.parse(r[11] || "[]"); } catch (e) {}
     return { name:String(r[2]), who:String(r[3]), sum:String(r[4]), good:String(r[5]), worry:String(r[6]), notice:String(r[7]), rubric:String(r[8]),
-      t:new Date(r[0]).getTime(), likes:likes.length, liked:likes.indexOf(me) >= 0, comments:cm, mine:String(r[2]) === me }; });
+      t:new Date(r[0]).getTime(), likes:likes.length, liked:likes.indexOf(me) >= 0, comments:cm, mine:String(r[2]) === me, kind:KIND_OF_(r[12]) }; });
 }
 
 /* ===== 강사용 진행 현황판 ===== */
@@ -196,8 +203,8 @@ function admin_(p){
   const people = {};
   get(SHEET_NAME).forEach(r => { people[r[2]] = { name:String(r[2]), who:String(r[3]), step:String(r[4]), checks:String(r[5]), saved:new Date(r[0]).getTime() }; });
   get(PRACTICE_SHEET).forEach(r => { const o = people[r[2]] || (people[r[2]] = { name:String(r[2]), who:String(r[3]) });
-    o.practice = String(r[4]); o.practiceAt = new Date(r[0]).getTime(); o.files = String(r[10] || "").split("\n").filter(Boolean).length; });
+    o.practice = String(r[4]); o.practiceAt = new Date(r[0]).getTime(); o.files = String(r[10] || "").split("\n").filter(Boolean).length; o.kind = KIND_OF_(r[11]); });
   get(BOARD_SHEET).forEach(r => { const o = people[r[2]] || (people[r[2]] = { name:String(r[2]), who:String(r[3]) }); let likes = []; try { likes = JSON.parse(r[10] || "[]"); } catch (e) {}
-    o.board = true; o.present = String(r[9]) === "예"; o.likes = likes.length; o.sum = String(r[4]); });
+    o.board = true; o.present = String(r[9]) === "예"; o.likes = likes.length; o.sum = String(r[4]); if (!o.kind) o.kind = KIND_OF_(r[12]); });
   return { ok:true, people:Object.keys(people).map(k => people[k]), roster:props.getProperty("ROSTER_" + code) || "" };
 }

@@ -138,6 +138,9 @@ td input[type=text],td select{min-width:110px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:13.5px;cursor:pointer}
 .seg input{accent-color:var(--accent)}
+.kseg{margin-bottom:12px}.kseg label{border-radius:12px;padding:8px 12px}
+.ktag{font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;background:var(--accent-soft,#e8eefc);color:var(--accent);white-space:nowrap}
+.ktag.k-grade{background:#fff1e0;color:#9a4a00}.ktag.k-feedback{background:#e6f6ee;color:#0f6b3f}
 .toggles{display:flex;flex-direction:column;gap:6px}
 
 .notice{border:1px solid var(--line);border-radius:8px;padding:14px;background:var(--bg);white-space:pre-wrap;font-size:14px}
@@ -409,7 +412,7 @@ const blank = () => ({
   s4:{ ai:"", rows:[{},{},{},{},{}], final:"", fix:"" },
   s5:{ rows:H5(), mark:true, honest:false, self:true, ai:"", final:"" },
   s6:{ ans:"", n:"2", len:"300자", ai:"", final:"" },
-  s7:{ when:"", what:"", self:"", fb:"", next:"", files:[], done:false },
+  s7:{ kind:"", when:"", what:"", self:"", fb:"", next:"", files:[], done:false },
   s8:{ sum:"", good:"", worry:"", attNotice:false, attRubric:false, present:false, posted:0 },
   checks:{}
 });
@@ -875,10 +878,12 @@ const STEPS = [
       <div class="grid">${radios("고칠 점 개수", "s6.n", ["1", "2", "3"])}${radios("분량", "s6.len", ["200자", "300자", "500자"])}</div>`) +
     promptCard(2, 6) + aiCard(3, "s6.ai", "AI가 쓴 피드백 초안을 붙여 넣으세요") + checkCard(4, 6, "V") +
     card(5, "확정: 학생에게 줄 피드백", field("교사가 고친 피드백", "s6.final", { ex:true, area:true, rows:6, final:true })) },
-  { t:"수업 실천 기록", pk:0, zone:"act", ai:false, after:drawFiles, r:() => head("수업 실천", "수업 실천 기록 남기기", "연수 다음 주에 내 교실에서 설계안을 실천해 보고, 그 결과를 여기에 남겨 주세요. 이 기록이 연수 2차시(수업 실천)의 이수 근거가 됩니다. 같은 이름과 비밀번호로 들어오면 언제든 이어서 쓸 수 있어요.") +
+  { t:"수업 실천 기록", pk:0, zone:"act", ai:false, after:drawFiles, r:() => head("수업 실천", "수업 실천 기록 남기기", "연수 다음 주에 내 교실에서 AI를 <b>평가 설계</b>, <b>채점</b>, <b>피드백</b> 가운데 하나에 활용해 실천해 보고, 그 결과를 여기에 남겨 주세요. 오늘 만든 설계안이 아니어도 괜찮아요. 이 기록이 연수 2차시(수업 실천)의 이수 근거가 됩니다. 같은 이름과 비밀번호로 들어오면 언제든 이어서 쓸 수 있어요.") +
     `<div class="warn"><b>기간</b> 12. 4.(금) ~ 12. 11.(금) · 자기평가, 학생 결과물, 자체 피드백을 모두 남겨 주세요.</div>` +
-    card(1, "무엇을 실천했나요", `<div class="grid">${field("실천한 날짜와 학급", "s7.when", { ph:"예: 12. 8.(화) 2학년 3반 26명, 2차시" })}
-      ${field("실천한 내용", "s7.what", { area:true, rows:4, full:true, ph:"예: 설계안의 AI 활용 안내문을 나누어 주고, 정책 제안서 초고를 쓴 뒤 채점기준표로 자기 점검하게 함" })}</div>`) +
+    card(1, "무엇을 실천했나요", `<p class="hint" style="margin:0 0 6px">AI를 어디에 활용했나요?</p>
+      <div class="seg kseg" role="radiogroup" aria-label="실천 갈래">${KIND_LIST.map(([k, t, d]) => `<label><input type="radio" name="s7kind" data-s7kind="${k}"${S.s7.kind === k ? " checked" : ""}><span><b>${t}</b> <span class="hint">${d}</span></span></label>`).join("")}</div>
+      <div class="grid">${field("실천한 날짜와 학급", "s7.when", { ph:"예: 12. 8.(화) 2학년 3반 26명, 2차시" })}
+      ${field("실천한 내용", "s7.what", { area:true, rows:4, full:true, ph:"예: (평가 설계) 설계안의 AI 활용 안내문을 나누어 주고 채점기준표로 자기 점검하게 함 / (채점) 채점기준표를 주고 AI로 가채점한 뒤 교사가 검토함 / (피드백) AI 피드백 초안을 다듬어 학생에게 돌려줌" })}</div>`) +
     card(2, "학생 결과물 올리기", `<p class="hint">사진을 고르면 <b>학생 얼굴과 이름·학번을 자동으로 흐리게</b> 처리한 뒤, 확인하고 올려요. 사진이 아닌 파일(PDF, 한글 등)은 자동으로 가릴 수 없으니 이름·학번을 지운 파일만 올려 주세요.</p>
       <div class="nav"><span class="hint">한 번에 한 개씩 · 파일 하나 12MB까지</span><label class="btn primary upl">파일 고르기<input type="file" id="fileIn" accept="image/*,.pdf,.hwp,.hwpx,.doc,.docx,.ppt,.pptx,.xls,.xlsx" hidden></label></div>
       <ul class="files" id="fileList"></ul>`) +
@@ -899,6 +904,7 @@ const STEPS = [
       <div class="nav"><span class="hint" id="postMsg">${S.s8.posted ? "게시판에 올렸어요. 고치면 다시 올리기를 누르세요." : "아직 올리지 않았어요."}</span><button class="btn primary" type="button" data-board-post>${S.s8.posted ? "고친 내용 다시 올리기" : "게시판에 올리기"}</button></div>`) +
     `<section class="card"><div class="card-h"><h2>모두의 카드</h2><span class="sp"></span>
       <div class="seg" role="radiogroup" aria-label="학교급 거르기">${[["", "전체"], ["중", "중학교"], ["고", "고등학교"]].map(([k, t]) => `<label><input type="radio" name="bf" data-bfilter="${k}"${(BD.filter || "") === k ? " checked" : ""}>${t}</label>`).join("")}</div>
+      <div class="seg" role="radiogroup" aria-label="실천 갈래 거르기">${[["", "모든 갈래"], ...KIND_LIST].map(([k, t]) => `<label><input type="radio" name="bk" data-bkind="${k}"${(BD.kind || "") === k ? " checked" : ""}>${t}</label>`).join("")}</div>
       <div class="seg" role="radiogroup" aria-label="정렬">${[["new", "최신순"], ["like", "좋아요순"]].map(([k, t]) => `<label><input type="radio" name="bs" data-bsort="${k}"${(BD.sort || "new") === k ? " checked" : ""}>${t}</label>`).join("")}</div>
       <button class="btn" type="button" data-board-refresh>새로 고침</button></div>
       <div id="boardList" class="board"></div></section>` }
@@ -1248,16 +1254,18 @@ function applyRub(){
   touched(); draw(); const f = $("f_s3_final"); if (f) f.scrollIntoView({ block:"center" });
 }
 /* ----- 수업 실천 공유 게시판 ----- */
-const BD = { cards:null, filter:"", sort:"new", busy:false, at:0 };
+const BD = { cards:null, filter:"", kind:"", sort:"new", busy:false, at:0 };
+const KIND_LIST = [["design", "평가 설계", "문항·채점기준·안내문 만들기"], ["grade", "채점", "AI로 가채점하고 교사가 검토"], ["feedback", "피드백", "AI 피드백 초안을 다듬어 돌려주기, 학생 AI 활용 지도"]];
+const KIND_NAME = Object.fromEntries(KIND_LIST.map(([k, t]) => [k, t]));
 const firstSent = t => (String(t || "").trim().split(/(?<=[.!?。])\s+|\n/)[0] || "").slice(0, 120);
 const SAMPLE_CARDS = [
-  { name:"(예시) 김○○", who:"고등학교 1학년 통합사회2", sum:"정책 제안서 쓰기 전에 채점기준표로 자기 점검하게 함", good:"채점기준을 먼저 보여 주니 학생들이 무엇을 써야 할지 분명히 알았다.", worry:"AI 활용 표시를 빠뜨린 학생이 많았는데, 어떻게 습관을 들이면 좋을까요?", notice:"", rubric:"", likes:5, liked:false, comments:[{ id:"a", name:"(예시) 이○○", type:"q", text:"채점기준표는 몇 차시에 공개하셨어요?" }, { id:"b", name:"(예시) 박○○", type:"me", text:"다음 주 국어 논설문 쓰기에서 저도 해 볼게요!" }], t:2 },
-  { name:"(예시) 최○○", who:"중학교 2학년 도덕", sum:"AI 허용 범위를 단계별로 안내한 뒤 주장하는 글쓰기", good:"자료 조사 단계에만 AI를 열어 두니 해석 칸은 학생들이 스스로 썼다.", worry:"집중 모드 없이도 다른 기기 사용을 줄일 방법이 있을까요?", notice:"", rubric:"", likes:3, liked:false, comments:[], t:1 }
+  { name:"(예시) 김○○", kind:"design", who:"고등학교 1학년 통합사회2", sum:"정책 제안서 쓰기 전에 채점기준표로 자기 점검하게 함", good:"채점기준을 먼저 보여 주니 학생들이 무엇을 써야 할지 분명히 알았다.", worry:"AI 활용 표시를 빠뜨린 학생이 많았는데, 어떻게 습관을 들이면 좋을까요?", notice:"", rubric:"", likes:5, liked:false, comments:[{ id:"a", name:"(예시) 이○○", type:"q", text:"채점기준표는 몇 차시에 공개하셨어요?" }, { id:"b", name:"(예시) 박○○", type:"me", text:"다음 주 국어 논설문 쓰기에서 저도 해 볼게요!" }], t:2 },
+  { name:"(예시) 최○○", kind:"feedback", who:"중학교 2학년 도덕", sum:"AI 허용 범위를 단계별로 안내한 뒤 주장하는 글쓰기", good:"자료 조사 단계에만 AI를 열어 두니 해석 칸은 학생들이 스스로 썼다.", worry:"집중 모드 없이도 다른 기기 사용을 줄일 방법이 있을까요?", notice:"", rubric:"", likes:3, liked:false, comments:[], t:1 }
 ];
 function boardCardHtml(c, i){
   const lv = /^중학교/.test(c.who) ? "중" : /^고등학교/.test(c.who) ? "고" : "";
   return `<article class="bcard">
-    <div class="bhead"><span class="lvtag">${lv || "·"}</span><b>${esc(c.who) || "과목 미입력"}</b><span class="hint">${esc(c.name)}</span></div>
+    <div class="bhead"><span class="lvtag">${lv || "·"}</span><b>${esc(c.who) || "과목 미입력"}</b>${KIND_NAME[c.kind] ? `<span class="ktag k-${c.kind}">${KIND_NAME[c.kind]}</span>` : ""}<span class="hint">${esc(c.name)}</span></div>
     <p class="bsum">${esc(c.sum) || '<span class="hint">한 줄 요약 없음</span>'}</p>
     ${c.good ? `<p><span class="bl ok">잘 된 점</span>${esc(c.good)}</p>` : ""}
     ${c.worry ? `<p><span class="bl warn">고민</span>${esc(c.worry)}</p>` : ""}
@@ -1285,6 +1293,7 @@ function renderBoard(){
   const box = $("boardList"); if (!box || !BD.cards) return;
   let cs = BD.cards.map((c, i) => Object.assign({ i }, c));
   if (BD.filter) cs = cs.filter(c => (BD.filter === "중" ? /^중학교/ : /^고등학교/).test(c.who));
+  if (BD.kind) cs = cs.filter(c => c.kind === BD.kind);
   cs.sort((a, b) => BD.sort === "like" ? (b.likes - a.likes) || (b.t - a.t) : b.t - a.t);
   box.innerHTML = cs.length ? cs.map(c => boardCardHtml(c, c.i)).join("") : `<p class="hint">아직 올라온 카드가 없어요. 첫 카드를 올려 보세요.</p>`;
 }
@@ -1347,7 +1356,7 @@ const sheetSummary = () => {
   const [tot, all] = [1,2,3,4,5,6].reduce((a, n) => { const [d, t] = checkCount(n); return [a[0] + d, a[1] + t]; }, [0, 0]);
   return { who:who(), step:`${S.step}. ${(STEPS[S.step] || {}).t || ""}`, checks:`${tot}/${all}`, elems:S.s1.final, q:S.s2.q, d:S.s2.d, c:S.s2.c,
     rubric:S.s3.final, model:S.s4.final, fix:S.s4.fix, notice:S.s5.final || notice(), feedback:S.s6.final,
-    practice:(S.s7.when || S.s7.what || S.s7.self || S.s7.fb || S.s7.files.length) ? S.s7 : null };
+    practice:(S.s7.kind || S.s7.when || S.s7.what || S.s7.self || S.s7.fb || S.s7.files.length) ? S.s7 : null };
 };
 async function api(action, extra = {}){
   const r = await fetch(SERVER_URL, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(Object.assign({ action }, login, extra)) });
@@ -1425,8 +1434,8 @@ function renderAdmin(){
     </div>
     ${pres.length ? `<div class="card"><div class="card-h"><h2>나눔회 발표해도 좋다고 한 선생님</h2></div><div class="presl">${[["중학교", presM], ["고등학교", presH]].map(([t, l]) => `<div><b>${t}</b>${l.length ? l.sort((a, b) => (b.likes || 0) - (a.likes || 0)).map(p => `<p>${esc(p.name)} · ${esc(p.who || "")} · ♥ ${p.likes || 0}<br><span class="hint">${esc(p.sum || "")}</span></p>`).join("") : '<p class="hint">아직 없어요</p>'}</div>`).join("")}</div></div>` : ""}
     <div class="card"><div class="card-h"><h2>선생님별 현황</h2><label class="ck sp" style="margin-left:auto"><input type="checkbox" id="admOnly"${ADM.only ? " checked" : ""}><span>실천 기록 <b>아직 안 낸 분만</b> 보기</span></label></div>
-      <div class="tbl-wrap"><table class="admt"><thead><tr><th>이름</th><th>학교급·과목</th><th>설계안 진행</th><th>점검</th><th>마지막 저장</th><th>실천 기록</th><th>파일</th><th>게시판</th><th>발표</th></tr></thead><tbody>
-      ${rows.map(p => `<tr class="${p.practice === "제출함" ? "" : "todo"}"><td><b>${esc(p.name)}</b></td><td>${esc(p.who || "-")}</td><td>${p.absent ? "-" : bar(p)}</td><td>${esc(p.checks || "-")}</td><td>${fmtT(p.saved)}</td><td>${pill(p)}${p.practiceAt ? `<br><span class="hint">${fmtT(p.practiceAt)}</span>` : ""}</td><td>${p.files || 0}</td><td>${p.board ? `올림 · ♥ ${p.likes || 0}` : "-"}</td><td>${p.present ? "✓" : ""}</td></tr>`).join("") || '<tr><td colspan="9" class="hint">아직 아무도 없어요.</td></tr>'}
+      <div class="tbl-wrap"><table class="admt"><thead><tr><th>이름</th><th>학교급·과목</th><th>설계안 진행</th><th>점검</th><th>마지막 저장</th><th>실천 기록</th><th>갈래</th><th>파일</th><th>게시판</th><th>발표</th></tr></thead><tbody>
+      ${rows.map(p => `<tr class="${p.practice === "제출함" ? "" : "todo"}"><td><b>${esc(p.name)}</b></td><td>${esc(p.who || "-")}</td><td>${p.absent ? "-" : bar(p)}</td><td>${esc(p.checks || "-")}</td><td>${fmtT(p.saved)}</td><td>${pill(p)}${p.practiceAt ? `<br><span class="hint">${fmtT(p.practiceAt)}</span>` : ""}</td><td>${KIND_NAME[p.kind] || "-"}</td><td>${p.files || 0}</td><td>${p.board ? `올림 · ♥ ${p.likes || 0}` : "-"}</td><td>${p.present ? "✓" : ""}</td></tr>`).join("") || '<tr><td colspan="10" class="hint">아직 아무도 없어요.</td></tr>'}
       </tbody></table></div></div>
     <div class="card"><div class="card-h"><h2>연수생 명단</h2></div><p class="hint">명단을 넣어 두면 아직 들어오지 않은 선생님도 표에 '아직 안 들어옴'으로 보여요. 한 줄에 한 명, 앱에 쓰는 이름 그대로 넣어 주세요.</p>
       <textarea id="admRoster" rows="5">${esc(d.roster)}</textarea><div class="nav"><span class="hint" id="admMsg"></span><button class="btn primary" type="button" id="admSave">명단 저장</button></div></div>`;
@@ -1499,6 +1508,8 @@ document.addEventListener("change", e => {
 });
 document.addEventListener("input", e => {
   const t = e.target;
+  if (t.dataset.bkind != null) { BD.kind = t.dataset.bkind; renderBoard(); return; }
+  if (t.dataset.s7kind) { if (PREVIEW) return; S.s7.kind = t.dataset.s7kind; touched(); return; }
   if (t.dataset.bfilter != null) { BD.filter = t.dataset.bfilter; renderBoard(); return; }
   if (t.dataset.bsort != null) { BD.sort = t.dataset.bsort; renderBoard(); return; }
   if (t.dataset.rpick != null) { (S.s3.judge[t.dataset.rpick] ||= {}).pick = t.value; drawRub(); touched(); return; }
@@ -1548,7 +1559,7 @@ document.addEventListener("click", e => {
   }
   if (e.target.closest("[data-board-post]")) { if (PREVIEW || !login) return; const b = e.target.closest("[data-board-post]");
     if (!S.s8.sum.trim()) { $("postMsg").textContent = "한 줄 요약을 써 주세요."; return; }
-    const card = { who:who(), sum:S.s8.sum, good:S.s8.good, worry:S.s8.worry, present:S.s8.present, notice:S.s8.attNotice ? (S.s5.final || notice()) : "", rubric:S.s8.attRubric ? S.s3.final : "" };
+    const card = { who:who(), kind:S.s7.kind, sum:S.s8.sum, good:S.s8.good, worry:S.s8.worry, present:S.s8.present, notice:S.s8.attNotice ? (S.s5.final || notice()) : "", rubric:S.s8.attRubric ? S.s3.final : "" };
     b.disabled = true; $("postMsg").textContent = "올리는 중…";
     api("boardPost", { card }).then(() => { S.s8.posted = Date.now(); saveLocal(); saveSheet(); $("postMsg").textContent = "게시판에 올렸어요."; b.textContent = "고친 내용 다시 올리기"; drawBoard(true); })
       .catch(err => { $("postMsg").textContent = "올리지 못했어요: " + err.message; }).finally(() => { b.disabled = false; }); return; }
