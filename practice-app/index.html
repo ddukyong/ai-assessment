@@ -295,21 +295,23 @@ details.att .btn{margin-bottom:8px}
 .flag{font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px}
 .flag.warn{background:var(--warn-soft);color:var(--warn)} .flag.ok{background:var(--ok-soft);color:var(--ok)}
 .cand-a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}
-.cq{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:4px 10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
-.cq-l{font-size:13.5px} .cq-h{display:block;font-size:12px;color:var(--muted);line-height:1.4}
-.cq-b{display:flex;flex-wrap:wrap;gap:6px}
-.qb{font:inherit;font-size:13px;min-width:56px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
-.qb:hover{border-color:var(--muted)} .qb:disabled{cursor:default}
+.cqs{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
+.cq{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cq-l{font-size:13px;color:var(--muted);min-width:56px}
+.cq-b{display:inline-flex;gap:4px;flex-wrap:wrap}
+.qb{font:inherit;font-size:12.5px;line-height:1.3;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.qb:hover{border-color:var(--muted);color:var(--ink)} .qb:disabled{cursor:default}
 .qb.on.good{background:var(--ok-soft);color:var(--ok);border-color:var(--ok);font-weight:600}
 .qb.on.bad{background:var(--pen-soft);color:var(--pen);border-color:var(--pen);font-weight:600}
 .qb.on.mid{background:var(--warn-soft);color:var(--warn);border-color:var(--warn);font-weight:600}
 .qb.on.el{background:var(--accent-soft);color:var(--accent);border-color:var(--accent);font-weight:600}
-.cq input[type=text]{width:100%}
-.csug{font-size:13.5px;background:var(--code);border-radius:6px;padding:6px 10px}
-.csug b{margin-right:4px}
+.cjd{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding-top:8px;border-top:1px dashed var(--line)}
+.cjd .sugt{font-size:13px;color:var(--muted)} .cjd .sugt b{color:var(--ink);font-weight:600}
+.cjd .etc{font-size:12.5px;color:var(--muted);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;margin-left:auto}
+.cand input.cin{width:100%}
 .cov{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.8;margin-top:4px}
 .cov h4{margin:0 0 4px;font-size:14px} .cov .cv-ok{color:var(--ok)} .cov .cv-w{color:var(--warn)} .cov .sub{color:var(--muted);font-size:13px}
-@media (max-width:560px){ .cq{grid-template-columns:minmax(0,1fr)} }
+
 @media (max-width:560px){ .cand-a{grid-template-columns:minmax(0,1fr)} }
 .aimemo p{white-space:pre-wrap}
 .aimemo{background:var(--warn-soft);border-radius:8px;padding:8px 12px;font-size:13.5px;margin-bottom:8px} .aimemo b{color:var(--warn);font-size:12.5px}
@@ -1520,20 +1522,22 @@ function condPart(i, text, flags){
   const key = "c" + i, j = S.s2.judge[key] || {}, c = j.chk || {}, el = c.el || [], ro = PREVIEW ? " disabled" : "", s = condSug(c);
   const elems = elemStems();
   const b = (k, v, t, cls, on, tip) => `<button type="button" class="qb ${cls}${on ? " on" : ""}" data-cq="${i}|${k}|${v}"${tip ? ` title="${esc(tip)}"` : ""}${ro}>${t}</button>`;
-  const after = j.pick === "edit" ? flags(j.text || text) : null;
-  const picks = [["keep", "그대로 쓰기"], ["edit", "고치기"], ["drop", "빼기"]];
+  const yn = k => YN.map(([v, t, cls]) => b(k, v, t, cls, c[k] === v)).join("");
+  const after = j.pick === "edit" ? flags(j.text || text) : null, f0 = flags(text);
+  const picks = [["keep", "그대로"], ["edit", "고치기"], ["drop", "빼기"]];
+  const etcOpen = c.etcOpen || String(c.etc || "").trim();
   return `<div class="cand${j.pick ? " " + j.pick : ""}"><div class="cand-h"><span class="code">조건 ${i + 1}</span><span class="ct">${esc(text) || '<span class="hint">비어 있어요</span>'}</span></div>
-    ${flags(text).length ? `<div class="flags">${flags(text).join("")}</div>` : ""}
-    <div>
-      <div class="cq"><span class="cq-l">이 조건이 확인하는 평가 요소는?<span class="cq-h">조건을 지킨 답안에서 어느 평가 요소를 채점할 수 있는지 (여러 개 가능)</span></span>
-        <span class="cq-b">${elems.map((e, k) => b("el", String(k), ELN(k), "el", el.includes(String(k)), e.line)).join("")}${b("el", "x", "없음", "bad", el.includes("x"))}</span></div>
-      ${CQ.map(([k, l, h]) => `<div class="cq"><span class="cq-l">${l}<span class="cq-h">${h}</span></span><span class="cq-b">${YN.map(([v, t, cls]) => b(k, v, t, cls, c[k] === v)).join("")}</span></div>`).join("")}
-      <div class="cq"><span class="cq-l">기타 문제 <small class="hint">(선택)</small><span class="cq-h">위 질문 말고 걸리는 점이 있으면 한 줄</span></span>
-        <input type="text" data-cetc="${i}" value="${esc(c.etc || "")}" placeholder="예: 학생이 알기 어려운 용어가 있음"${PREVIEW ? " readonly" : ""}></div>
+    ${f0.length ? `<div class="flags">${f0.join("")}</div>` : ""}
+    <div class="cqs">
+      <span class="cq"><span class="cq-l">평가 요소</span><span class="cq-b">${elems.map((e, k) => b("el", String(k), ELN(k), "el", el.includes(String(k)), e.line)).join("")}${b("el", "x", "없음", "bad", el.includes("x"))}</span></span>
+      <span class="cq"><span class="cq-l">정답 암시</span><span class="cq-b">${yn("hint")}</span></span>
+      <span class="cq"><span class="cq-l">발문 중복</span><span class="cq-b">${yn("dup")}</span></span>
     </div>
-    <div class="csug"><b>판단 제안</b>${s.t}${s.w.length ? " — " + esc(s.w.join(", ")) : ""}</div>
-    <div class="cand-a"><div class="seg">${picks.map(([k, t]) => `<label><input type="radio" name="ip${key}" data-ipick="${key}" value="${k}"${j.pick === k ? " checked" : ""}${ro}>${t}${s.v === k ? " ✓" : ""}</label>`).join("")}</div>
-    <input type="text" aria-label="조건 ${i + 1} 판단 이유" data-ireason="${key}" value="${esc(j.reason || "")}" placeholder="판단 이유 한 줄 (판단을 고르면 위 답이 채워져요)"${PREVIEW ? " readonly" : ""}></div>
+    ${etcOpen ? `<input type="text" class="cin" data-cetc="${i}" value="${esc(c.etc || "")}" placeholder="기타 문제 한 줄 (예: 학생이 알기 어려운 용어가 있음)"${PREVIEW ? " readonly" : ""}>` : ""}
+    <div class="cjd"><div class="seg">${picks.map(([k, t]) => `<label><input type="radio" name="ip${key}" data-ipick="${key}" value="${k}"${j.pick === k ? " checked" : ""}${ro}>${t}${s.v === k ? " ✓" : ""}</label>`).join("")}</div>
+      <span class="sugt">${s.v ? `<b>${s.t}</b>${s.w.length ? " · " + esc(s.w.join(", ")) : ""}` : "세 가지를 고르면 판단이 제안돼요"}</span>
+      ${etcOpen || PREVIEW ? "" : `<button type="button" class="etc" data-cetc-open="${i}">+ 기타 문제</button>`}</div>
+    ${j.pick ? `<input type="text" class="cin" aria-label="조건 ${i + 1} 판단 이유" data-ireason="${key}" value="${esc(j.reason || "")}" placeholder="판단 이유 한 줄"${PREVIEW ? " readonly" : ""}>` : ""}
     ${j.pick === "edit" ? `<textarea class="final" rows="2" aria-label="조건 ${i + 1} 고친 문장" data-itext="${key}"${PREVIEW ? " readonly" : ""}>${esc(j.text || text)}</textarea>
       <div class="flags" data-after="${key}">${after.length ? after.join("") : FO("고친 문장: 걸리는 곳 없음")}</div>` : ""}</div>`;
 }
@@ -1569,7 +1573,7 @@ function drawItem(){
       if (/\d/.test(t) && !/(19|20)\d{2}/.test(t)) f.push(FW("출처의 연도가 안 보여요"));
       if (/확인\s*필요/.test(t)) f.push(FW("AI가 [확인 필요]로 표시했어요"));
       return f; }, ALL)).join(""));
-  html += `<h3 class="ph">조건 <small>${it.cond.length}개</small></h3>` + `<p class="look"><b>확인하는 법</b> 조건마다 질문에 클릭으로 답하면 판단이 제안돼요. <span style="color:var(--ok)">초록</span>은 문제없음, <span style="color:var(--pen)">빨강</span>은 문제, <span style="color:var(--warn)">노랑</span>은 애매함이에요. 마지막 점검표에서 평가 요소가 모두 확인되는지 봐요.</p>` + (it.cond.length > 5 ? `<div class="flags">${FW("조건이 많아요. 3~5개 내외가 좋아요")}</div>` : "") +
+  html += `<h3 class="ph">조건 <small>${it.cond.length}개</small></h3>` + `<p class="look"><b>확인하는 법</b> 조건마다 세 가지를 고르면 판단이 제안돼요.<br>· <b>평가 요소</b> 이 조건을 지킨 답안에서 어느 평가 요소를 채점할 수 있나<br>· <b>정답 암시</b> 채점기준에 들어갈 답의 내용을 조건이 대신 말해 주나<br>· <b>발문 중복</b> 발문을 다시 말하는 데 그치나<br><span style="color:var(--ok)">초록</span> 문제없음 · <span style="color:var(--pen)">빨강</span> 문제 · <span style="color:var(--warn)">노랑</span> 애매함</p>` + (it.cond.length > 5 ? `<div class="flags">${FW("조건이 많아요. 3~5개 내외가 좋아요")}</div>` : "") +
     it.cond.map((c, i) => condPart(i, c, t => /(라는 점|임을|이라는 .*모두|예를 들어|예\s*[:)]|반드시 .*넣어|모두 넣어)/.test(t) ? [FW("정답을 알려 줄 수 있어요")] : [])).join("") + condCover(it.cond.length);
   box.innerHTML = html;
 }
@@ -2025,6 +2029,8 @@ document.addEventListener("input", e => {
   if (login) { dirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(saveSheet, 3000); }
 });
 document.addEventListener("click", e => {
+  const ceo = e.target.closest("[data-cetc-open]");
+  if (ceo) { const j = (S.s2.judge["c" + ceo.dataset.cetcOpen] ||= {}); (j.chk ||= {}).etcOpen = true; drawItem(); const n = document.querySelector(`[data-cetc="${ceo.dataset.cetcOpen}"]`); if (n) n.focus(); return; }
   const cqb = e.target.closest("[data-cq]");
   if (cqb) { if (PREVIEW) return; const [i, k, v] = cqb.dataset.cq.split("|"), j = (S.s2.judge["c" + i] ||= {}), c = (j.chk ||= {});
     if (k === "el") { let el = c.el || []; if (v === "x") el = el.includes("x") ? [] : ["x"]; else { el = el.filter(x => x !== "x"); el = el.includes(v) ? el.filter(x => x !== v) : el.concat(v); } c.el = el; }
