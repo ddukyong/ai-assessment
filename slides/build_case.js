@@ -161,12 +161,12 @@ section("수업 사례");
   IMG(s, "c_cm.jpg", 0.5, 1.1, 9, 3.6, "한 모둠이 받은 다른 모둠의 댓글", "");
   T(s, "1모둠이 받은 댓글 일부 (" + SRC_NOTE + ")", { x:0.5, y:4.78, w:9, h:0.22, fontSize:10, color:C.accent6 }); }
 
-{ const s = slide("CONTENT", "교사는 AI로 웹앱 수업을 설계했어요", "[작성 필요] 실제로 하신 것만 남겨 주세요. 흐름: AI로 웹앱을 만들어 수업을 설계했고, 그 웹앱에 남는 기록과 연계해 서·논술형 평가를 진행했다. 이어서 참여자가 웹앱을 직접 써 보게 합니다.");
-  [["AI로 웹앱 만들기","(작성 필요)"],["웹앱으로 수업 설계","(작성 필요)"],["웹앱 기록과 평가 연계","(작성 필요)"]].forEach(([h, b], i) => { const x = 0.5 + i * 3.1;
-    s.addShape(pres.ShapeType.roundRect, { x, y:1.2, w:2.8, h:2.2, fill:{ color:C.background2 }, line:{ color:H.accent2, width:1, dashType:"dash" }, rectRadius:0.08, objectName:"작성 필요" });
-    num(s, i + 1, x + 0.2, 1.4); T(s, h, { x:x + 0.2, y:1.95, w:2.4, h:0.4, fontSize:16, bold:true, color:C.text2 }); T(s, b, { x:x + 0.2, y:2.4, w:2.4, h:0.9, color:C.accent6 }); if (i < 2) arrow(s, x + 2.82, 2.17); });
+{ const s = slide("CONTENT", "교사는 AI로 웹앱 수업을 설계했어요", "[멘트] 이 웹앱은 제가 Claude Code로 직접 만들었습니다. 성취기준과 채점기준표를 주고 몇 시간 만에 기본 틀을 만든 뒤, 수업에 필요한 기능(질문사다리, 보완 의견, 발표 댓글, 집중 모드)을 대화로 하나씩 더했어요. 학생 기록은 구글 시트에 저장되게 연결해서, 앞에서 본 기록이 그대로 서·논술형 평가의 근거가 됐습니다. 이제 이 웹앱을 학생 입장에서 직접 써 보겠습니다.");
+  [["AI로 웹앱 만들기","성취기준과 채점기준표를 주고 Claude Code로 몇 시간 만에 기본 틀을 만들었어요."],["웹앱으로 수업 설계","질문사다리, 보완 의견, 발표 댓글, 집중 모드를 대화로 하나씩 더했어요."],["웹앱 기록과 평가 연계","학생 기록이 구글 시트에 저장돼 평가 근거가 되고, 채점기준표로 점검해야 제출돼요."]].forEach(([h, b], i) => { const x = 0.5 + i * 3.1;
+    s.addShape(pres.ShapeType.roundRect, { x, y:1.2, w:2.8, h:2.2, fill:{ color:C.background2 }, line:{ color:H.accent2, width:1 }, rectRadius:0.08, objectName:"카드" });
+    num(s, i + 1, x + 0.2, 1.4); T(s, h, { x:x + 0.2, y:1.95, w:2.4, h:0.4, fontSize:16, bold:true, color:C.text2 }); T(s, b, { x:x + 0.2, y:2.4, w:2.4, h:0.9, fontSize:13 }); if (i < 2) arrow(s, x + 2.82, 2.17); });
   box(s, 0.5, 3.65, 9, 1.05, C.background1);
-  T(s, [{ text:"캡처 넣을 자리  ", options:{ bold:true, color:C.accent2 } }, { text:"웹앱을 만들 때 AI와 나눈 대화나 프롬프트 화면 (선택)", options:{ color:C.accent6 } }], { x:0.75, y:3.65, w:8.5, h:1.05, valign:"middle" }); }
+  T(s, [{ text:"캡처 넣을 자리  ", options:{ bold:true, color:C.accent2 } }, { text:"Claude Code와 나눈 대화 화면", options:{ color:C.accent6 } }], { x:0.75, y:3.65, w:8.5, h:1.05, valign:"middle" }); }
 
 { const s = slide("PRACTICE", "학생이 되어 질문 쏟아내기", "[준비] 체험 1에서 이미 들어와 있으니, 집중 모드가 꺼져 있는지만 확인합니다. 늦게 온 분은 QR로 들어오게 합니다.\n[진행] 1) 웹앱으로 설계한 수업을 학생 입장에서 겪어 보는 시간입니다.\n2) 교사 화면에서 '지금 이 활동으로 학생 모두 보내기'로 0-1 질문 쏟아내기 연습을 엽니다.\n3) 사진을 보고 떠오르는 질문을 3분 동안 최대한 많이 쓰게 합니다.\n4) 그동안 강사 화면에 현황판을 띄워 질문이 쌓이는 모습을 보여 줍니다.\n[멘트] 이렇게 웹앱 하나로 수업이 흘러가고, 그 기록이 앞에서 본 평가 근거로 쌓입니다.");
   TAG(s, "체험 2", C.accent4);
