@@ -290,6 +290,7 @@ details.att .btn{margin-bottom:8px}
 .cand.keep{border-color:color-mix(in srgb,var(--ok) 55%,var(--line));background:color-mix(in srgb,var(--ok-soft) 50%,transparent)}
 .cand.drop{opacity:.6} .cand.edit{border-color:color-mix(in srgb,var(--warn) 55%,var(--line))}
 .cand-h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap} .cand-h .ct{flex:1 1 300px;min-width:0;font-size:14.5px}
+.jinfo{display:block;font-size:12.5px;color:var(--muted)} .jinfo b{color:var(--pen)}
 .cand-h .lv{font-size:12px;color:var(--muted);background:var(--bg);border-radius:999px;padding:1px 8px}
 .flags{display:flex;flex-wrap:wrap;gap:6px}
 .flag{font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px}
@@ -1360,7 +1361,7 @@ function drawPicked(){
     : `<p class="hint">위 목록에서 성취기준을 체크하세요. 여러 개를 골라도 돼요.</p>`;
 }
 /* ----- 평가 요소 후보별 판단 ----- */
-const JPICK = { keep:"남기기", edit:"고치기", drop:"빼기" };
+const JPICK = { keep:"유지", edit:"변경", drop:"삭제" };
 const CIRC = "①②③④⑤⑥⑦⑧⑨⑩";
 function parseCands(t){
   const out = [];
@@ -1368,24 +1369,15 @@ function parseCands(t){
     const m = line.trim().match(/^(?:([①-⑩])|(\d{1,2})[.)])\s*(.+)$/); if (!m) return;
     const n = m[1] ? CIRC.indexOf(m[1]) + 1 : +m[2], parts = m[3].split(/\s+[—–-]\s+/);
     const meta = parts.slice(1).join(" — ");
-    out.push({ n:String(n), text:parts[0].trim(), level:(meta.match(/사고 수준\s*[:：]\s*([^—–-]+)/) || [])[1]?.trim() || "", rote:/암기[^:：]*[:：]\s*예/.test(meta) });
+    out.push({ n:String(n), text:parts[0].trim(), level:(meta.match(/사고 수준\s*[:：]\s*([^—–-]+)/) || [])[1]?.trim() || "", rote:(meta.match(/암기[^:：]*[:：]\s*(예|아니오)/) || [])[1] || "" });
   });
   return out;
 }
 const STOP = new Set("사례 사례의 분석 분석하기 설명 설명하기 제안 제안하기 방안 비교 비교하기 적용 적용하여 기준 문제 해결 해결하기 위한 구체적인 구체적 관련 관련하여 근거 근거하여 조사한 조사 자료 직접 대상 특징 이유 의미 요구되는 만들기 사회 학생 내용 실질적 다양한 바탕으로 통해 대한 따른 위해 정의로운 정의의".split(" "));
 const stem = w => w.replace(/(으로|에서|에게|와|과|의|을|를|이|가|은|는|에|로|하기|하여|하고|한|적인|적)$/, "");
-function outsideWords(text, memo){
-  /* AI가 ※ 메모에서 '성취기준에 없다'고 짚은 낱말만 확인: 수업 맥락에 있으면 '수업에서 다룬 내용', 없으면 '성취기준 밖일 수 있어요' */
-  const std = S.s0.std || "", ctx = S.s0.context || "", res = { out:[], ctx:[] };
-  memo = String(memo || "").split(/(?=※)/).filter(l => /성취기준|수업/.test(l)).join(" ");
-  const memoWords = new Set((memo.match(/[가-힣A-Za-z]{2,}/g) || []).map(stem).filter(w => w.length >= 2 && !STOP.has(w)));
-  (text.match(/[가-힣A-Za-z]{2,}/g) || []).forEach(w => { const b = stem(w); if (b.length < 2 || !memoWords.has(b) || std.includes(b)) return;
-    const arr = ctx.includes(b) ? res.ctx : res.out; if (!arr.includes(b)) arr.push(b); });
-  return res;
-}
-const judgeCard = n => card(n, "후보마다 판단하기", `<div class="qs"><b>판단 질문</b><ol><li>성취기준을 가르치려고 <b>수업에서 다룬 내용</b>인가?</li><li><b>서·논술형이어야만</b> 볼 수 있나? (선택형·단답형으로도 되면 빼거나 비교·적용으로 고치기)</li><li>다른 후보와 <b>겹치지</b> 않나?</li></ol></div>
+const judgeCard = n => card(n, "후보마다 판단하기", `<div class="qs"><b>판단 질문</b><ol><li>성취기준을 가르치려고 <b>수업에서 다룬 내용</b>인가?</li><li><b>서·논술형이어야만</b> 볼 수 있나? (선택형·단답형으로도 되면 삭제하거나 비교·적용으로 변경)</li><li>다른 후보와 <b>겹치지</b> 않나?</li></ol></div>
   <div id="judgeList"></div>
-  <div class="nav"><span class="hint">남기기·고치기만 확정 칸으로 옮겨요. 고친 문장이 있으면 그 문장이 들어가요.</span><button class="btn primary" type="button" data-judge-apply>남긴 후보를 확정 칸으로</button></div>`);
+  <div class="nav"><span class="hint">유지·변경한 후보만 확정 칸으로 옮겨요. 변경한 후보는 고친 문장이 들어가요.</span><button class="btn primary" type="button" data-judge-apply>유지·변경한 후보를 확정 칸으로</button></div>`);
 function jget(n){ const c = parseCands(S.s1.ai).find(x => String(x.n) === String(n)); return (S.s1.judge[n] ||= { src:c ? c.text : "" }); }
 function drawJudge(){
   const box = $("judgeList"); if (!box) return;
@@ -1397,14 +1389,10 @@ function drawJudge(){
     if (j.src !== undefined && j.src !== c.text) delete J[c.n];
     else if (j.src === undefined) { delete j.text; j.src = c.text; } });
   box.innerHTML = (notes.length ? `<div class="aimemo"><b>AI가 단 메모</b>${notes.map(l => `<p>${esc(l.trim())}</p>`).join("")}</div>` : "") + cs.map(c => {
-    const j = J[c.n] || {}, w = outsideWords(c.text, notes.join(" ")), flags = [];
-    if (c.rote) flags.push(`<span class="flag warn">단순 암기</span>`);
-    if (w.out.length) flags.push(`<span class="flag warn">성취기준 밖일 수 있어요: ${esc(w.out.join(", "))}</span>`);
-    if (w.ctx.length) flags.push(`<span class="flag ok">수업에서 다룬 내용: ${esc(w.ctx.join(", "))}</span>`);
-    return `<div class="cand${j.pick ? " " + j.pick : ""}"><div class="cand-h"><span class="code">${CIRC[+c.n - 1] || c.n}</span><span class="ct">${esc(c.text)}</span>${c.level ? `<span class="lv">${esc(c.level)}</span>` : ""}</div>
-      ${flags.length ? `<div class="flags">${flags.join("")}</div>` : ""}
+    const j = J[c.n] || {}, info = [c.level && `사고 수준: ${esc(c.level)}`, c.rote && `단순 암기: ${c.rote === "예" ? `<b>예</b>` : "아니오"}`].filter(Boolean).join(" · ");
+    return `<div class="cand${j.pick ? " " + j.pick : ""}"><div class="cand-h"><span class="code">${CIRC[+c.n - 1] || c.n}</span><span class="ct">${esc(c.text)}${info ? `<span class="jinfo">${info}</span>` : ""}</span></div>
       <div class="cand-a"><div class="seg">${Object.entries(JPICK).map(([k, t]) => `<label><input type="radio" name="jp${c.n}" data-jpick="${c.n}" value="${k}"${j.pick === k ? " checked" : ""}${PREVIEW ? " disabled" : ""}>${t}</label>`).join("")}</div>
-      <input type="text" aria-label="${c.n}번 판단 이유" data-jreason="${c.n}" value="${esc(j.reason || "")}" placeholder="이유 한 줄 (예: 수업에서 다룬 이론이라 남김)"${PREVIEW ? " readonly" : ""}></div>
+      <input type="text" aria-label="${c.n}번 판단 이유" data-jreason="${c.n}" value="${esc(j.reason || "")}" placeholder="이유 한 줄 (예: 수업에서 다룬 이론이라 유지)"${PREVIEW ? " readonly" : ""}></div>
       ${j.pick === "edit" ? `<input type="text" class="final" aria-label="${c.n}번 고친 문장" data-jtext="${c.n}" value="${esc(j.text || c.text)}"${PREVIEW ? " readonly" : ""}>` : ""}</div>`;
   }).join("");
 }
@@ -2161,7 +2149,7 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-item-apply]")) { if (!PREVIEW) applyItem(); return; }
   if (e.target.closest("[data-judge-apply]")) {
     const keep = parseCands(S.s1.ai).filter(c => ["keep", "edit"].includes((S.s1.judge[c.n] || {}).pick));
-    if (!keep.length) { e.target.closest("[data-judge-apply]").textContent = "먼저 남길 후보를 고르세요"; return; }
+    if (!keep.length) { e.target.closest("[data-judge-apply]").textContent = "먼저 유지할 후보를 고르세요"; return; }
     S.s1.final = keep.map((c, i) => `${CIRC[i]} ${(S.s1.judge[c.n].pick === "edit" && S.s1.judge[c.n].text) || c.text}`).join("\n");
     touched(); draw(); const f = $("f_s1_final"); if (f) f.scrollIntoView({ block:"center" }); return;
   }
