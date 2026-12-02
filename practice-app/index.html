@@ -1310,7 +1310,7 @@ function drawRub(){
   if (!/0\s*점/.test(allNotes)) g.push(FW("0점 처리 기준을 더해 보세요"));
   let html = g.length ? `<div class="flags rubsum">${g.join("")}</div>` : "";
   html += r.elems.map((e, i) => rubPart("e" + i, `${i + 1}. ${e.name} (${e.pts}점)`, e.levels.map(v => `<span class="lvl"><b>${v.sc}점${v.lab ? " " + esc(v.lab) : ""}</b> ${esc(v.text)}</span>`).join(""), rubFlags(e), elemText(e), t => { const pe = parseRub(t).elems[0]; return pe ? rubFlags(pe) : [FW("‘채점 요소 (○점)’ 줄을 맨 위에 써 주세요")]; }, ALL)).join("");
-  if (r.notes.length) html += `<h3 class="ph">처리 기준</h3>` + r.notes.map((n, i) => rubPart("n" + i, "처리 기준", esc(n), /맞춤법|띄어쓰기|분량|성실/.test(n) && /감점/.test(n) ? [FW("평가 요소가 아닌 것으로 감점해요")] : [], n, () => [], ALL)).join("");
+  if (r.notes.length) html += `<h3 class="ph">처리 기준</h3>` + r.notes.map((n, i) => rubPart("n" + i, "처리 기준", esc(n), /맞춤법|띄어쓰기|필체|성실|태도/.test(n) && /감점/.test(n) && !/감점(하지|은 하지|을 하지)?\s*않|감점\s*없|감점하지 말/.test(n) ? [FW("맞춤법·성실도처럼 평가 요소에 없는 것으로 감점하고 있어요. 평가 요소에 들어 있는지 확인하세요")] : [], n, () => [], ALL)).join("");
   box.innerHTML = html;
 }
 function applyRub(){
