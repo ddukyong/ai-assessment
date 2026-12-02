@@ -1296,8 +1296,8 @@ const STEPS = [
     card(6, "확정: 채점기준에서 고칠 점", `<p class="hint">내 점수와 AI 점수가 갈린 채점 요소를 보세요. 갈린 까닭이 <b>기준 문장이 두 가지로 읽혀서</b>라면, 어떻게 고칠지 한두 줄 적어요. 고칠 게 없으면 비워 둬도 돼요. 고친 내용은 3단계 확정 채점기준에도 반영해 주세요.</p>
       ${field("가채점 뒤 채점기준에서 고칠 점", "s4.fix", { area:true, rows:3, final:true, ph:"예: 2번 요소에서 두 입장을 나열만 한 답안을 5점으로 볼지 갈림 → ※에 '해결 방안에서 두 입장을 견주면 대비로 인정'을 더함" })}
       <div class="nav"><span></span><button class="btn" type="button" data-go="3">3단계 채점기준 고치러 가기</button></div>`) },
-  { t:"최종 설계안 확인하기", short:"최종 설계안", pk:0, zone:"core", fin:true, ai:false, r:() => head("기본 실습 마무리", "최종 설계안 확인하기", "1~4단계에서 확정한 내용을 한곳에 모았어요. 심화 단계를 하면 그 내용도 아래에 더해져요. 내용은 자동으로 저장돼요.") + summaryHTML() },
-  { t:"AI 활용 안내문", pk:5, zone:"deep", ai:false, r:() => head("심화 · 과정 평가 설계", "학생용 AI 활용 안내문 만들기", "쓰기 과정의 단계마다 AI를 쓸 수 있는지 정하면 학생용 안내문이 자동으로 만들어져요. 평가하려는 능력은 학생 몫으로 남기는 것이 원칙입니다.") +
+  { t:"최종 설계안 확인하기", short:"최종 설계안", pk:0, zone:"core", fin:true, ai:false, r:() => head("기본 실습 마무리", "최종 설계안 확인하기", "1~4단계에서 확정한 내용을 한곳에 모았어요. 더 나아가기 단계를 하면 그 내용도 아래에 더해져요. 내용은 자동으로 저장돼요.") + summaryHTML() },
+  { t:"AI 활용 안내문", pk:5, zone:"deep", ai:false, r:() => head("더 나아가기 · 과정 평가 설계", "학생용 AI 활용 안내문 만들기", "쓰기 과정의 단계마다 AI를 쓸 수 있는지 정하면 학생용 안내문이 자동으로 만들어져요. 평가하려는 능력은 학생 몫으로 남기는 것이 원칙입니다.") +
     card(1, "단계별 AI 허용 범위", `<div class="tbl-wrap"><table><thead><tr><th>쓰기 단계</th><th>AI 사용</th><th>조건·메모</th></tr></thead><tbody>${S.s5.rows.map((r, i) =>
       `<tr><td><input type="text" aria-label="단계 이름" data-bind="s5.rows.${i}.stage" value="${esc(r.stage)}"></td><td><select aria-label="${esc(r.stage)} AI 사용" data-bind="s5.rows.${i}.use">${Object.entries(USE).map(([k, t]) => `<option value="${k}"${r.use === k ? " selected" : ""}>${t}</option>`).join("")}</select></td><td><input type="text" aria-label="${esc(r.stage)} 조건" data-bind="s5.rows.${i}.cond" value="${esc(r.cond)}"></td></tr>`).join("")}</tbody></table></div>
       <div class="toggles">
@@ -1307,7 +1307,7 @@ const STEPS = [
     card(2, "자동으로 만든 안내문", `<div class="notice" id="noticeText"></div><div class="nav"><span class="hint">AI로 학생 눈높이에 맞게 다듬고 싶으면 아래 프롬프트를 쓰세요.</span><button class="btn" type="button" data-copy="notice">안내문 복사</button></div>`) +
     promptCard(3, 5) +
     card(5, "확정: 학생에게 줄 안내문", field("안내문", "s5.final", { ex:true, area:true, rows:8, final:true, ph:"비워 두면 위의 자동 안내문이 설계안에 들어가요" })) },
-  { t:"피드백 초안", pk:6, zone:"deep", ai:true, r:() => head("심화 · AI 활용 ⑤", "채점기준을 넣은 피드백 초안 만들기", "AI에게 피드백 초안을 받고, 효과적인 피드백 점검표로 고칩니다. 점수를 매기는 일은 교사가 합니다.", "채점기준에 맞춰 잘한 점과 고칠 점을 정리한 초안 쓰기", "답안에 없는 내용, 과한 칭찬, 입장을 몰아가는 말 고치고 확정하기") +
+  { t:"피드백 초안", pk:6, zone:"deep", ai:true, r:() => head("더 나아가기 · AI 활용 ⑤", "채점기준을 넣은 피드백 초안 만들기", "AI에게 피드백 초안을 받고, 효과적인 피드백 점검표로 고칩니다. 점수를 매기는 일은 교사가 합니다.", "채점기준에 맞춰 잘한 점과 고칠 점을 정리한 초안 쓰기", "답안에 없는 내용, 과한 칭찬, 입장을 몰아가는 말 고치고 확정하기") +
     `<div class="warn"><b>개인정보 주의</b> 학생 답안은 이름·학번을 지우고 넣으세요. 학생 답안은 이 브라우저에만 남고 시트에는 저장되지 않아요.</div>` +
     card(1, "학생 답안과 피드백 방식", `${field("익명 처리한 학생 답안", "s6.ans", { area:true, rows:7, ph:"연습할 때는 4단계의 가상 답안을 붙여 넣어도 돼요" })}
       <div class="grid">${radios("고칠 점 개수", "s6.n", ["1", "2", "3"])}${radios("분량", "s6.len", ["200자", "300자", "500자"])}</div>`) +
@@ -1352,8 +1352,8 @@ const PARTS = () => [
   ["문항: 발문", S.s2.q], ["문항: 자료", S.s2.d], ["문항: 조건", S.s2.c],
   ["채점기준", S.s3.final],
   ...(String(S.s4.final || "").trim() ? [["예시답안", S.s4.final]] : []), ["가채점 뒤 채점기준에서 고친 점", S.s4.fix],
-  ...(S.s5.final ? [["심화 · 학생용 AI 활용 안내문", S.s5.final]] : []),
-  ...(S.s6.final ? [["심화 · 피드백 (교사 확정)", S.s6.final]] : [])
+  ...(S.s5.final ? [["학생용 AI 활용 안내문", S.s5.final]] : []),
+  ...(S.s6.final ? [["피드백 (교사 확정)", S.s6.final]] : [])
 ];
 const summaryText = () => "서·논술형 평가 설계안\n\n" + PARTS().map(([h, b]) => `■ ${h}\n${String(b || "").trim() || "(비어 있음)"}`).join("\n\n");
 function summaryHTML(){
@@ -1652,7 +1652,7 @@ async function uploadBlur(){
   } catch (e) { setBlurMsg("올리지 못했어요: " + e.message); }
   $("blurGo").disabled = false;
 }
-const ZONES = { core:["기본 실습", ""], deep:["심화: 더 나아가기", "하고 싶은 분만"], act:["수업 실천", "연수 뒤 12. 4.~12. 11."] };
+const ZONES = { core:["기본 실습", ""], deep:["더 나아가기", ""], act:["수업 실천", "연수 뒤 12. 4.~12. 11."] };
 /* ----- 문항 초안: 발문·자료·조건 부분별 판단 ----- */
 /* GPT 복사 단추로 가져온 마크다운(\[발문\], **굵게**, [image](…), &#x20;)을 평문으로 */
 const unMd = t => String(t || "")
