@@ -1185,7 +1185,7 @@ function parseItem(t){
     if (/^\[조건\]/.test(l)) { cur = "c"; const rest = l.replace(/^\[조건\]\s*/, ""); if (rest && !/^없음/.test(rest)) out.cond.push(rest.replace(/^[·•\-]\s*/, "")); return; }
     if (cur === "c") { out.cond.push(l.replace(/^[·•\-]\s*|^\d+[.)]\s*/, "")); return; }
     if (cur === "d") { const d = out.data[out.data.length - 1]; d.text += (d.text ? "\n" : "") + l; return; }
-    if (cur === "q") { out.q += " " + l; return; }
+    if (cur === "q") { out.q += (out.q ? " " : "") + l; return; }
   });
   if (!out.data.length) out.noData = true;
   return out;
@@ -1214,7 +1214,7 @@ function drawItem(){
   const KEEP = [["keep", "그대로 쓰기"], ["edit", "고치기"]], ALL = KEEP.concat([["drop", "빼기"]]);
   const q = it.q, qf = t => { const f = [];
     if (t && !DIR.test(t)) f.push(FW("반응 지시어(설명하시오, 논하시오 등)가 없어요"));
-    if (t && !/\(\s*\d+\s*점\s*\)\s*$/.test(t)) f.push(FW("끝에 배점 표시가 없어요"));
+    if (t && !/[(\[]\s*\d+\s*점\s*[)\]]\s*$/.test(t)) f.push(FW("끝에 배점 표시가 없어요"));
     elemStems().forEach((e, i) => { if (e.stem && t && !t.includes(e.stem)) f.push(FW(`평가 요소 ${"①②③④⑤⑥"[i] || i + 1}의 '${e.stem}'이(가) 발문에 안 보여요`)); });
     return f; };
   let html = (it.notes.length ? `<div class="aimemo"><b>AI가 단 메모</b>${it.notes.map(l => `<p>${esc(l)}</p>`).join("")}</div>` : "");
