@@ -7,7 +7,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@400;700&display=swap">
 <style>
 /* 레이아웃: 왼쪽에 단계 목록, 오른쪽에 한 단계씩 '입력 → 프롬프트 → AI 결과 → 교사 점검 → 확정' 순서로 쓰는 작업지 */
 :root{
@@ -328,6 +328,56 @@ details.att .btn{margin-bottom:8px}
 .pdata .cap{font-weight:600;font-size:13px}
 .pcondh{font-weight:700;margin-top:8px}
 .pno{font-weight:700;margin-right:6px}
+/* 최종 설계안: 평가 계획서 / 학생용 문항지 (종이는 늘 밝게, 인쇄와 같은 모양) */
+#docWrap .card-h{flex-wrap:wrap;gap:8px}
+.doc{--dl:#2a3340;--dm:#6b7280;--dg:#f1efe9;background:#fff;color:#1a2330;border:1px solid #d9d4c7;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.06);padding:30px 34px;font-family:"Noto Serif KR","Batang","AppleMyungjo",serif;font-size:14px;line-height:1.75}
+@media (max-width:560px){ .doc{padding:18px 14px;font-size:13.5px} }
+.doc .dtop{display:flex;justify-content:space-between;font:12px var(--font);color:var(--dm)}
+.doc .dtitle{text-align:center;font-size:22px;font-weight:700;letter-spacing:3px;margin:6px 0 14px}
+.doc .dsec{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:15.5px;font-weight:700;margin:22px 0 8px;padding-bottom:3px;border-bottom:1.5px solid var(--dl)}
+.doc .dsec small{font:400 12px var(--font);color:var(--dm)}
+.dtab{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
+.dtab th,.dtab td{border:1px solid #9aa0a8;padding:5px 8px;vertical-align:top;text-align:left;overflow-wrap:anywhere}
+.dtab th{background:var(--dg);font-weight:700;text-align:center}
+.dtab td.sc{white-space:nowrap}
+.dtab tr.z td{border-top:1px dashed #9aa0a8;color:var(--dm);font-size:12.5px}
+.dtab tbody{break-inside:avoid}
+.dinfo th{width:13%}
+.dsub{font-size:12px;color:var(--dm)}
+.dstd{border:1px solid #9aa0a8;background:var(--dg);padding:8px 12px;margin-top:10px;font-size:13.5px}
+.dstd .vb{font-weight:700;color:inherit;background:none}
+.delems{display:grid;gap:4px}
+.delems>div{display:flex;gap:8px;align-items:flex-start}
+.doc .edot{width:20px;height:20px;font-size:11.5px;margin-top:2px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.dbox{border:1px solid #9aa0a8;padding:14px 16px;white-space:normal}
+.dbox.plain{border:0;padding:0;margin:12px 0}
+.dq,.dc{display:flex;gap:6px;align-items:flex-start}
+.dq .t,.dc .t{flex:1;min-width:0;white-space:pre-wrap}
+.dtags{flex:none;display:flex;gap:2px}
+.dcond{border:1px solid #9aa0a8;padding:8px 12px;margin-top:10px}
+.doc .pdata .t{white-space:pre-wrap}
+.dpre{white-space:pre-wrap}
+.dnotes{font-size:12.5px;color:var(--dm);margin-top:6px}
+.dfix{border:1px solid #e3c98f;background:#fbf3df;color:#6b4a07;padding:6px 10px;margin-top:10px;font:13px/1.6 var(--font);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.dmodel{position:relative;border:1px solid #9aa0a8;padding:6px 12px}
+.dstamp{position:absolute;right:12px;top:8px;transform:rotate(-8deg);border:2px solid #c3303b;color:#c3303b;font:700 12.5px var(--font);padding:1px 8px;border-radius:4px;background:#fff}
+.dlined{white-space:pre-wrap;line-height:28px;background-image:repeating-linear-gradient(transparent 0 27px,#e3e0d8 27px 28px);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.dempty{color:var(--dm);font:13px var(--font)}
+.dshead td.ttl{width:55%;text-align:center;font-size:16px;font-weight:700;vertical-align:middle}
+.dshead td.who{line-height:2.1;font-size:13.5px}
+.dans{border:1.5px solid var(--dl)}
+.dans-h{background:var(--dg);text-align:center;font-weight:700;padding:3px;border-bottom:1px solid #9aa0a8}
+.dans-p{padding:6px 12px}
+.dans-p b{display:block;font-size:13.5px;break-after:avoid}
+.dlines i{display:block;height:32px;border-bottom:1px solid #c9c5bb;break-inside:avoid}
+@page{size:A4;margin:14mm 14mm 16mm}
+@media print{
+  .top,.rail,.banner,.foot,#adminWrap,.modal,#main>*:not(#docWrap),#docWrap>*:not(#doc){display:none!important}
+  html,body,.wrap,.layout,main,#docWrap{display:block!important;background:#fff!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;max-width:none!important}
+  .doc{border:0;box-shadow:none;padding:0;font-size:12.5pt}
+  .doc .dbreak{break-before:page}
+  .doc .dsec{break-after:avoid}
+}
 .pline.added .body{color:#c3303b}
 .pgrip{flex:none;cursor:grab;user-select:none;touch-action:none;display:grid;place-items:center;width:22px;height:26px;margin:0 2px 0 -6px;border:1px solid #e0d8c6;border-radius:6px;background:#f6f1e6;color:#8a8270;font-size:15px;line-height:1}
 .pgrip:hover{background:#ece4d2;color:#1a2330;border-color:#cfc7b5}
@@ -1298,10 +1348,105 @@ const PARTS = () => [
 ];
 const summaryText = () => "서·논술형 평가 설계안\n\n" + PARTS().map(([h, b]) => `■ ${h}\n${String(b || "").trim() || "(비어 있음)"}`).join("\n\n");
 function summaryHTML(){
-  return `<section class="card"><div class="card-h"><h2>설계안</h2><button class="btn primary sp" type="button" data-copy="summary">설계안 전체 복사</button></div><div class="sum">${PARTS().map(([h, b]) =>
-      `<section><h3>${h}</h3>${String(b || "").trim() ? `<div class="body">${esc(b)}</div>` : `<p class="empty">아직 비어 있어요.</p>`}</section>`).join("")}</div></section>` +
+  return `<section class="card" id="docWrap"><div class="card-h"><h2>설계안</h2><span class="sp"></span>
+      <div class="seg" role="radiogroup" aria-label="보기">${[["t", "교사용 설계안"], ["s", "학생용 문항지"]].map(([k, t]) => `<label><input type="radio" name="docv" data-docv="${k}"${DOCV === k ? " checked" : ""}>${t}</label>`).join("")}</div>
+      <button class="btn" type="button" data-copy="summary">전체 복사</button>
+      <button class="btn primary" type="button" data-print id="btnPrint">${DOCV === "s" ? "학생용 문항지 PDF" : "설계안 전체 PDF"}</button></div>
+      <p class="hint">PDF 단추를 누르면 인쇄 창이 열려요. 대상(프린터)에서 <b>PDF로 저장</b>을 고르면 A4로 저장돼요. 화면의 단추·메뉴는 PDF에 나오지 않아요.</p>
+      <div id="doc">${DOCV === "s" ? studentDoc() : teacherDoc()}</div></section>` +
     card("+", "프롬프트 모음", `<p class="hint">이번 설계에 쓴 프롬프트 5개를 한꺼번에 복사해 두고 다음 평가 때 다시 쓸 수 있어요.</p><div><button class="btn" type="button" data-copy="prompts">프롬프트 모음 복사</button></div>`);
 }
+/* ----- 최종 설계안: 평가 계획서(교사용)와 학생용 문항지 모양. 확정 칸 내용만 씀 ----- */
+let DOCV = "t";
+const ECOL = i => `--c:var(--e${i % 6})`;
+const ddot = i => `<span class="edot" style="${ECOL(i)}">${ELN(i)}</span>`;
+const dEmpty = st => `<p class="dempty">아직 비어 있어요. ${st}단계에서 확정하면 여기에 들어가요.</p>`;
+const docElems = () => String(S.s1.final || "").split("\n").map(l => l.trim()).filter(Boolean).map(l => l.replace(/^\s*[①-⑳]\s*|^\s*\d+[.)]\s*/, ""));
+const docConds = () => { const c = String(S.s2.c || "").trim(); return !c || /^없음$/.test(c) ? [] : c.split("\n").map(l => l.trim()).filter(Boolean).map(l => l.replace(/^[·•\-]\s*/, "")); };
+const docData = () => { const d = String(S.s2.d || "").trim(); if (!d || /^자료를 따로/.test(d)) return [];
+  return d.split(/\n\s*\n(?=\([가-하]\))/).map(x => { const m = x.trim().match(/^(\([가-하]\))\s*([\s\S]*)$/); return m ? { cap:m[1], text:m[2] } : { cap:"", text:x.trim() }; }); };
+/* 2단계 시험지에서 칠한 평가 요소 동그라미를 확정한 발문·조건에 옮김. 확정 칸을 손으로 고쳐 서로 달라지면 그 줄은 동그라미 없이 */
+function docLinks(){
+  const it = parseItem(S.s2.ai || ""), LK = S.s2.link || {}, J = S.s2.judge || {}, out = { q:[], c:[] };
+  if (!it.q || !Object.keys(LK).length) return out;
+  const OP = orderedParts(it);
+  const keep = p => { if (p.added) return p.text.trim() || null; const j = J[p.key] || {}; if (j.src !== undefined && j.src !== p.text) return p.text;
+    if (j.drop || j.pick === "drop") return null; return j.text != null ? j.text : p.text; };
+  const on = p => Object.keys(LK).filter(i => (LK[i] || {})[p.key]).map(Number).sort((a, b) => a - b);
+  if (keep(OP.q) === String(S.s2.q || "").trim()) out.q = on(OP.q);
+  const conds = docConds(); let n = 0;
+  OP.cs.forEach(p => { const t = keep(p); if (t == null) return; if (conds[n] === t.trim()) out.c[n] = on(p); n++; });
+  return out;
+}
+const dtags = a => a && a.length ? `<span class="dtags">${a.map(ddot).join("")}</span>` : "";
+function itemBlock(links){
+  const q = String(S.s2.q || "").trim(), ds = docData(), cs = docConds();
+  if (!q) return dEmpty(2);
+  return `<div class="dq"><span class="pno">1.</span><span class="t">${esc(q)}</span>${dtags(links && links.q)}</div>` +
+    ds.map(d => `<div class="pdata">${d.cap ? `<div class="cap">${esc(d.cap)}</div>` : ""}<div class="t">${esc(d.text)}</div></div>`).join("") +
+    (cs.length ? `<div class="dcond"><div class="pcondh">&lt;조건&gt;</div>${cs.map((c, i) => `<div class="dc"><span class="t">· ${esc(c)}</span>${dtags(links && links.c[i])}</div>`).join("")}</div>` : "");
+}
+function teacherDoc(){
+  const els = docElems(), R = parseRub(S.s3.final || ""), rhead = (String(S.s3.final || "").trim().match(/^\[([^\]]*채점[^\]]*)\]/) || [])[1] || "";
+  const pts = String(S.s2.points || "").trim() || (R.elems.length ? String(R.elems.reduce((a, e) => a + e.pts, 0)) : "");
+  const sameN = R.elems.length === els.length;
+  const std = String(S.s0.std || "").trim().split("\n").filter(l => l.trim()).map(l => { const m = l.match(/^(\[[^\]]+\])\s*(.*)$/); return m ? `<div><b>${esc(m[1])}</b> ${verbs(esc(m[2]))}</div>` : `<div>${verbs(esc(l))}</div>`; }).join("");
+  const rub = !String(S.s3.final || "").trim() ? dEmpty(3) : !R.elems.length ? `<div class="dpre">${esc(S.s3.final)}</div>` :
+    `<table class="dtab"><colgroup><col style="width:27%"><col style="width:14%"><col></colgroup><thead><tr><th>채점 요소</th><th>점수</th><th>답안에 있어야 할 내용</th></tr></thead>` +
+    R.elems.map((e, i) => { const lv = e.levels.filter(v => v.sc !== 0), z = e.levels.find(v => v.sc === 0) || { text:"해당 내용이 없음" }, rows = lv.length + 1 + (e.notes ? 1 : 0);
+      const nm = e.name.split(/\s+[—–-]\s+/);
+      return `<tbody><tr><td rowspan="${rows}">${sameN ? ddot(i) + " " : ""}<b>${esc(nm[0])}</b>${nm[1] ? `<br><span class="dsub">${esc(nm.slice(1).join(" — "))}</span>` : ""}<br><span class="dsub">(${e.pts}점)</span></td>` +
+        lv.map((v, n) => `${n ? "<tr>" : ""}<td class="sc">${v.sc}점${v.lab ? " " + esc(v.lab) : ""}</td><td>${esc(v.text)}</td></tr>`).join("") +
+        `<tr class="z"><td class="sc">0점 처리</td><td>${esc(z.text)}</td></tr>` +
+        (e.notes ? `<tr class="z"><td colspan="2">${e.notes.map(t => "※ " + esc(t)).join("<br>")}</td></tr>` : "") + `</tbody>`; }).join("") + `</table>` +
+    (R.notes.length ? `<div class="dnotes">${R.notes.map(t => `<div>※ ${esc(t)}</div>`).join("")}</div>` : "");
+  const fix = String(S.s4.fix || "").trim(), model = String(S.s4.final || "").trim(), nt = String(S.s5.final || "").trim(), fb = String(S.s6.final || "").trim();
+  return `<article class="doc">
+    <div class="dtop"><span>서·논술형 평가 설계</span><span>${new Date().toLocaleDateString("ko-KR")}</span></div>
+    <h1 class="dtitle">서·논술형 평가 설계안</h1>
+    <table class="dtab dinfo"><tr><th>학교급·학년</th><td>${esc(`${S.s0.level || ""} ${S.s0.grade || ""}`.trim()) || "&nbsp;"}</td><th>과목</th><td>${esc(S.s0.subject || "") || "&nbsp;"}</td><th>유형·배점</th><td>${esc([S.s2.type, pts ? pts + "점" : ""].filter(Boolean).join(" · ")) || "&nbsp;"}</td></tr></table>
+    ${std ? `<div class="dstd">${std}</div>` : ""}
+    <h2 class="dsec">Ⅰ. 평가 요소</h2>
+    ${els.length ? `<div class="delems">${els.map((t, i) => `<div>${ddot(i)}<span>${esc(t)}</span></div>`).join("")}</div>` : dEmpty(1)}
+    <h2 class="dsec">Ⅱ. 문항 <small>오른쪽 동그라미는 평가 요소가 담긴 곳 (학생용 문항지에는 나오지 않아요)</small></h2>
+    <div class="dbox">${itemBlock(docLinks())}</div>
+    <h2 class="dsec dbreak">Ⅲ. 채점기준표${rhead ? ` <small>${esc(rhead)}</small>` : ""}</h2>
+    ${rub}
+    ${fix ? `<div class="dfix"><b>가채점 뒤 채점기준에서 고친 점</b> ${esc(fix)}</div>` : ""}
+    <h2 class="dsec">Ⅳ. 예시답안${/가상/.test(model) ? " <small>가상 예시 · 실제 학생 답안이 아님</small>" : ""}</h2>
+    ${model ? `<div class="dmodel">${/가상/.test(model) ? `<span class="dstamp">가상</span>` : ""}<div class="dlined">${esc(model)}</div></div>` : dEmpty(4)}
+    ${nt ? `<h2 class="dsec dbreak">Ⅴ. 학생용 AI 활용 안내문</h2><div class="dbox dpre">${esc(nt)}</div>` : ""}
+    ${fb ? `<h2 class="dsec">${nt ? "Ⅵ" : "Ⅴ"}. 피드백 (교사 확정)</h2><div class="dbox dpre">${esc(fb)}</div>` : ""}
+  </article>`;
+}
+/* 학생용 문항지: 조건에 '1. ○○ / 2. ○○'처럼 나눠 쓰라는 줄이 있으면 답안 칸도 그 제목대로 나눔 */
+function answerParts(){
+  const c = docConds().find(x => /나누어|나눠|부분/.test(x) && /\d\.\s*\S/.test(x)); if (!c) return [];
+  const m = c.match(/['‘"“]([^'’"”]+)['’"”]/), src = m ? m[1] : c;
+  const ps = src.split(/\s*\/\s*|\s*,\s*(?=\d\.)/).map(s => s.trim().match(/^\d+\.\s*(.+)$/)).filter(Boolean).map(x => x[1].trim());
+  return ps.length >= 2 ? ps : [];
+}
+function studentDoc(){
+  if (!String(S.s2.q || "").trim()) return `<article class="doc">${dEmpty(2)}</article>`;
+  const parts = answerParts(), g = String(S.s0.grade || "").trim();
+  return `<article class="doc">
+    <table class="dtab dshead"><tr><td class="ttl">${esc([new Date().getFullYear() + "학년도", S.s0.subject].filter(Boolean).join(" "))}<br>서·논술형 평가</td><td class="who">${esc(g || "____학년")} ____반 ____번<br>이름 ________________</td></tr></table>
+    <div class="dbox plain">${itemBlock(null)}</div>
+    <div class="dans"><div class="dans-h">답안</div>${parts.length ? parts.map((p, i) => `<div class="dans-p"><b>${i + 1}. ${esc(p)}</b><div class="dlines">${"<i></i>".repeat(parts.length > 3 ? 8 : 10)}</div></div>`).join("") : `<div class="dans-p"><div class="dlines">${"<i></i>".repeat(30)}</div></div>`}</div>
+  </article>`;
+}
+function printDoc(){
+  const t = document.title, subj = S.s0.subject || "";
+  document.title = (DOCV === "s" ? "학생용 문항지" : "서논술형 평가 설계안") + (subj ? "_" + subj : "");
+  document.body.classList.add("printing");
+  const done = () => { document.title = t; document.body.classList.remove("printing"); window.removeEventListener("afterprint", done); };
+  window.addEventListener("afterprint", done);
+  window.print();
+  setTimeout(() => { if (!matchMedia("print").matches) done(); }, 1000);
+}
+document.addEventListener("change", e => { const v = e.target.dataset && e.target.dataset.docv; if (!v) return;
+  DOCV = v; const d = $("doc"), b = $("btnPrint"); if (d) d.innerHTML = DOCV === "s" ? studentDoc() : teacherDoc(); if (b) b.textContent = DOCV === "s" ? "학생용 문항지 PDF" : "설계안 전체 PDF"; });
+document.addEventListener("click", e => { if (e.target.closest("[data-print]")) printDoc(); });
 
 /* ----- 그리기 ----- */
 function subjOptions(){
