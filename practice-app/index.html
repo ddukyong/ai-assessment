@@ -119,6 +119,10 @@ textarea.final{background:var(--surface);border-color:color-mix(in srgb,var(--pe
 .prompt pre{margin:0;padding:12px 14px;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;font:13.5px/1.7 var(--font);max-height:340px;overflow:auto}
 .prompt .bar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
 .prompt .bar .btn{margin-left:auto}
+.prompt .bar{flex-wrap:wrap}
+.pnote{font-size:12px;opacity:.85}
+.disclaim{margin:0;padding:8px 12px;border-left:3px solid var(--line);background:var(--code);border-radius:6px;font-size:12.5px;line-height:1.55;color:var(--muted)}
+.foot-disc{flex-basis:100%}
 .miss{color:var(--pen);font-weight:600}
 
 .checks{display:flex;flex-direction:column;gap:12px}
@@ -338,6 +342,7 @@ details.more>.card{border:0}
 
 <footer class="foot">
   <div class="foot-in">
+    <span class="foot-disc">이 앱의 프롬프트는 AI 활용 서·논술형 평가 연수에서 문항 설계 과정을 연습하기 위해 만든 예시이며, 공식 지침이 아닙니다. 모든 교과와 문항 유형에 맞게 완성된 프롬프트가 아니므로, 프롬프트와 AI가 만든 결과물은 교사가 반드시 검토하고 고쳐 쓰세요.</span>
     <span>© 2026 제작: 김수경 · 수도여자고등학교</span>
     <span>점검 항목은 교육부·17개 시·도교육청·한국교육과정평가원 서·논술형 평가 연수 자료 재구성 · 학생 이름·학번 같은 개인정보는 어떤 AI에도 넣지 않기</span>
   </div>
@@ -347,6 +352,7 @@ details.more>.card{border:0}
   <form class="box" id="loginForm">
     <h2 style="font-size:19px">서·논술형 AI 설계 실습 들어가기</h2>
     <p class="hint">처음이면 이름과 숫자 4자리 비밀번호를 정해 들어오세요. 빈 설계안으로 시작하고, 쓰는 내용은 자동으로 저장돼요. 다음에 같은 이름과 비밀번호로 들어오면 다른 기기에서도 이어서 할 수 있어요. 같은 이름이 있으면 이름 뒤에 학교를 붙여 주세요(예: 김민수_한빛고).</p>
+    <p class="disclaim">이 앱의 프롬프트는 AI 활용 서·논술형 평가 연수에서 문항 설계 과정을 연습하기 위해 만든 예시이며, 공식 지침이 아닙니다. 모든 교과와 문항 유형에 맞게 완성된 프롬프트가 아니므로, 프롬프트와 AI가 만든 결과물은 교사가 반드시 검토하고 고쳐 쓰세요.</p>
     <div class="login">
       <div class="f"><label for="lgCode">연수 코드</label><input type="text" id="lgCode" autocomplete="off"></div>
       <div class="f"><label for="lgName">이름</label><input type="text" id="lgName" maxlength="20" autocomplete="off"></div>
@@ -833,7 +839,7 @@ const radios = (label, p, opts) => `<div class="f"><span style="font-size:13.5px
 const card = (n, title, body, extra = "") => `<section class="card"><div class="card-h"><span class="n">${n}</span><h2>${title}</h2>${extra}</div>${body}</section>`;
 const promptCard = (n, k) => card(n, "프롬프트 복사해서 AI에 붙여 넣기",
   `<p class="hint">앞에서 쓴 내용이 자동으로 들어가요. <span class="miss">[빨간 괄호]</span>는 아직 비어 있는 칸이에요. 학교나 교육청에서 허용한 AI 도구를 쓰세요.</p>
-   <div class="prompt"><div class="bar">프롬프트<button class="btn primary" type="button" data-copy="prompt">복사</button></div><pre id="promptText"></pre></div>`);
+   <div class="prompt"><div class="bar">프롬프트<span class="pnote">연수 실습용 예시 프롬프트예요. 결과는 꼭 검토하고 고쳐 쓰세요.</span><button class="btn primary" type="button" data-copy="prompt">복사</button></div><pre id="promptText"></pre></div>`);
 const aiCard = (n, p, ph) => card(n, "AI 결과 붙여 넣기", `${field("AI가 준 답", p, { area:true, rows:8, ph })}<p class="hint">붙여 넣은 내용은 비교용 기록이에요. 확정본은 아래에서 교사가 직접 씁니다.</p>`);
 const checkCard = (n, k, ...src) => {
   let i = 0;
