@@ -1028,7 +1028,7 @@ function outsideWords(text, memo){
     const arr = ctx.includes(b) ? res.ctx : res.out; if (!arr.includes(b)) arr.push(b); });
   return res;
 }
-const judgeCard = n => card(n, "후보마다 판단하기", `<div class="qs"><b>판단 질문</b><ol><li>성취기준을 가르치려고 <b>수업에서 다룬 내용</b>인가?</li><li><b>글로 써야만</b> 볼 수 있나? (단순 암기면 빼거나 비교·적용으로 고치기)</li><li>다른 후보와 <b>겹치지</b> 않나?</li></ol></div>
+const judgeCard = n => card(n, "후보마다 판단하기", `<div class="qs"><b>판단 질문</b><ol><li>성취기준을 가르치려고 <b>수업에서 다룬 내용</b>인가?</li><li><b>서·논술형이어야만</b> 볼 수 있나? (선택형·단답형으로도 되면 빼거나 비교·적용으로 고치기)</li><li>다른 후보와 <b>겹치지</b> 않나?</li></ol></div>
   <div id="judgeList"></div>
   <div class="nav"><span class="hint">남기기·고치기만 확정 칸으로 옮겨요. 고친 문장이 있으면 그 문장이 들어가요.</span><button class="btn primary" type="button" data-judge-apply>남긴 후보를 확정 칸으로</button></div>`);
 function drawJudge(){
