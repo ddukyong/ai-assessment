@@ -4,6 +4,8 @@
  * - 같은 연수 코드 + 이름 + 비밀번호(숫자 4자리)로 다른 기기에서 이어서 할 수 있음
  * - 수업 실천 기록은 '실천기록' 시트에 한 사람당 한 줄, 올린 파일은 구글 드라이브 '서논술형 실습 실천 기록' 폴더에 저장
  * - 스프레드시트의 [확장 프로그램 > Apps Script]에 이 파일 전체를 붙여 넣고 웹 앱으로 배포
+ * - 수업 실천 공유 게시판은 '공유게시판' 시트에 한 사람당 카드 한 장
+ * - 강사용 진행 현황판: 스크립트 속성(프로젝트 설정 > 스크립트 속성)에 ADMIN_KEY를 넣으면 그 비밀번호로 들어감
  * - 코드를 바꾼 뒤에는 [배포 > 배포 관리 > 연필 > 버전: 새 버전 > 배포] (주소는 그대로)
  */
 
@@ -20,6 +22,8 @@ const PRACTICE_SHEET = "실천기록";
 const PRACTICE_HEAD = ["저장 시각", "연수 코드", "이름", "학교급·학년·과목", "제출", "실천한 날짜·학급", "실천한 내용", "자기평가", "학생 결과물에 대한 자체 피드백", "다음에 바꿀 점", "올린 파일"];
 const FOLDER_NAME = "서논술형 실습 실천 기록";
 const FILE_MAX = 12 * 1024 * 1024;   // 파일 한 개 최대 12MB
+const BOARD_SHEET = "공유게시판";
+const BOARD_HEAD = ["올린 시각", "연수 코드", "이름", "학교급·학년·과목", "한 줄 요약", "잘 된 점", "고민", "붙인 안내문", "붙인 채점기준", "발표해도 좋아요", "좋아요(JSON)", "댓글(JSON)"];
 
 function doGet(){ return out_({ ok:true, msg:"서·논술형 AI 설계 실습 서버가 작동 중입니다." }); }
 
@@ -31,6 +35,7 @@ function doPost(e){
 }
 
 function handle_(p){
+  if (p.action === "admin" || p.action === "setRoster") return admin_(p);
   const code = String(p.code || "").trim();
   const name = String(p.name || "").trim().slice(0, 20);
   const pin = String(p.pin || "").trim();
@@ -68,6 +73,35 @@ function handle_(p){
       else sh.appendRow(row);
       if (s.practice) savePractice_(code, name, s.who, s.practice);
       return { ok:true };
+    }
+    if (p.action === "boardPost") {
+      if (idx < 0) throw new Error("먼저 설계안을 한 번 저장해 주세요.");
+      const c = p.card || {}, cut = (t, n) => String(t || "").slice(0, n || 2000);
+      const sh2 = boardSheet_(), rs = sh2.getDataRange().getValues();
+      let at = -1; for (let i = 1; i < rs.length; i++) if (String(rs[i][1]) === code && String(rs[i][2]) === name) { at = i; break; }
+      const keep = at >= 0 ? [rs[at][10] || "[]", rs[at][11] || "[]"] : ["[]", "[]"];
+      const row = [new Date(), code, name, cut(c.who, 100), cut(c.sum, 200), cut(c.good, 500), cut(c.worry, 500), cut(c.notice, 4000), cut(c.rubric, 4000), c.present ? "예" : "", keep[0], keep[1]];
+      if (at >= 0) sh2.getRange(at + 1, 1, 1, row.length).setValues([row]); else sh2.appendRow(row);
+      return { ok:true };
+    }
+    if (p.action === "boardList") return { ok:true, cards:boardCards_(code, name) };
+    if (p.action === "boardLike" || p.action === "boardComment" || p.action === "boardDelComment") {
+      const sh2 = boardSheet_(), rs = sh2.getDataRange().getValues(), target = String(p.to || "");
+      let at = -1; for (let i = 1; i < rs.length; i++) if (String(rs[i][1]) === code && String(rs[i][2]) === target) { at = i; break; }
+      if (at < 0) throw new Error("카드를 찾을 수 없어요.");
+      if (p.action === "boardLike") {
+        let likes = []; try { likes = JSON.parse(rs[at][10] || "[]"); } catch (e) {}
+        likes = likes.indexOf(name) >= 0 ? likes.filter(x => x !== name) : likes.concat([name]);
+        sh2.getRange(at + 1, 11).setValue(JSON.stringify(likes));
+      } else {
+        let cm = []; try { cm = JSON.parse(rs[at][11] || "[]"); } catch (e) {}
+        if (p.action === "boardComment") {
+          const text = String(p.text || "").trim().slice(0, 500); if (!text) throw new Error("댓글을 써 주세요.");
+          cm.push({ id:Utilities.getUuid().slice(0, 8), name:name, type:p.type === "me" ? "me" : "q", text:text, t:new Date().getTime() });
+        } else cm = cm.filter(x => !(x.id === p.id && x.name === name));
+        sh2.getRange(at + 1, 12).setValue(JSON.stringify(cm));
+      }
+      return { ok:true, cards:boardCards_(code, name) };
     }
     if (p.action === "upload") {
       if (idx < 0) throw new Error("먼저 설계안을 한 번 저장한 뒤 파일을 올려 주세요.");
@@ -135,4 +169,35 @@ function userFolder_(code, name){
   if (!root) { root = DriveApp.createFolder(FOLDER_NAME); props.setProperty("PRACTICE_FOLDER_ID", root.getId()); }
   const sub = code + "_" + name, it = root.getFoldersByName(sub);
   return it.hasNext() ? it.next() : root.createFolder(sub);
+}
+
+/* ===== 수업 실천 공유 게시판 ===== */
+function book_(){ return SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet(); }
+function boardSheet_(){
+  const ss = book_(); let sh = ss.getSheetByName(BOARD_SHEET);
+  if (!sh) { sh = ss.insertSheet(BOARD_SHEET); sh.getRange(1, 1, 1, BOARD_HEAD.length).setValues([BOARD_HEAD]).setFontWeight("bold"); sh.setFrozenRows(1); }
+  return sh;
+}
+function boardCards_(code, me){
+  const rs = boardSheet_().getDataRange().getValues().slice(1).filter(r => String(r[1]) === code);
+  return rs.map(r => { let likes = [], cm = []; try { likes = JSON.parse(r[10] || "[]"); } catch (e) {} try { cm = JSON.parse(r[11] || "[]"); } catch (e) {}
+    return { name:String(r[2]), who:String(r[3]), sum:String(r[4]), good:String(r[5]), worry:String(r[6]), notice:String(r[7]), rubric:String(r[8]),
+      t:new Date(r[0]).getTime(), likes:likes.length, liked:likes.indexOf(me) >= 0, comments:cm, mine:String(r[2]) === me }; });
+}
+
+/* ===== 강사용 진행 현황판 ===== */
+function admin_(p){
+  const real = PropertiesService.getScriptProperties().getProperty("ADMIN_KEY");
+  if (!real) throw new Error("스크립트 속성에 ADMIN_KEY가 없어요. Apps Script의 프로젝트 설정 > 스크립트 속성에 ADMIN_KEY를 넣어 주세요.");
+  if (String(p.adminKey || "") !== real) throw new Error("강사 비밀번호가 맞지 않아요.");
+  const code = String(p.code || COURSE_CODES[0]).trim(), props = PropertiesService.getScriptProperties();
+  if (p.action === "setRoster") { props.setProperty("ROSTER_" + code, String(p.roster || "").slice(0, 5000)); }
+  const ss = book_(), get = n => { const sh = ss.getSheetByName(n); return sh ? sh.getDataRange().getValues().slice(1).filter(r => String(r[1]) === code) : []; };
+  const people = {};
+  get(SHEET_NAME).forEach(r => { people[r[2]] = { name:String(r[2]), who:String(r[3]), step:String(r[4]), checks:String(r[5]), saved:new Date(r[0]).getTime() }; });
+  get(PRACTICE_SHEET).forEach(r => { const o = people[r[2]] || (people[r[2]] = { name:String(r[2]), who:String(r[3]) });
+    o.practice = String(r[4]); o.practiceAt = new Date(r[0]).getTime(); o.files = String(r[10] || "").split("\n").filter(Boolean).length; });
+  get(BOARD_SHEET).forEach(r => { const o = people[r[2]] || (people[r[2]] = { name:String(r[2]), who:String(r[3]) }); let likes = []; try { likes = JSON.parse(r[10] || "[]"); } catch (e) {}
+    o.board = true; o.present = String(r[9]) === "예"; o.likes = likes.length; o.sum = String(r[4]); });
+  return { ok:true, people:Object.keys(people).map(k => people[k]), roster:props.getProperty("ROSTER_" + code) || "" };
 }

@@ -197,6 +197,40 @@ details.ex .exfoot{display:flex;justify-content:space-between;align-items:center
 .lvl{display:block;font-size:13.5px;color:var(--ink)} .lvl b{color:var(--accent);margin-right:4px}
 .cand-h .ct .lvl:first-child{margin-top:4px}
 .rubsum{margin-bottom:8px}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.bcard{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:8px;background:var(--surface);min-width:0}
+.bhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap} .bhead .hint{margin-left:auto}
+.lvtag{width:24px;height:24px;border-radius:6px;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;font-weight:700;font-size:12.5px;flex:none}
+.bsum{font-size:15.5px;font-weight:600}
+.bcard p{margin:0;font-size:14px}
+.bl{display:inline-block;font-size:11.5px;font-weight:700;border-radius:4px;padding:0 6px;margin-right:6px}
+.bl.ok{background:var(--ok-soft);color:var(--ok)} .bl.warn{background:var(--warn-soft);color:var(--warn)}
+details.att{border:1px solid var(--line);border-radius:8px;padding:0 10px} details.att summary{cursor:pointer;font-size:13px;padding:6px 0;color:var(--accent)}
+details.att pre{white-space:pre-wrap;font:13px/1.6 var(--font);max-height:220px;overflow:auto;margin:0 0 6px}
+details.att .btn{margin-bottom:8px}
+.bact{display:flex;align-items:center;gap:10px}
+.btn.like.on{background:var(--pen-soft);border-color:var(--pen);color:var(--pen)}
+.cmts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:13.5px}
+.cmts li{background:var(--bg);border-radius:6px;padding:5px 8px}
+.ctype{font-size:12px;font-weight:600}
+.linkbtn{all:unset;cursor:pointer;font-size:12px;color:var(--pen)}
+.cform{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px}
+.cform select{width:auto}
+@media (max-width:560px){ .cform{grid-template-columns:minmax(0,1fr) auto} .cform select{grid-column:1/-1} }
+.admrow{display:flex;gap:6px;flex-wrap:wrap} .admrow input{width:160px}
+.adm{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.adm-h{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap} .adm-h h1{font-size:24px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;font-size:13px;color:var(--muted)}
+.tile b{display:block;font-size:24px;color:var(--ink);font-variant-numeric:tabular-nums} .tile b small{font-size:14px;color:var(--muted)}
+.tile.ok{border-color:var(--ok)} .tile.ok b{color:var(--ok)} .tile.warn b{color:var(--warn)}
+.presl{display:grid;grid-template-columns:1fr 1fr;gap:12px} .presl p{margin:6px 0;font-size:14px}
+@media (max-width:560px){ .presl{grid-template-columns:1fr} }
+.admt td{font-size:13.5px;white-space:nowrap} .admt td:nth-child(2){white-space:normal;min-width:140px}
+.admt tr.todo td:first-child{box-shadow:inset 3px 0 0 var(--pen)}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.red{background:var(--pen-soft);color:var(--pen)} .pill.gray{background:var(--bg);color:var(--muted)}
+.sbar{display:inline-block;width:60px;height:6px;border-radius:3px;background:var(--bg);vertical-align:middle;overflow:hidden} .sbar i{display:block;height:100%;background:var(--accent)}
 .ph{font-size:14px;margin:6px 0 2px;color:var(--muted)} .ph small{font-weight:400}
 .nodata{background:var(--bg);border-radius:8px;padding:8px 12px}
 .cand textarea.final{min-height:60px}
@@ -266,7 +300,7 @@ details.more>.card{border:0}
   </div>
 </header>
 
-<div class="wrap">
+<div class="wrap" id="appWrap">
   <div class="banner" id="sampleBanner" hidden><span id="bannerText"></span><button class="btn primary" type="button" id="bannerGo" hidden>로그인하고 내 설계 시작하기</button></div>
   <div hidden>
     <span><b>예시 설계안</b> 통합사회2 공간 불평등 정책 제안서 수업(Q-메이커스 5·6차시)으로 채워져 있어요. 내 설계를 하려면 오른쪽 위 <b>새로 시작</b>을 누르세요.</span>
@@ -276,6 +310,8 @@ details.more>.card{border:0}
     <main id="main"></main>
   </div>
 </div>
+
+<div class="wrap" id="adminWrap" hidden><div class="adm" id="adminView"></div></div>
 
 <footer class="foot">
   <div class="foot-in">
@@ -295,6 +331,7 @@ details.more>.card{border:0}
     </div>
     <p class="hint" id="lgMsg"></p>
     <div class="gatefoot"><span>어떻게 쓰는지 먼저 보고 싶다면</span><button class="btn" type="button" id="btnPreview">예시 설계안 먼저 둘러보기</button></div>
+    <div class="gatefoot"><span>강사이신가요?</span><span class="admrow"><input type="password" id="admKey" aria-label="강사 비밀번호" placeholder="강사 비밀번호" autocomplete="off"><button class="btn" type="button" id="btnAdmin">진행 현황판 열기</button></span></div>
     <div class="nav">
       <span></span>
       <button class="btn primary" type="submit" id="lgGo">들어가기</button>
@@ -367,6 +404,7 @@ const blank = () => ({
   s5:{ rows:H5(), mark:true, honest:false, self:true, ai:"", final:"" },
   s6:{ ans:"", n:"2", len:"300자", ai:"", final:"" },
   s7:{ when:"", what:"", self:"", fb:"", next:"", files:[], done:false },
+  s8:{ sum:"", good:"", worry:"", attNotice:false, attRubric:false, present:false, posted:0 },
   checks:{}
 });
 
@@ -481,6 +519,7 @@ function normalize(st){
   if (!Array.isArray(st.custom)) st.custom = [];
   st.s2 = Object.assign(b.s2, st.s2 || {}); if (!st.s2.judge) st.s2.judge = {};
   st.s3 = Object.assign(b.s3, st.s3 || {}); if (!st.s3.judge) st.s3.judge = {};
+  st.s8 = Object.assign(b.s8, st.s8 || {});
   st.s7 = Object.assign(b.s7, st.s7 || {}); if (!Array.isArray(st.s7.files)) st.s7.files = [];
   if (st.sample && st.s0.code === "[예시]") { const sm = sample(); st.s0 = sm.s0; }
   return st;
@@ -500,7 +539,7 @@ const load = () => { try { const t = localStorage.getItem(KEY); if (t) return Ob
 let PREVIEW = false;
 const saveLocal = () => { if (PREVIEW) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
 S = normalize(load() || sample());
-if (!(S.step >= 0 && S.step < 9)) S.step = 0;
+if (!(S.step >= 0 && S.step < 10)) S.step = 0;
 if (SERVER_URL) { let li = null; try { li = sessionStorage.getItem(KEY + "-login"); } catch(e){} if (!li) S = blank(); }
 
 const get = p => p.split(".").reduce((o, k) => o == null ? o : o[k], S);
@@ -828,7 +867,22 @@ const STEPS = [
       ${field("학생 결과물에 대한 자체 피드백", "s7.fb", { area:true, rows:5, ph:"예: 문제 진단은 대부분 3점 이상이었지만, 제도적 방안이 원인과 이어지지 않는 경우가 많았다. 다음 시간에 원인-제도 연결 예시를 보여 줄 계획" })}
       ${field("다음에 바꿀 점", "s7.next", { area:true, rows:3 })}`) +
     card(4, "제출하기", `<p class="hint">다 쓰면 제출을 눌러 주세요. 제출한 뒤에도 고칠 수 있어요.</p>
-      <div class="nav"><span id="s7state" class="count${S.s7.done ? " done" : ""}">${S.s7.done ? "제출함" : "아직 제출 전"}</span><button class="btn primary" type="button" data-s7-submit>수업 실천 기록 제출하기</button></div>`) }
+      <div class="nav"><span id="s7state" class="count${S.s7.done ? " done" : ""}">${S.s7.done ? "제출함" : "아직 제출 전"}</span><button class="btn primary" type="button" data-s7-submit>수업 실천 기록 제출하기</button></div>`) },
+  { t:"수업 실천 공유 게시판", short:"공유 게시판", pk:0, zone:"act", after:drawBoard, r:() => head("수업 실천", "수업 실천 공유 게시판", "실천 기록을 짧은 카드 한 장으로 나눠요. 다른 선생님의 카드에 좋아요를 누르고, 묻고 싶은 것은 댓글로 남겨 보세요. 연수 코드로 들어온 사람만 볼 수 있어요.") +
+    card(1, "내 공유 카드", `<p class="hint">실천 기록에서 첫 문장을 가져와 채워 두었어요. 한 줄로 다듬은 뒤 올리세요. 학생 이름 같은 개인정보는 쓰지 마세요.</p>
+      <div class="grid">${field("한 줄 요약: 무엇을 실천했나요", "s8.sum", { full:true, ph:"예: 정책 제안서 쓰기 전에 채점기준표로 자기 점검하게 함" })}
+      ${field("잘 된 점 한 가지", "s8.good", { area:true, rows:2 })}${field("고민 한 가지 (다른 선생님께 묻고 싶은 것)", "s8.worry", { area:true, rows:2 })}</div>
+      <div class="toggles">
+        <label class="ck"><input type="checkbox" data-bind="s8.attNotice"${S.s8.attNotice ? " checked" : ""}><span>내 <b>AI 활용 안내문</b>을 함께 붙이기 (다른 선생님이 가져다 쓸 수 있어요)</span></label>
+        <label class="ck"><input type="checkbox" data-bind="s8.attRubric"${S.s8.attRubric ? " checked" : ""}><span>내 <b>채점기준</b>을 함께 붙이기</span></label>
+        <label class="ck"><input type="checkbox" data-bind="s8.present"${S.s8.present ? " checked" : ""}><span><b>12. 12.(토) 수업실천 나눔회에서 발표해도 좋아요</b> <span class="hint">(강사만 볼 수 있어요)</span></span></label>
+      </div>
+      <div class="nav"><span class="hint" id="postMsg">${S.s8.posted ? "게시판에 올렸어요. 고치면 다시 올리기를 누르세요." : "아직 올리지 않았어요."}</span><button class="btn primary" type="button" data-board-post>${S.s8.posted ? "고친 내용 다시 올리기" : "게시판에 올리기"}</button></div>`) +
+    `<section class="card"><div class="card-h"><h2>모두의 카드</h2><span class="sp"></span>
+      <div class="seg" role="radiogroup" aria-label="학교급 거르기">${[["", "전체"], ["중", "중학교"], ["고", "고등학교"]].map(([k, t]) => `<label><input type="radio" name="bf" data-bfilter="${k}"${(BD.filter || "") === k ? " checked" : ""}>${t}</label>`).join("")}</div>
+      <div class="seg" role="radiogroup" aria-label="정렬">${[["new", "최신순"], ["like", "좋아요순"]].map(([k, t]) => `<label><input type="radio" name="bs" data-bsort="${k}"${(BD.sort || "new") === k ? " checked" : ""}>${t}</label>`).join("")}</div>
+      <button class="btn" type="button" data-board-refresh>새로 고침</button></div>
+      <div id="boardList" class="board"></div></section>` }
 ];
 
 /* ----- 설계안 요약 ----- */
@@ -1160,6 +1214,53 @@ function applyRub(){
   S.s3.final = `[${S.s3.mode} 채점 · 총 ${total}점]\n` + els.map((t, i) => t.split("\n").map((l, k) => k ? "   " + l : `${i + 1}. ${l}`).join("\n")).join("\n") + (nts.length ? "\n" + nts.map(n => "※ " + n).join("\n") : "");
   touched(); draw(); const f = $("f_s3_final"); if (f) f.scrollIntoView({ block:"center" });
 }
+/* ----- 수업 실천 공유 게시판 ----- */
+const BD = { cards:null, filter:"", sort:"new", busy:false, at:0 };
+const firstSent = t => (String(t || "").trim().split(/(?<=[.!?。])\s+|\n/)[0] || "").slice(0, 120);
+const SAMPLE_CARDS = [
+  { name:"(예시) 김○○", who:"고등학교 1학년 통합사회2", sum:"정책 제안서 쓰기 전에 채점기준표로 자기 점검하게 함", good:"채점기준을 먼저 보여 주니 학생들이 무엇을 써야 할지 분명히 알았다.", worry:"AI 활용 표시를 빠뜨린 학생이 많았는데, 어떻게 습관을 들이면 좋을까요?", notice:"", rubric:"", likes:5, liked:false, comments:[{ id:"a", name:"(예시) 이○○", type:"q", text:"채점기준표는 몇 차시에 공개하셨어요?" }, { id:"b", name:"(예시) 박○○", type:"me", text:"다음 주 국어 논설문 쓰기에서 저도 해 볼게요!" }], t:2 },
+  { name:"(예시) 최○○", who:"중학교 2학년 도덕", sum:"AI 허용 범위를 단계별로 안내한 뒤 주장하는 글쓰기", good:"자료 조사 단계에만 AI를 열어 두니 해석 칸은 학생들이 스스로 썼다.", worry:"집중 모드 없이도 다른 기기 사용을 줄일 방법이 있을까요?", notice:"", rubric:"", likes:3, liked:false, comments:[], t:1 }
+];
+function boardCardHtml(c, i){
+  const lv = /^중학교/.test(c.who) ? "중" : /^고등학교/.test(c.who) ? "고" : "";
+  return `<article class="bcard">
+    <div class="bhead"><span class="lvtag">${lv || "·"}</span><b>${esc(c.who) || "과목 미입력"}</b><span class="hint">${esc(c.name)}</span></div>
+    <p class="bsum">${esc(c.sum) || '<span class="hint">한 줄 요약 없음</span>'}</p>
+    ${c.good ? `<p><span class="bl ok">잘 된 점</span>${esc(c.good)}</p>` : ""}
+    ${c.worry ? `<p><span class="bl warn">고민</span>${esc(c.worry)}</p>` : ""}
+    ${c.notice ? `<details class="att"><summary>붙인 AI 활용 안내문</summary><pre>${esc(c.notice)}</pre><button class="btn" type="button" data-take="${i}" data-kind="notice">가져가기 (복사)</button></details>` : ""}
+    ${c.rubric ? `<details class="att"><summary>붙인 채점기준</summary><pre>${esc(c.rubric)}</pre><button class="btn" type="button" data-take="${i}" data-kind="rubric">가져가기 (복사)</button></details>` : ""}
+    <div class="bact"><button class="btn like${c.liked ? " on" : ""}" type="button" data-like="${esc(c.name)}"${c.mine || PREVIEW ? " disabled" : ""} aria-pressed="${c.liked}">♥ 좋아요 ${c.likes || 0}</button><span class="hint">댓글 ${c.comments.length}</span></div>
+    <ul class="cmts">${c.comments.map(m => `<li><span class="ctype">${m.type === "me" ? "🙌 나도 해 볼래요" : "💬 질문"}</span> ${esc(m.text)} <span class="hint">— ${esc(m.name)}</span>${login && m.name === login.name ? ` <button class="linkbtn" type="button" data-cdel="${esc(c.name)}" data-cid="${esc(m.id)}">지우기</button>` : ""}</li>`).join("")}</ul>
+    ${PREVIEW ? "" : `<div class="cform"><select aria-label="댓글 종류" data-ctype="${i}"><option value="q">💬 질문</option><option value="me">🙌 나도 해 볼래요</option></select><input type="text" maxlength="500" aria-label="댓글" placeholder="댓글 쓰기" data-ctext="${i}"><button class="btn" type="button" data-csend="${esc(c.name)}" data-ci="${i}">남기기</button></div>`}
+  </article>`;
+}
+function drawBoard(force){
+  if (!S.s8.sum && !S.s8.good && !S.s8.worry && !PREVIEW) { S.s8.sum = firstSent(S.s7.what); S.s8.good = firstSent(S.s7.self); S.s8.worry = firstSent(S.s7.next || S.s7.fb);
+    ["s8.sum", "s8.good", "s8.worry"].forEach(k => { const el = document.querySelector(`[data-bind="${k}"]`); if (el) el.value = get(k); }); }
+  const box = $("boardList"); if (!box) return;
+  if (PREVIEW) { BD.cards = SAMPLE_CARDS; }
+  else if (!login) { box.innerHTML = `<p class="hint">로그인하면 게시판을 볼 수 있어요.</p>`; return; }
+  else if (!BD.cards || force || Date.now() - BD.at > 30000) {
+    if (!BD.cards) box.innerHTML = `<p class="hint">불러오는 중…</p>`;
+    api("boardList").then(j => { BD.cards = j.cards; BD.at = Date.now(); renderBoard(); }).catch(e => { box.innerHTML = `<p class="hint">게시판을 불러오지 못했어요: ${esc(e.message)}</p>`; });
+    if (!BD.cards) return;
+  }
+  renderBoard();
+}
+function renderBoard(){
+  const box = $("boardList"); if (!box || !BD.cards) return;
+  let cs = BD.cards.map((c, i) => Object.assign({ i }, c));
+  if (BD.filter) cs = cs.filter(c => (BD.filter === "중" ? /^중학교/ : /^고등학교/).test(c.who));
+  cs.sort((a, b) => BD.sort === "like" ? (b.likes - a.likes) || (b.t - a.t) : b.t - a.t);
+  box.innerHTML = cs.length ? cs.map(c => boardCardHtml(c, c.i)).join("") : `<p class="hint">아직 올라온 카드가 없어요. 첫 카드를 올려 보세요.</p>`;
+}
+async function boardAct(action, extra, btn){
+  if (btn) btn.disabled = true;
+  try { const j = await api(action, extra); if (j.cards) { BD.cards = j.cards; BD.at = Date.now(); } renderBoard(); }
+  catch (e) { const m = $("postMsg"); if (m) m.textContent = "실패: " + e.message; }
+  if (btn) btn.disabled = false;
+}
 function drawRail(){
   let lastZone = "start";
   $("rail").innerHTML = `<span class="rail-label">실습 단계</span>` + STEPS.map((s, i) => {
@@ -1259,6 +1360,59 @@ $("loginForm").addEventListener("submit", async e => {
   $("lgGo").disabled = false;
 });
 $("btnSave").onclick = saveSheet;
+/* ----- 강사용 진행 현황판 ----- */
+const ADM = { key:"", data:null, only:false };
+async function adminCall(action, extra){
+  const r = await fetch(SERVER_URL, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(Object.assign({ action, adminKey:ADM.key, code:$("lgCode").value.trim() || COURSE_CODE_HINT }, extra || {})) });
+  const j = await r.json(); if (!j.ok) throw new Error(j.error || "불러오지 못했어요."); return j;
+}
+const fmtT = t => t ? new Date(t).toLocaleString("ko-KR", { month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit" }) : "-";
+const stepNo = st => { const m = String(st || "").match(/^(\d+)/); return m ? +m[1] : -1; };
+function renderAdmin(){
+  const d = ADM.data, v = $("adminView"); if (!d) return;
+  const roster = d.roster.split(/\n|,/).map(x => x.trim()).filter(Boolean);
+  const map = {}; d.people.forEach(p => map[p.name] = p);
+  roster.forEach(n => { if (!map[n]) map[n] = { name:n, absent:true }; });
+  let rows = Object.values(map).map(p => Object.assign({ lv:/^중학교/.test(p.who || "") ? "중" : /^고등학교/.test(p.who || "") ? "고" : "" }, p));
+  const total = rows.length, joined = rows.filter(p => !p.absent).length, fin = rows.filter(p => stepNo(p.step) >= 5).length;
+  const sub = rows.filter(p => p.practice === "제출함").length, posted = rows.filter(p => p.board).length;
+  const pres = rows.filter(p => p.present), presM = pres.filter(p => p.lv === "중"), presH = pres.filter(p => p.lv === "고");
+  if (ADM.only) rows = rows.filter(p => p.practice !== "제출함");
+  rows.sort((a, b) => (a.practice === "제출함") - (b.practice === "제출함") || (a.absent ? 1 : 0) - (b.absent ? 1 : 0) || a.name.localeCompare(b.name));
+  const pill = p => p.absent ? '<span class="pill gray">아직 안 들어옴</span>' : p.practice === "제출함" ? `<span class="pill ok">제출함</span>` : p.practice ? `<span class="pill warn">작성 중</span>` : '<span class="pill red">아직</span>';
+  const bar = p => { const n = stepNo(p.step); return n < 0 ? "-" : `<span class="sbar"><i style="width:${Math.min(100, Math.round((n + 1) / 10 * 100))}%"></i></span> ${esc(String(p.step).replace(/^\d+\.\s*/, ""))}`; };
+  v.innerHTML = `<div class="adm-h"><div><span class="eyebrow">강사용</span><h1>진행 현황판</h1><p class="lead">설계안 진행과 수업 실천 기록 제출 상황이에요. 마지막으로 불러온 시각: ${fmtT(Date.now())}</p></div>
+      <div class="nav"><button class="btn" type="button" id="admRefresh">새로 고침</button><button class="btn" type="button" id="admOut">현황판 닫기</button></div></div>
+    <div class="tiles">
+      <div class="tile"><b>${joined}<small>/${total}</small></b>들어온 선생님</div>
+      <div class="tile"><b>${fin}</b>최종 설계안까지</div>
+      <div class="tile ${sub === total && total ? "ok" : "warn"}"><b>${sub}<small>/${total}</small></b>수업 실천 기록 제출</div>
+      <div class="tile"><b>${posted}</b>게시판에 카드 올림</div>
+      <div class="tile"><b>중 ${presM.length} · 고 ${presH.length}</b>나눔회 발표해도 좋아요</div>
+    </div>
+    ${pres.length ? `<div class="card"><div class="card-h"><h2>나눔회 발표해도 좋다고 한 선생님</h2></div><div class="presl">${[["중학교", presM], ["고등학교", presH]].map(([t, l]) => `<div><b>${t}</b>${l.length ? l.sort((a, b) => (b.likes || 0) - (a.likes || 0)).map(p => `<p>${esc(p.name)} · ${esc(p.who || "")} · ♥ ${p.likes || 0}<br><span class="hint">${esc(p.sum || "")}</span></p>`).join("") : '<p class="hint">아직 없어요</p>'}</div>`).join("")}</div></div>` : ""}
+    <div class="card"><div class="card-h"><h2>선생님별 현황</h2><label class="ck sp" style="margin-left:auto"><input type="checkbox" id="admOnly"${ADM.only ? " checked" : ""}><span>실천 기록 <b>아직 안 낸 분만</b> 보기</span></label></div>
+      <div class="tbl-wrap"><table class="admt"><thead><tr><th>이름</th><th>학교급·과목</th><th>설계안 진행</th><th>점검</th><th>마지막 저장</th><th>실천 기록</th><th>파일</th><th>게시판</th><th>발표</th></tr></thead><tbody>
+      ${rows.map(p => `<tr class="${p.practice === "제출함" ? "" : "todo"}"><td><b>${esc(p.name)}</b></td><td>${esc(p.who || "-")}</td><td>${p.absent ? "-" : bar(p)}</td><td>${esc(p.checks || "-")}</td><td>${fmtT(p.saved)}</td><td>${pill(p)}${p.practiceAt ? `<br><span class="hint">${fmtT(p.practiceAt)}</span>` : ""}</td><td>${p.files || 0}</td><td>${p.board ? `올림 · ♥ ${p.likes || 0}` : "-"}</td><td>${p.present ? "✓" : ""}</td></tr>`).join("") || '<tr><td colspan="9" class="hint">아직 아무도 없어요.</td></tr>'}
+      </tbody></table></div></div>
+    <div class="card"><div class="card-h"><h2>연수생 명단</h2></div><p class="hint">명단을 넣어 두면 아직 들어오지 않은 선생님도 표에 '아직 안 들어옴'으로 보여요. 한 줄에 한 명, 앱에 쓰는 이름 그대로 넣어 주세요.</p>
+      <textarea id="admRoster" rows="5">${esc(d.roster)}</textarea><div class="nav"><span class="hint" id="admMsg"></span><button class="btn primary" type="button" id="admSave">명단 저장</button></div></div>`;
+  $("admRefresh").onclick = () => openAdmin(); $("admOut").onclick = closeAdmin;
+  $("admOnly").onchange = e => { ADM.only = e.target.checked; renderAdmin(); };
+  $("admSave").onclick = async () => { $("admMsg").textContent = "저장하는 중…"; try { ADM.data = await adminCall("setRoster", { roster:$("admRoster").value }); renderAdmin(); } catch (e) { $("admMsg").textContent = e.message; } };
+}
+async function openAdmin(){
+  const msg = $("lgMsg"); if (!ADM.key) ADM.key = $("admKey").value.trim();
+  if (!ADM.key) { msg.textContent = "강사 비밀번호를 넣어 주세요."; return; }
+  msg.textContent = "현황판을 여는 중…";
+  try { ADM.data = await adminCall("admin"); try { sessionStorage.setItem(KEY + "-adm", ADM.key); } catch(e){}
+    $("loginModal").hidden = true; $("appWrap").hidden = true; $("adminWrap").hidden = false; $("btnSave").hidden = true; $("btnReset").hidden = true; setStatus("강사 · 진행 현황판"); msg.textContent = ""; renderAdmin();
+    clearInterval(ADM.timer); ADM.timer = setInterval(() => { if (!$("adminWrap").hidden) adminCall("admin").then(j => { ADM.data = j; renderAdmin(); }).catch(() => {}); }, 60000);
+  } catch (e) { ADM.key = ""; msg.textContent = e.message; }
+}
+function closeAdmin(){ clearInterval(ADM.timer); ADM.key = ""; try { sessionStorage.removeItem(KEY + "-adm"); } catch(e){} $("adminWrap").hidden = true; $("appWrap").hidden = false; $("btnReset").hidden = false; syncUI(); }
+$("btnAdmin").onclick = openAdmin;
+$("admKey").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); openAdmin(); } });
 document.addEventListener("change", e => { if (e.target.id === "fileIn" && e.target.files[0]) { const f = e.target.files[0]; e.target.value = ""; openFile(f); } });
 $("blurCancel").onclick = () => { if (!B.busy) $("blurModal").hidden = true; };
 $("blurGo").onclick = uploadBlur;
@@ -1312,6 +1466,8 @@ document.addEventListener("change", e => {
 });
 document.addEventListener("input", e => {
   const t = e.target;
+  if (t.dataset.bfilter != null) { BD.filter = t.dataset.bfilter; renderBoard(); return; }
+  if (t.dataset.bsort != null) { BD.sort = t.dataset.bsort; renderBoard(); return; }
   if (t.dataset.rpick != null) { (S.s3.judge[t.dataset.rpick] ||= {}).pick = t.value; drawRub(); touched(); return; }
   if (t.dataset.rreason != null) { (S.s3.judge[t.dataset.rreason] ||= {}).reason = t.value; touched(); return; }
   if (t.dataset.rtext != null) { (S.s3.judge[t.dataset.rtext] ||= {}).text = t.value; touched(); clearTimeout(window._rt); window._rt = setTimeout(() => { const pos = t.selectionStart, k = t.dataset.rtext; drawRub(); const n = document.querySelector(`[data-rtext="${k}"]`); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 700); return; }
@@ -1352,6 +1508,18 @@ document.addEventListener("click", e => {
     S.s1.final = keep.map((c, i) => `${CIRC[i]} ${(S.s1.judge[c.n].pick === "edit" && S.s1.judge[c.n].text) || c.text}`).join("\n");
     touched(); draw(); const f = $("f_s1_final"); if (f) f.scrollIntoView({ block:"center" }); return;
   }
+  if (e.target.closest("[data-board-post]")) { if (PREVIEW || !login) return; const b = e.target.closest("[data-board-post]");
+    if (!S.s8.sum.trim()) { $("postMsg").textContent = "한 줄 요약을 써 주세요."; return; }
+    const card = { who:who(), sum:S.s8.sum, good:S.s8.good, worry:S.s8.worry, present:S.s8.present, notice:S.s8.attNotice ? (S.s5.final || notice()) : "", rubric:S.s8.attRubric ? S.s3.final : "" };
+    b.disabled = true; $("postMsg").textContent = "올리는 중…";
+    api("boardPost", { card }).then(() => { S.s8.posted = Date.now(); saveLocal(); saveSheet(); $("postMsg").textContent = "게시판에 올렸어요."; b.textContent = "고친 내용 다시 올리기"; drawBoard(true); })
+      .catch(err => { $("postMsg").textContent = "올리지 못했어요: " + err.message; }).finally(() => { b.disabled = false; }); return; }
+  if (e.target.closest("[data-board-refresh]")) { drawBoard(true); return; }
+  const lk = e.target.closest("[data-like]"); if (lk) { if (!PREVIEW) boardAct("boardLike", { to:lk.dataset.like }, lk); return; }
+  const cs = e.target.closest("[data-csend]"); if (cs) { const i = cs.dataset.ci, tx = document.querySelector(`[data-ctext="${i}"]`), ty = document.querySelector(`[data-ctype="${i}"]`);
+    if (!tx.value.trim()) return; boardAct("boardComment", { to:cs.dataset.csend, type:ty.value, text:tx.value }, cs); return; }
+  const cdl = e.target.closest("[data-cdel]"); if (cdl) { boardAct("boardDelComment", { to:cdl.dataset.cdel, id:cdl.dataset.cid }, cdl); return; }
+  const tk = e.target.closest("[data-take]"); if (tk) { const c = BD.cards[+tk.dataset.take]; if (c) copy(c[tk.dataset.kind], tk); return; }
   const fd = e.target.closest("[data-file-del]");
   if (fd) { const i = +fd.dataset.fileDel, f = S.s7.files[i]; if (!f || !login) return; fd.disabled = true;
     api("deleteFile", { id:f.id }).catch(() => {}).finally(() => { S.s7.files.splice(i, 1); saveLocal(); saveSheet(); drawFiles(); }); return; }
@@ -1373,7 +1541,9 @@ $("copyClose").onclick = () => $("copyModal").hidden = true;
 document.addEventListener("keydown", e => { if (e.key === "Escape") { $("copyModal").hidden = true; $("qrModal").hidden = true; } });
 window.addEventListener("beforeunload", () => { if (login && dirty) saveSheet(); });
 
+try { const ak = sessionStorage.getItem(KEY + "-adm"); if (ak && SERVER_URL) { ADM.key = ak; } } catch(e){}
 syncUI(); draw();
+if (ADM.key) openAdmin();
 </script>
 </body>
 </html>
