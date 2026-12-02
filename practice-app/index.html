@@ -300,6 +300,8 @@ details.att .btn{margin-bottom:8px}
 .ctabs{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--line);margin-bottom:14px}
 .ctab{font:inherit;font-size:14px;padding:7px 12px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:var(--muted);cursor:pointer}
 .ctab.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+.ctab.gap{margin-left:14px;position:relative} .ctab.gap::before{content:"";position:absolute;left:-8px;top:10px;bottom:10px;border-left:1px solid var(--line)}
+.cf-t.long{font-size:15px;white-space:pre-wrap;background:var(--code);border-radius:8px;padding:10px 14px;max-height:360px;overflow:auto}
 .ctab i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:6px;background:var(--line);vertical-align:1px}
 .ctab i.keep{background:var(--ok)} .ctab i.edit{background:var(--warn)} .ctab i.drop{background:var(--pen)}
 .cf-t{font-size:17px;line-height:1.65;margin:2px 0 16px}
@@ -1503,7 +1505,7 @@ function parseItem(t){
   if (!out.data.length) out.noData = true;
   return out;
 }
-const DIR = /(설명|비교|분석|논|제안|서술|평가|판단|추론|해석|정리|요약|쓰|작성|증명|구|계산|제시|설계)(하|해)?(시오|라)/;
+const DIR = /(설명|비교|분석|논증|논술|논|탐구|밝히|제안|서술|평가|판단|추론|해석|정리|요약|쓰|작성|증명|구|계산|제시|설계)(하|해)?(시오|라)/;
 function elemStems(){ return String(S.s1.final || "").split("\n").map(l => l.trim()).filter(Boolean).map(l => { const m = l.match(/([가-힣]+?)하기\s*$/); return { line:l, stem:m ? m[1].slice(-2) : "" }; }); }
 const NEEDS = { 2:[["s0.std", "성취기준", 0], ["s1.final", "평가 요소", 1]], 3:[["s0.std", "성취기준", 0], ["s1.final", "평가 요소", 1], ["s2.q", "발문", 2]], 4:[["s1.final", "평가 요소", 1], ["s2.q", "발문", 2], ["s3.final", "채점기준", 3]] };
 const needLine = k => {
@@ -1525,106 +1527,133 @@ function itemPart(key, title, text, flagFn, picks){
       <div class="flags" data-after="${key}">${after.length ? after.join("") : FO("고친 문장: 걸리는 곳 없음")}</div>` : ""}</div>`;
 }
 const FW = t => `<span class="flag warn">${t}</span>`, FO = t => `<span class="flag ok">${t}</span>`;
-/* 조건 판단: 조건을 하나씩 보며 클릭으로 답하면 판단이 제안됨.
+/* 2단계 문항 점검: 발문 → 자료 → 조건을 탭으로 하나씩 보며, 평가 요소를 체크하고 질문에 클릭으로 답하면 판단이 제안됨.
    자동 단서는 단어만 보고 찾는 규칙이라 틀릴 수 있음 → 근거에 밑줄을 긋고, 교사가 '내 판단 유지'를 고를 수 있게 함 */
-const YN = [["y", "예", "bad"], ["n", "아니오", "good"], ["m", "애매함", "mid"]];
 const ELN = i => "①②③④⑤⑥⑦⑧⑨"[i] || String(i + 1);
 const HINT_RE = /((?:라|다)는 점|임을|함을|이라는 [^.]*모두|예를 들어|예\s*[:)]|반드시 [^.]*넣어|모두 넣어)/;
-let CCUR = 0;
-function condSug(c){
-  c = c || {}; const el = c.el || [], w = [];
+const YN3 = [["y", "예"], ["n", "아니오"], ["m", "애매함"]];
+/* 질문: [id, 질문, 좋은 답, 좋지 않을 때 이유, 애매할 때 이유] */
+const PART_Q = {
+  q:{ name:"발문", el:"이 발문이 요구하는 평가 요소", none:false, picks:[["keep", "그대로 쓰기"], ["edit", "고치기"]],
+    qs:[["task", "학생이 무엇을 해야 하는지 분명한가요?", "y", "할 일이 분명하지 않음", "할 일이 분명한지 애매함"],
+        ["dir", "반응 지시어(설명하시오 등)와 배점이 있나요?", "y", "반응 지시어나 배점이 없음", "반응 지시어·배점이 애매함"],
+        ["hint", "정답의 핵심 단어나 단서가 드러나나요?", "n", "정답 단서가 드러남", "정답 단서인지 애매함"]] },
+  d:{ name:"자료", el:"이 자료를 써서 답하는 평가 요소", none:true, picks:[["keep", "그대로 쓰기"], ["edit", "고치기"], ["drop", "빼기"]],
+    qs:[["src", "실제 자료는 출처가, 가상 자료는 가상 표시가 있나요?", "y", "출처나 가상 표시가 없음", "출처 표시가 애매함"],
+        ["extra", "답에 필요 없는 정보가 많나요?", "n", "답에 필요 없는 정보가 많음", "필요 없는 정보인지 애매함"],
+        ["fact", "수치·사실을 원래 출처에서 확인했나요?", "y", "수치·사실을 확인하지 않음", "수치·사실 확인이 애매함"]] },
+  c:{ name:"조건", el:"이 조건으로 채점할 수 있는 평가 요소", none:true, picks:[["keep", "그대로 쓰기"], ["edit", "고치기"], ["drop", "빼기"]],
+    qs:[["hint", "정답(채점 내용)을 알려 주나요?", "n", "정답(채점 내용)을 알려 줌", "정답 암시인지 필요한 안내인지 애매함"],
+        ["dup", "발문과 겹치나요?", "n", "발문과 겹침", "발문과 겹치는지 애매함"]] }
+};
+let PCUR = 0;
+function partSug(kind, c){
+  const P = PART_Q[kind]; c = c || {}; const el = c.el || [], w = [];
   if (el.includes("x")) w.push("평가 요소와 이어지지 않음");
-  if (c.hint === "y") w.push("정답(채점 내용)을 알려 줌"); if (c.hint === "m") w.push("정답 암시인지 필요한 안내인지 애매함");
-  if (c.dup === "y") w.push("발문과 겹침"); if (c.dup === "m") w.push("발문과 겹치는지 애매함");
+  P.qs.forEach(([id, , good, bad, mid]) => { if (c[id] && c[id] !== good) w.push(c[id] === "m" ? mid : bad); });
   if (String(c.etc || "").trim()) w.push(String(c.etc).trim());
-  if (!(el.length && c.hint && c.dup)) return { v:"", t:"", w };
-  if (el.includes("x") || c.dup === "y") return { v:"drop", t:"빼기", w };
-  if (c.hint === "y" || c.hint === "m" || c.dup === "m" || String(c.etc || "").trim()) return { v:"edit", t:"고치기", w };
+  if (!(el.length && P.qs.every(([id]) => c[id]))) return { v:"", t:"", w };
+  if (P.none && (el.includes("x") || (kind === "c" && c.dup === "y"))) return { v:"drop", t:"빼기", w };
+  if (w.length) return { v:"edit", t:"고치기", w };
   return { v:"keep", t:"그대로 쓰기", w };
 }
-/* 자동 단서: 교사의 답과 단어 단서가 어긋날 때만 보여 줌 */
-function condClues(text, q, c){
-  const out = [], el = c.el || [], ok = c.ok || {};
-  const hm = text.match(HINT_RE);
-  if (hm && c.hint === "n") out.push({ id:"hint", undo:"hint", marks:[hm[0]], msg:`'${hm[0]}'처럼 답에 들어갈 내용을 정해 주는 표현이 있어요. 정답을 알려 주는 건 아닐까요?` });
-  const words = [...new Set((text.match(/[가-힣A-Za-z0-9]{2,}/g) || []).filter(w => !/^(것|조건|포함|서술|작성|설명|제시)/.test(w)))];
-  const shared = words.filter(w => q.includes(w.length > 2 ? w.slice(0, -1) : w));
-  if (c.dup === "n" && words.length >= 3 && shared.length / words.length >= 0.6) out.push({ id:"dup", undo:"dup", marks:shared, msg:`조건의 단어 ${words.length}개 중 ${shared.length}개가 발문에도 있어요. 발문을 다시 말하는 건 아닐까요?` });
-  elemStems().forEach((e, k) => { if (el.includes(String(k)) && e.stem && !text.includes(e.stem))
-    out.push({ id:"el" + k, undo:"el" + k, marks:[], msg:`평가 요소 ${ELN(k)}을(를) 골랐는데, 조건에 '${e.stem}'과(와) 관련된 말이 안 보여요. 이 조건으로 ${ELN(k)}을(를) 채점할 수 있을까요?` }); });
-  return out.map(x => Object.assign(x, { kept:!!ok[x.id] }));
+/* 자동 단서: 교사의 답과 단어 단서가 어긋날 때만 */
+function partClues(kind, text, q, c){
+  const out = [], el = c.el || [], ok = c.ok || {}, t = String(text || "");
+  if (kind === "q") {
+    if (c.dir === "y" && !DIR.test(t)) out.push({ id:"dir", marks:[], msg:"'있다'고 했는데, '설명하시오·논술하시오' 같은 반응 지시어가 안 보여요." });
+    if (c.dir === "y" && !/[(\[]\s*\d+\s*점\s*[)\]]\s*$/.test(t)) out.push({ id:"dir2", undo:"dir", marks:[], msg:"'있다'고 했는데, 끝에 [10점] 같은 배점 표시가 안 보여요." });
+  }
+  if (kind === "d") {
+    if (c.src === "y" && /\d/.test(t) && !/(19|20)\d{2}/.test(t)) out.push({ id:"src", marks:[], msg:"'있다'고 했는데, 수치는 있고 출처의 연도가 안 보여요." });
+    const cm = t.match(/\[?확인\s*필요\]?/);
+    if (c.fact === "y" && cm) out.push({ id:"fact", marks:[cm[0]], msg:"'확인했다'고 했는데, AI가 '확인 필요'로 표시한 곳이 남아 있어요." });
+  }
+  if (kind === "c") {
+    const hm = t.match(HINT_RE);
+    if (hm && c.hint === "n") out.push({ id:"hint", marks:[hm[0]], msg:`'${hm[0]}'처럼 답에 들어갈 내용을 정해 주는 표현이 있어요. 정답을 알려 주는 건 아닐까요?` });
+    const words = [...new Set((t.match(/[가-힣A-Za-z0-9]{2,}/g) || []).filter(w => !/^(것|조건|포함|서술|작성|설명|제시)/.test(w)))];
+    const shared = words.filter(w => q.includes(w.length > 2 ? w.slice(0, -1) : w));
+    if (c.dup === "n" && words.length >= 3 && shared.length / words.length >= 0.6) out.push({ id:"dup", marks:shared, msg:`조건의 단어 ${words.length}개 중 ${shared.length}개가 발문에도 있어요. 발문을 다시 말하는 건 아닐까요?` });
+  }
+  if (kind !== "d") elemStems().forEach((e, k) => { if (el.includes(String(k)) && e.stem && !t.includes(e.stem))
+    out.push({ id:"el" + k, marks:[], msg:`평가 요소 ${ELN(k)}을(를) 골랐는데, ${PART_Q[kind].name}에 '${e.stem}'과(와) 관련된 말이 안 보여요. 다시 볼까요?` }); });
+  return out.map(x => Object.assign({ undo:x.id }, x, { kept:!!ok[x.id] }));
 }
 function markText(text, marks){
   let h = esc(text);
   marks.filter(Boolean).sort((a, b) => b.length - a.length).forEach(m => { h = h.split(esc(m)).join(`<mark>${esc(m)}</mark>`); });
   return h;
 }
-function condFocus(conds, q){
-  const n = conds.length; if (!n) return "";
-  if (CCUR >= n) CCUR = n - 1;
-  const i = CCUR, text = conds[i], key = "c" + i, j = S.s2.judge[key] || {}, c = j.chk || {}, el = c.el || [], ro = PREVIEW ? " disabled" : "", s = condSug(c);
-  const elems = elemStems(), clues = condClues(text, q, c);
-  const seg = (k, opts, cur) => `<div class="sgc">${opts.map(([v, t, cls]) => `<button type="button" class="${cls}${cur === v ? " on" : ""}" data-cq="${i}|${k}|${v}"${ro}>${t}</button>`).join("")}</div>`;
-  const tabs = conds.map((_, k) => { const p = (S.s2.judge["c" + k] || {}).pick || ""; return `<button type="button" class="ctab${k === i ? " on" : ""}" data-ctab="${k}">조건 ${k + 1}<i class="${p}"></i></button>`; }).join("");
-  const marks = clues.filter(x => !x.kept).flatMap(x => x.marks);
-  const elBtn = (v, label, on, cls) => `<button type="button" class="cel${cls}${on ? " on" : ""}" data-cq="${i}|el|${v}"${ro}><span class="bx">${on ? "✓" : ""}</span><span>${label}</span></button>`;
-  const after = j.pick === "edit" ? (HINT_RE.test(j.text || text) ? [FW("정답을 알려 줄 수 있어요")] : []) : null;
-  const etcOpen = c.etcOpen || String(c.etc || "").trim();
-  return `<div class="ctabs">${tabs}</div>
-    <div class="cf-t">${markText(text, marks) || '<span class="hint">비어 있어요</span>'}</div>
-    <div class="cf-q"><b>이 조건으로 채점할 수 있는 평가 요소</b>를 모두 고르세요</div>
-    ${elems.map((e, k) => elBtn(String(k), `${ELN(k)} ${esc(e.line.replace(/^\s*[①-⑳\d]+[.)]?\s*/, ""))}`, el.includes(String(k)), "")).join("")}
-    ${elBtn("x", "해당하는 평가 요소가 없음", el.includes("x"), " none")}
-    <div class="cf-row"><div><div class="cf-q"><b>정답(채점 내용)을 알려 주나요?</b></div>${seg("hint", YN, c.hint)}</div>
-      <div><div class="cf-q"><b>발문과 겹치나요?</b></div>${seg("dup", YN, c.dup)}</div></div>
-    ${clues.map(x => x.kept ? `<div class="clue kept"><b>자동 단서</b><span>${esc(x.msg)} → 내 판단을 유지함</span></div>`
-      : `<div class="clue"><b>자동 단서</b><span>${esc(x.msg)}</span>${PREVIEW ? "" : `<button type="button" data-cclue="${i}|${x.id}|again">다시 볼게요</button><button type="button" data-cclue="${i}|${x.id}|keep">내 판단 유지</button>`}</div>`).join("")}
-    ${clues.length ? `<div class="cf-note">자동 단서는 단어만 보고 찾아서 틀릴 수 있어요. 최종 판단은 선생님이 해요.</div>` : ""}
-    <div class="cf-q"><b>판단</b>${s.v ? ` — ${s.t}를 제안해요${s.w.length ? " (" + esc(s.w.join(", ")) + ")" : ""}` : " — 위 세 가지에 답하면 제안이 나와요"}</div>
-    ${seg("pick", [["keep", "그대로 쓰기" + (s.v === "keep" ? " ✓" : ""), "good"], ["edit", "고치기" + (s.v === "edit" ? " ✓" : ""), "mid"], ["drop", "빼기" + (s.v === "drop" ? " ✓" : ""), "bad"]], j.pick)}
-    ${j.pick || etcOpen ? `<div class="cf-more">
-      ${j.pick ? `<input type="text" aria-label="조건 ${i + 1} 판단 이유" data-ireason="${key}" value="${esc(j.reason || "")}" placeholder="판단 이유 한 줄"${PREVIEW ? " readonly" : ""}>` : ""}
-      ${etcOpen ? `<input type="text" data-cetc="${i}" value="${esc(c.etc || "")}" placeholder="기타 문제 한 줄 (예: 학생이 알기 어려운 용어가 있음)"${PREVIEW ? " readonly" : ""}>` : ""}
-      ${j.pick === "edit" ? `<textarea class="final" rows="2" aria-label="조건 ${i + 1} 고친 문장" data-itext="${key}"${PREVIEW ? " readonly" : ""}>${esc(j.text || text)}</textarea>
-        <div class="flags" data-after="${key}">${after.length ? after.join("") : FO("고친 문장: 걸리는 곳 없음")}</div>` : ""}</div>` : ""}
-    <div class="cf-nav">${etcOpen || PREVIEW ? "<span></span>" : `<button type="button" class="etc" data-cetc-open="${i}">+ 기타 문제 적기</button>`}
-      ${i < n - 1 ? `<button type="button" class="btn" data-ctab="${i + 1}">다음 조건 →</button>` : ""}</div>`;
+function partList(it){
+  const L = [{ key:"q", kind:"q", label:"발문", text:it.q || "" }];
+  if (it.noData) L.push({ key:"", kind:"none", label:"자료 없음", text:"" });
+  else it.data.forEach((d, i) => L.push({ key:"d" + i, kind:"d", label:"자료 " + (d.label || i + 1), text:d.text }));
+  it.cond.forEach((c, i) => L.push({ key:"c" + i, kind:"c", label:"조건 " + (i + 1), text:c }));
+  return L;
 }
-function condCover(n){
-  const J = S.s2.judge || {}, elems = elemStems(); if (!n || !elems.length) return "";
-  const rows = [...Array(n).keys()].map(i => ({ i, j:J["c" + i] || {} })), live = rows.filter(r => r.j.pick !== "drop");
-  const allEl = rows.every(r => ((r.j.chk || {}).el || []).length);
+function partFlags(kind, t, it){
+  if (kind === "q") { const f = []; if (t && !DIR.test(t)) f.push(FW("반응 지시어가 없어요")); if (t && !/[(\[]\s*\d+\s*점\s*[)\]]\s*$/.test(t)) f.push(FW("끝에 배점 표시가 없어요")); return f; }
+  if (kind === "d") return /확인\s*필요/.test(t) ? [FW("'확인 필요' 표시가 남아 있어요")] : [];
+  return HINT_RE.test(t) ? [FW("정답을 알려 줄 수 있어요")] : [];
+}
+function partFocus(L, it){
+  if (PCUR >= L.length) PCUR = L.length - 1;
+  const p = L[PCUR], q = it.q || "";
+  const tabs = L.map((x, k) => { const pk = x.key ? (S.s2.judge[x.key] || {}).pick || "" : "keep";
+    const gap = k && L[k - 1].kind !== x.kind && !(L[k - 1].kind === "none" || x.kind === "none") ? " gap" : (k && (x.kind === "none" || L[k - 1].kind === "none") ? " gap" : "");
+    return `<button type="button" class="ctab${k === PCUR ? " on" : ""}${gap}" data-ctab="${k}">${esc(x.label)}<i class="${pk}"></i></button>`; }).join("");
+  const next = PCUR < L.length - 1 ? `<button type="button" class="btn" data-ctab="${PCUR + 1}">다음: ${esc(L[PCUR + 1].label)} →</button>` : "";
+  if (p.kind === "none") return `<div class="ctabs">${tabs}</div><p class="hint">자료 없음 · 학생이 조사한 자료를 쓰는 과제라면 그대로 넘어가요.</p><div class="cf-nav"><span></span>${next}</div>`;
+  const P = PART_Q[p.kind], key = p.key, j = S.s2.judge[key] || {}, c = j.chk || {}, el = c.el || [], ro = PREVIEW ? " disabled" : "", sg = partSug(p.kind, c);
+  const elems = elemStems(), clues = partClues(p.kind, p.text, q, c), marks = clues.filter(x => !x.kept).flatMap(x => x.marks);
+  const seg = (k, opts, cur) => `<div class="sgc">${opts.map(([v, t, cls]) => `<button type="button" class="${cls}${cur === v ? " on" : ""}" data-cq="${key}|${k}|${v}"${ro}>${t}</button>`).join("")}</div>`;
+  const elBtn = (v, label, on, cls) => `<button type="button" class="cel${cls}${on ? " on" : ""}" data-cq="${key}|el|${v}"${ro}><span class="bx">${on ? "✓" : ""}</span><span>${label}</span></button>`;
+  const after = j.pick === "edit" ? partFlags(p.kind, j.text || p.text, it) : null;
+  const etcOpen = c.etcOpen || String(c.etc || "").trim();
+  const pickCls = { keep:"good", edit:"mid", drop:"bad" };
+  return `<div class="ctabs">${tabs}</div>
+    ${p.kind === "c" ? `<div class="cfr"><b>발문</b>${esc(q || "(발문 없음)")}</div>` : ""}
+    <div class="cf-t${p.kind === "d" ? " long" : ""}">${markText(p.text, marks) || '<span class="hint">비어 있어요</span>'}</div>
+    <div class="cf-q"><b>${P.el}</b>를 모두 고르세요</div>
+    ${elems.map((e, k) => elBtn(String(k), `${ELN(k)} ${esc(e.line.replace(/^\s*[①-⑳\d]+[.)]?\s*/, ""))}`, el.includes(String(k)), "")).join("")}
+    ${P.none ? elBtn("x", "해당하는 평가 요소가 없음", el.includes("x"), " none") : ""}
+    <div class="cf-row">${P.qs.map(([id, l, good]) => `<div><div class="cf-q"><b>${l}</b></div>${seg(id, YN3.map(([v, t]) => [v, t, v === good ? "good" : v === "m" ? "mid" : "bad"]), c[id])}</div>`).join("")}</div>
+    ${clues.map(x => x.kept ? `<div class="clue kept"><b>자동 단서</b><span>${esc(x.msg)} → 내 판단을 유지함</span></div>`
+      : `<div class="clue"><b>자동 단서</b><span>${esc(x.msg)}</span>${PREVIEW ? "" : `<button type="button" data-cclue="${key}|${x.id}|again|${x.undo}">다시 볼게요</button><button type="button" data-cclue="${key}|${x.id}|keep|">내 판단 유지</button>`}</div>`).join("")}
+    ${clues.length ? `<div class="cf-note">자동 단서는 단어만 보고 찾아서 틀릴 수 있어요. 최종 판단은 선생님이 해요.</div>` : ""}
+    <div class="cf-q"><b>판단</b>${sg.v ? ` — ${sg.t}를 제안해요${sg.w.length ? " (" + esc(sg.w.join(", ")) + ")" : ""}` : " — 위 질문에 모두 답하면 제안이 나와요"}</div>
+    ${seg("pick", P.picks.map(([v, t]) => [v, t + (sg.v === v ? " ✓" : ""), pickCls[v]]), j.pick)}
+    ${j.pick || etcOpen ? `<div class="cf-more">
+      ${j.pick ? `<input type="text" aria-label="${esc(p.label)} 판단 이유" data-ireason="${key}" value="${esc(j.reason || "")}" placeholder="판단 이유 한 줄"${PREVIEW ? " readonly" : ""}>` : ""}
+      ${etcOpen ? `<input type="text" data-cetc="${key}" value="${esc(c.etc || "")}" placeholder="기타 문제 한 줄 (예: 학생이 알기 어려운 용어가 있음)"${PREVIEW ? " readonly" : ""}>` : ""}
+      ${j.pick === "edit" ? `<textarea class="final" rows="${p.kind === "d" ? 6 : 2}" aria-label="${esc(p.label)} 고친 문장" data-itext="${key}"${PREVIEW ? " readonly" : ""}>${esc(j.text || p.text)}</textarea>
+        <div class="flags" data-after="${key}">${after.length ? after.join("") : FO("고친 문장: 걸리는 곳 없음")}</div>` : ""}</div>` : ""}
+    <div class="cf-nav">${etcOpen || PREVIEW ? "<span></span>" : `<button type="button" class="etc" data-cetc-open="${key}">+ 기타 문제 적기</button>`}${next}</div>`;
+}
+function partCover(L){
+  const J = S.s2.judge || {}, elems = elemStems(), rows = L.filter(x => x.key);
+  if (!rows.length || !elems.length) return "";
+  const live = rows.filter(r => (J[r.key] || {}).pick !== "drop"), allEl = rows.every(r => (((J[r.key] || {}).chk || {}).el || []).length);
   const lines = elems.map((e, k) => {
-    const by = live.filter(r => ((r.j.chk || {}).el || []).includes(String(k)) && (r.j.chk || {}).hint !== "y").map(r => "조건 " + (r.i + 1));
-    return `<div>${by.length ? '<span class="cv-ok">✔</span>' : allEl ? '<span class="cv-w">⚠</span>' : '<span class="sub">·</span>'} ${esc(e.line)} ← 발문${by.length ? ", " + by.join(", ") : allEl ? ` <span class="cv-w">— 확인하는 조건이 없어요</span>` : ""}</div>`;
+    const by = live.filter(r => { const c = (J[r.key] || {}).chk || {}; return (c.el || []).includes(String(k)) && !(r.kind === "c" && c.hint === "y"); }).map(r => r.label);
+    const cond = by.some(l => l.startsWith("조건"));
+    return `<div>${cond ? '<span class="cv-ok">✔</span>' : allEl ? '<span class="cv-w">⚠</span>' : '<span class="sub">·</span>'} ${esc(e.line)} ← ${by.length ? by.join(", ") : "(아직 없음)"}${!cond && allEl ? ` <span class="cv-w">— 이 평가 요소로 채점할 조건이 없어요</span>` : ""}</div>`;
   }).join("");
-  const todo = rows.filter(r => !r.j.pick).length;
-  return `<div class="cov"><h4>전체 점검 — 발문과 조건을 함께 따르면 평가 요소를 모두 확인할 수 있나요?</h4>${lines}
-    <div class="sub">${todo ? `아직 판단 안 한 조건 ${todo}개 · ` : ""}뺀 조건과 정답을 알려 주는 조건은 연결에서 빠져요</div></div>`;
+  const todo = rows.filter(r => !(J[r.key] || {}).pick).length;
+  return `<div class="cov"><h4>전체 점검 — 발문·자료·조건을 함께 따르면 평가 요소를 모두 확인할 수 있나요?</h4>${lines}
+    <div class="sub">${todo ? `아직 판단 안 한 부분 ${todo}개 · ` : ""}뺀 부분과 정답을 알려 주는 조건은 연결에서 빠져요</div></div>`;
 }
 function drawItem(){
   const box = $("itemList"); if (!box) return;
   const it = parseItem(S.s2.ai);
-  if (!it.q && !it.data.length && !it.cond.length) { box.innerHTML = `<p class="hint">위 칸에 AI 답을 붙여 넣으면 발문, 자료, 조건이 부분마다 카드로 나와요.</p>`; return; }
+  if (!it.q && !it.data.length && !it.cond.length) { box.innerHTML = `<p class="hint">위 칸에 AI 답을 붙여 넣으면 발문, 자료, 조건을 차례로 점검할 수 있어요.</p>`; return; }
   S.s2.judge = S.s2.judge || {};
-  const KEEP = [["keep", "그대로 쓰기"], ["edit", "고치기"]], ALL = KEEP.concat([["drop", "빼기"]]);
-  const q = it.q, qf = t => { const f = [];
-    if (t && !DIR.test(t)) f.push(FW("반응 지시어(설명하시오, 논하시오 등)가 없어요"));
-    if (t && !/[(\[]\s*\d+\s*점\s*[)\]]\s*$/.test(t)) f.push(FW("끝에 배점 표시가 없어요"));
-    const qc = t + " " + it.cond.join(" ");
-    elemStems().forEach((e, i) => { if (e.stem && t && !qc.includes(e.stem)) f.push(FW(`평가 요소 ${"①②③④⑤⑥"[i] || i + 1}의 '${e.stem}'이(가) 발문과 조건에 안 보여요`)); });
-    return f; };
-  let html = (it.notes.length ? `<div class="aimemo"><b>AI가 단 메모</b>${it.notes.map(l => `<p>${esc(l)}</p>`).join("")}</div>` : "");
-  html += `<h3 class="ph">발문</h3>` + `<p class="look"><b>확인할 것</b> 학생이 할 핵심 과제가 분명한가 · 반응 지시어와 배점이 있는가 · 정답의 핵심 단어나 단서가 드러나지 않는가</p>` + itemPart("q", "발문", q, qf, KEEP);
-  html += `<h3 class="ph">자료</h3>` + `<p class="look"><b>확인할 것</b> 평가 요소와 이어지는가 · 실제 자료는 출처가, 가상 자료는 가상 표시가 있는가 · 답에 필요 없는 정보는 없는가 · 수치·사실을 원래 출처에서 확인했는가</p>` + (it.noData ? `<p class="hint nodata">자료 없음 · 학생이 조사한 자료를 쓰는 과제라면 그대로 넘어가요.</p>` :
-    it.data.map((d, i) => itemPart("d" + i, "자료 " + (d.label || i + 1), d.text, t => { const f = [];
-      if (/\d/.test(t)) f.push(FW("수치는 원래 출처에서 확인하세요"));
-      if (/\d/.test(t) && !/(19|20)\d{2}/.test(t)) f.push(FW("출처의 연도가 안 보여요"));
-      if (/확인\s*필요/.test(t)) f.push(FW("AI가 [확인 필요]로 표시했어요"));
-      return f; }, ALL)).join(""));
-  html += `<h3 class="ph">조건 <small>${it.cond.length}개</small></h3>` + (it.cond.length > 5 ? `<div class="flags">${FW("조건이 많아요. 3~5개 내외가 좋아요")}</div>` : "") +
-    (it.cond.length ? `<div class="cfr"><b>발문</b>${esc(q || "(발문 없음)")}</div>` + condFocus(it.cond, q || "") + condCover(it.cond.length) : "");
-  box.innerHTML = html;
+  const L = partList(it);
+  box.innerHTML = (it.notes.length ? `<div class="aimemo"><b>AI가 단 메모</b>${it.notes.map(l => `<p>${esc(l)}</p>`).join("")}</div>` : "") +
+    (it.cond.length > 5 ? `<div class="flags">${FW("조건이 많아요. 3~5개 내외가 좋아요")}</div>` : "") +
+    `<p class="look"><b>점검하는 법</b> 발문 → 자료 → 조건 순서로 하나씩 열어, 평가 요소를 고르고 질문에 답하면 판단이 제안돼요. <span style="color:var(--ok)">초록</span>은 좋은 답, <span style="color:var(--pen)">빨강</span>은 문제, <span style="color:var(--warn)">노랑</span>은 애매함이에요.</p>` +
+    partFocus(L, it) + partCover(L);
 }
 function applyItem(){
   const it = parseItem(S.s2.ai), J = S.s2.judge || {}, pickText = (k, t) => { const j = J[k] || {}; return j.pick === "edit" ? (j.text || t) : j.pick === "keep" ? t : null; };
@@ -2048,9 +2077,9 @@ document.addEventListener("input", e => {
   if (t.dataset.rreason != null) { (S.s3.judge[t.dataset.rreason] ||= {}).reason = t.value; touched(); return; }
   if (t.dataset.rtext != null) { (S.s3.judge[t.dataset.rtext] ||= {}).text = t.value; touched(); clearTimeout(window._rt); window._rt = setTimeout(() => { const pos = t.selectionStart, k = t.dataset.rtext; drawRub(); const n = document.querySelector(`[data-rtext="${k}"]`); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 700); return; }
   if (t.dataset.ipick != null) { const j = (S.s2.judge[t.dataset.ipick] ||= {}); j.pick = t.value;
-    if (j.chk && !String(j.reason || "").trim()) j.reason = condSug(j.chk).w.join(", ");
+    if (j.chk && !String(j.reason || "").trim()) j.reason = partSug(t.dataset.ipick[0], j.chk).w.join(", ");
     drawItem(); touched(); return; }
-  if (t.dataset.cetc != null) { const j = (S.s2.judge["c" + t.dataset.cetc] ||= {}); (j.chk ||= {}).etc = t.value; touched();
+  if (t.dataset.cetc != null) { const j = (S.s2.judge[t.dataset.cetc] ||= {}); (j.chk ||= {}).etc = t.value; touched();
     clearTimeout(window._ce); window._ce = setTimeout(() => { const pos = t.selectionStart, k = t.dataset.cetc; drawItem(); const n = document.querySelector(`[data-cetc="${k}"]`); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 700); return; }
   if (t.dataset.ireason != null) { (S.s2.judge[t.dataset.ireason] ||= {}).reason = t.value; touched(); return; }
   if (t.dataset.itext != null) { (S.s2.judge[t.dataset.itext] ||= {}).text = t.value; touched(); clearTimeout(window._it); window._it = setTimeout(() => { const pos = t.selectionStart, k = t.dataset.itext; drawItem(); const n = document.querySelector(`[data-itext="${k}"]`); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 700); return; }
@@ -2079,17 +2108,17 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("click", e => {
   const ceo = e.target.closest("[data-cetc-open]");
-  if (ceo) { const j = (S.s2.judge["c" + ceo.dataset.cetcOpen] ||= {}); (j.chk ||= {}).etcOpen = true; drawItem(); const n = document.querySelector(`[data-cetc="${ceo.dataset.cetcOpen}"]`); if (n) n.focus(); return; }
+  if (ceo) { const j = (S.s2.judge[ceo.dataset.cetcOpen] ||= {}); (j.chk ||= {}).etcOpen = true; drawItem(); const n = document.querySelector(`[data-cetc="${ceo.dataset.cetcOpen}"]`); if (n) n.focus(); return; }
   const ctb = e.target.closest("[data-ctab]");
-  if (ctb) { CCUR = +ctb.dataset.ctab; drawItem(); const t = document.querySelector(".ctabs"); if (t) t.scrollIntoView({ behavior:"smooth", block:"start" }); return; }
+  if (ctb) { PCUR = +ctb.dataset.ctab; drawItem(); const t = document.querySelector(".ctabs"); if (t) t.scrollIntoView({ behavior:"smooth", block:"start" }); return; }
   const ccl = e.target.closest("[data-cclue]");
-  if (ccl) { if (PREVIEW) return; const [i, id, act] = ccl.dataset.cclue.split("|"), c = ((S.s2.judge["c" + i] ||= {}).chk ||= {});
+  if (ccl) { if (PREVIEW) return; const [key, id, act, undo] = ccl.dataset.cclue.split("|"), c = ((S.s2.judge[key] ||= {}).chk ||= {});
     if (act === "keep") (c.ok ||= {})[id] = true;
-    else if (id.startsWith("el")) c.el = (c.el || []).filter(x => x !== id.slice(2)); else c[id] = "";
+    else if (undo.startsWith("el")) c.el = (c.el || []).filter(x => x !== undo.slice(2)); else c[undo] = "";
     drawItem(); touched(); return; }
   const cqb = e.target.closest("[data-cq]");
-  if (cqb) { if (PREVIEW) return; const [i, k, v] = cqb.dataset.cq.split("|"), j = (S.s2.judge["c" + i] ||= {}), c = (j.chk ||= {});
-    if (k === "pick") { j.pick = j.pick === v ? "" : v; if (j.pick && !String(j.reason || "").trim()) j.reason = condSug(c).w.join(", "); }
+  if (cqb) { if (PREVIEW) return; const [key, k, v] = cqb.dataset.cq.split("|"), j = (S.s2.judge[key] ||= {}), c = (j.chk ||= {});
+    if (k === "pick") { j.pick = j.pick === v ? "" : v; if (j.pick && !String(j.reason || "").trim()) j.reason = partSug(key[0], c).w.join(", "); }
     else if (k === "el") { let el = c.el || []; if (v === "x") el = el.includes("x") ? [] : ["x"]; else { el = el.filter(x => x !== "x"); el = el.includes(v) ? el.filter(x => x !== v) : el.concat(v); } c.el = el; }
     else c[k] = c[k] === v ? "" : v;
     drawItem(); touched(); return; }
