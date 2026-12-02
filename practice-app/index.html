@@ -309,6 +309,9 @@ details.att .btn{margin-bottom:8px}
 .cjd .sugt{font-size:13px;color:var(--muted)} .cjd .sugt b{color:var(--ink);font-weight:600}
 .cjd .etc{font-size:12.5px;color:var(--muted);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;margin-left:auto}
 .cand input.cin{width:100%}
+.elref{border:1px solid var(--accent);background:var(--accent-soft);border-radius:8px;padding:8px 12px;font-size:14px;line-height:1.7;margin:0 0 10px}
+@media (min-width:760px){ .elref{position:sticky;top:76px;z-index:2} }
+.elref b{display:block;font-size:12.5px;color:var(--accent)} .elref .eln{font-weight:700;color:var(--accent);margin-right:6px}
 .cov{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.8;margin-top:4px}
 .cov h4{margin:0 0 4px;font-size:14px} .cov .cv-ok{color:var(--ok)} .cov .cv-w{color:var(--warn)} .cov .sub{color:var(--muted);font-size:13px}
 
@@ -1573,7 +1576,7 @@ function drawItem(){
       if (/\d/.test(t) && !/(19|20)\d{2}/.test(t)) f.push(FW("출처의 연도가 안 보여요"));
       if (/확인\s*필요/.test(t)) f.push(FW("AI가 [확인 필요]로 표시했어요"));
       return f; }, ALL)).join(""));
-  html += `<h3 class="ph">조건 <small>${it.cond.length}개</small></h3>` + `<p class="look"><b>확인하는 법</b> 조건마다 세 가지를 고르면 판단이 제안돼요.<br>· <b>평가 요소</b> 이 조건을 지킨 답안에서 어느 평가 요소를 채점할 수 있나<br>· <b>정답 암시</b> 채점기준에 들어갈 답의 내용을 조건이 대신 말해 주나<br>· <b>발문 중복</b> 발문을 다시 말하는 데 그치나<br><span style="color:var(--ok)">초록</span> 문제없음 · <span style="color:var(--pen)">빨강</span> 문제 · <span style="color:var(--warn)">노랑</span> 애매함</p>` + (it.cond.length > 5 ? `<div class="flags">${FW("조건이 많아요. 3~5개 내외가 좋아요")}</div>` : "") +
+  html += `<h3 class="ph">조건 <small>${it.cond.length}개</small></h3>` + `<p class="look"><b>확인하는 법</b> 조건마다 세 가지를 고르면 판단이 제안돼요.<br>· <b>평가 요소</b> 이 조건을 지킨 답안에서 어느 평가 요소를 채점할 수 있나<br>· <b>정답 암시</b> 채점기준에 들어갈 답의 내용을 조건이 대신 말해 주나<br>· <b>발문 중복</b> 발문을 다시 말하는 데 그치나<br><span style="color:var(--ok)">초록</span> 문제없음 · <span style="color:var(--pen)">빨강</span> 문제 · <span style="color:var(--warn)">노랑</span> 애매함</p>` + (elemStems().length ? `<div class="elref"><b>확정한 평가 요소</b>${elemStems().map((e, k) => `<div><span class="eln">${ELN(k)}</span>${esc(e.line.replace(/^\s*[①-⑳\d]+[.)]?\s*/, ""))}</div>`).join("")}</div>` : "") + (it.cond.length > 5 ? `<div class="flags">${FW("조건이 많아요. 3~5개 내외가 좋아요")}</div>` : "") +
     it.cond.map((c, i) => condPart(i, c, t => /(라는 점|임을|이라는 .*모두|예를 들어|예\s*[:)]|반드시 .*넣어|모두 넣어)/.test(t) ? [FW("정답을 알려 줄 수 있어요")] : [])).join("") + condCover(it.cond.length);
   box.innerHTML = html;
 }
