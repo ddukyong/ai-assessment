@@ -1592,8 +1592,9 @@ const JPICK = { keep:"유지", edit:"변경", drop:"삭제" };
 const CIRC = "①②③④⑤⑥⑦⑧⑨⑩";
 function parseCands(t){
   const out = [];
-  unMd(t).split("\n").forEach(line => {
-    const m = line.trim().match(/^(?:([①-⑩])|(\d{1,2})[.)])\s*(.+)$/); if (!m) return;
+  aiLines(t, 1).forEach(line => {
+    const numbered = line.replace(/^•\s+/, (out.length + 1) + ". ");
+    const m = numbered.trim().match(/^(?:([①-⑩])|(\d{1,2})[.)])\s*(.+)$/); if (!m) return;
     const n = m[1] ? CIRC.indexOf(m[1]) + 1 : +m[2], parts = m[3].split(/\s+[—–-]\s+/);
     const meta = parts.slice(1).join(" — ");
     out.push({ n:String(n), text:parts[0].trim(), level:(meta.match(/사고 수준\s*[:：]\s*([^—–-]+)/) || [])[1]?.trim() || "", rote:(meta.match(/암기[^:：]*[:：]\s*(예|아니오)/) || [])[1] || "" });
@@ -1722,8 +1723,48 @@ const unMd = t => String(t || "")
   .replace(/\*\*|__/g, "")
   .replace(/^\s*#{1,6}\s*/gm, "")
   .replace(/^\s*>\s?/gm, "");
+
+function aiLines(text, stage){
+  const lines = unMd(text).replace(/\r\n?/g, "\n").replace(/[\u200b\ufeff]/g, "").split("\n");
+  const result = [];
+  let columns = null, lastElement = "";
+  for (const raw of lines) {
+    let line = raw.trim();
+    if (/^~~~|^\x60\x60\x60/.test(line)) continue;
+    const tabular = line.includes("\t") || line.includes("|");
+    if (tabular) {
+      const cells = line.replace(/^\||\|$/g, "").split(line.includes("\t") ? "\t" : "|").map(s => s.trim());
+      if (cells.every(s => /^:?-{2,}:?$/.test(s))) continue;
+      if (stage === 3 && cells.some(s => /^(?:채점|평가)\s*요소$/.test(s)) && cells.some(s => /^(?:수행\s*(?:특성|기준)|채점\s*기준|기술문|설명)$/.test(s))) {
+        columns = { name:cells.findIndex(s => /^(채점|평가)\s*요소$/.test(s)), score:cells.findIndex(s => /^(점수|수준별 점수|득점)$/.test(s)), max:cells.findIndex(s => /^(배점|만점)$/.test(s)), level:cells.indexOf("수준"), desc:cells.findIndex(s => /^(?:수행\s*(?:특성|기준)|채점\s*기준|기술문|설명)$/.test(s)) };
+        lastElement = ""; continue;
+      }
+      if (columns) {
+        const c = columns, name = cells[c.name], score = (cells[c.score] || "").match(/^(\d+)\s*점?$/), max = (cells[c.max] || "").match(/^(\d+)\s*점?$/);
+        if (name && name !== lastElement) {
+          if (!max && !/[(（]\s*\d+\s*점\s*[)）]$/.test(name)) { result.push(line); lastElement = ""; continue; }
+          result.push(max && !/[(（]\s*\d+\s*점\s*[)）]$/.test(name) ? name + " (" + max[1] + "점)" : name);
+          lastElement = name;
+        }
+        if (lastElement && score && cells[c.desc]) { result.push(score[1] + "점 " + (cells[c.level] || "") + ": " + cells[c.desc]); continue; }
+      }
+    } else if (line) columns = null;
+    const content = line.replace(/^[-+*•·]\s+/, "");
+    if (stage === 1 && content !== line && !/^[※①-⑩\d]/.test(content)) {
+      line = "• " + content;
+    } else if (stage === 2) {
+      const head = content.match(/^(?:\d+[.)]\s*)?(발문|자료(?:\s*\([^)]+\))?|조건)(?:\s*[:：]\s*(.*)|\s*)$/);
+      if (head) line = "[" + head[1] + "] " + (head[2] || "");
+      else if (/^\[(발문|자료|조건)/.test(content)) line = content;
+    } else if (stage === 4) {
+      line = content.replace(/^(?:\d+[.)]\s*)?(?:가상\s*)?(?:학생\s*)?답안\s*([A-E])(?:\s*[:：]\s*|\s*$)/, "[가상 답안 $1] ").replace(/^(AI\s*채점|(?:수준별\s*)?예시\s*답안)\s*[:：]\s*$/, "[$1]");
+    } else line = content;
+    result.push(line);
+  }
+  return result;
+}
 function parseItem(t){
-  const lines = unMd(t).split("\n"), out = { q:"", data:[], cond:[], notes:[], noData:false };
+  const lines = aiLines(t, 2), out = { q:"", data:[], cond:[], notes:[], noData:false };
   let cur = null;
   lines.forEach(raw => { const l = raw.trim(); if (!l) return;
     let m;
@@ -1946,15 +1987,16 @@ function applyItem(){
   touched(); draw(); const f = $("f_s2_q"); if (f) f.scrollIntoView({ block:"center" });
 }
 /* ----- 채점기준: 채점 요소별 판단 ----- */
-function parseRub(t){
+function parseRub(t, unread){
   const out = { elems:[], notes:[] }; let cur = null;
-  unMd(t).split("\n").forEach(raw => { const l = raw.trim(); if (!l) return; let m;
+  aiLines(t, 3).forEach(raw => { const l = raw.trim(); if (!l) return; let m;
     if (/^\[.*채점.*\]$/.test(l)) return;
     if ((m = l.match(/^(?:\d+[.)]\s*)?(.+?)\s*[(（]\s*(\d+)\s*점\s*[)）]\s*$/)) && !/^\d+\s*점/.test(l)) { cur = { name:m[1].trim(), pts:+m[2], levels:[] }; out.elems.push(cur); return; }
     if ((m = l.match(/^(\d+)\s*점\s*([^:：]*)[:：]\s*(.+)$/)) && cur) { cur.levels.push({ sc:+m[1], lab:m[2].trim(), text:m[3].trim() }); return; }
     if (/^※/.test(l) && cur && !/설계 참고|구성 참고|배정하였|배점을 배정/.test(l)) { (cur.notes ||= []).push(l.replace(/^※\s*/, "")); return; }   // 채점 요소 안의 ※ 줄은 그 요소의 주석
     if (/0점|감점|처리|유의|미준수|지키지/.test(l) && !/설계 참고|구성 참고|배정하였|배점을 배정/.test(l) && !/^채점\s*시\s*유의점\s*[:：]?\s*$/.test(l)) { out.notes.push(l.replace(/^※\s*|^[-·•]\s*/g, "")); cur = null; return; }
     if (/^※/.test(l) || /^채점\s*시\s*유의점/.test(l)) { cur = null; return; }   // 설계 설명 같은 다른 ※ 줄은 처리 기준이 아님
+    if (unread) unread.push(l);
   });
   return out;
 }
@@ -1968,7 +2010,7 @@ function simElems(){
 }
 function parseSim(t){
   const out = { ans:{}, ai:{}, why:{}, model:"" }; let cur = null;
-  unMd(t).split("\n").forEach(raw => { const l = raw.trim(); let m;
+  aiLines(t, 4).forEach(raw => { const l = raw.trim(); let m;
     if ((m = l.match(/^\[?\s*가상\s*(?:학생\s*)?답안\s*([A-E])\s*\]?\s*[:：]?\s*(.*)$/))) { cur = "a" + m[1]; out.ans[m[1]] = m[2] || ""; return; }
     if (/^\[?\s*AI\s*채점\s*\]?\s*$/.test(l) || /^\[\s*AI\s*채점\s*\]/.test(l)) { cur = "ai"; return; }
     if (/^\[\s*(수준별\s*)?예시\s*답안\s*\]/.test(l) || /^(수준별\s*)?예시\s*답안\s*$/.test(l)) { cur = "m"; return; }
@@ -2015,7 +2057,7 @@ ${Ls.map(L => `${L}: ${es.length > 1 ? es.map(() => "○").join(" / ") : "○"} 
 [수준별 예시답안]
 (수준마다 예시답안과 유사답안 인정 표현)`;
 }
-let SIM_HAS = false;
+
 /* 가채점은 답안 1편: 'AI가 준 답' 칸에 여러 편이 있으면 둘째 편부터 지움 (예전에 3·5편을 붙여 넣은 경우 포함) */
 function simTrim(){
   const t = String(S.s4.ai || ""), hs = [...t.matchAll(/^[ \t>*#]*\\?\[?\s*\**\s*가상\s*(?:학생\s*)?답안\s*[A-E]/gm)];
@@ -2051,7 +2093,7 @@ function drawSim(){
     `<div class="nav"><span class="hint">${done < Ls.length ? "모든 답안을 채점하면 AI 채점을 받을 수 있어요." : "다 채점했어요."}</span><button class="btn primary" type="button" data-sim-open${done < Ls.length || PREVIEW ? " disabled" : ""}>${S.s4.open ? "다 채점했어요" : "AI 채점 받기"}</button></div>`;
   if (!cmp) return;
   if (!S.s4.open) { cmp.innerHTML = `<p class="hint">모든 답안을 채점하고 [AI 채점 받기]를 누르면, AI에게 채점을 요청할 프롬프트가 여기에 나와요. AI 채점은 내 채점을 마친 뒤에야 받아요.</p>`; return; }
-  const P = simAll(), hasAi = Ls.some(L => (P.ai[L] || []).length); SIM_HAS = hasAi;
+  const P = simAll(), hasAi = Ls.some(L => (P.ai[L] || []).length);
   const ask = `<div class="prompt"><div class="bar">AI 채점 요청 프롬프트<span class="pnote">같은 AI 대화창에 붙여 넣으세요. 받은 답을 아래 칸에 붙여 넣으면 비교 표가 나와요.</span><button class="btn primary" type="button" data-copy="sim2">복사</button></div><pre>${esc(simPrompt2())}</pre></div>
     ${field("AI 채점·예시답안 붙여 넣기", "s4.ai2", { area:true, rows:hasAi ? 3 : 6, ph:"[AI 채점] A: 4 / 3 / 2 — … 와 [수준별 예시답안]이 담긴 AI 답을 붙여 넣으세요" })}`;
   if (!hasAi) { cmp.innerHTML = ask; return; }
@@ -2138,7 +2180,7 @@ ${out.join("\n")}
 const rubFixBox = fix => fix ? `<div class="prompt pfix"><div class="bar">수정 프롬프트<span class="pnote">고친 것·뺀 것·더한 것·기타 수정이 들어가요. AI에 붙여 넣고, 받은 답을 위 'AI가 준 답' 칸에 덮어 붙여 넣으면 다시 표로 보여 줘요.</span><button class="btn primary" type="button" data-copy="rubfix">복사</button></div><pre>${esc(fix)}</pre></div>` : "";
 function drawRub(){
   const box = $("rubList"), sum = $("rubSum"); if (!box) return; RPENDING = false;
-  const r = parseRub(S.s3.ai);
+  const unread = [], r = parseRub(S.s3.ai, unread);
   if (!r.elems.length) { box.innerHTML = `<p class="hint">위 칸에 AI 답을 붙여 넣으면 채점기준표로 보여 줘요. (형식: <code>1. 채점 요소 (4점)</code> 다음 줄에 <code>4점 (상): …</code>)</p>`; if (sum) sum.textContent = ""; return; }
   rubSync(r);
   const R = rubNow(), live = R.elems.filter(e => !e.drop), total = live.reduce((a, e) => a + (parseFloat(e.pts) || 0), 0), want = +S.s2.points || 0;
@@ -2152,7 +2194,7 @@ function drawRub(){
   }).join("");
   const adds = (S.s3.add || []).map(a => `<div class="radd-l">${a.kind === "e" ? "채점 요소 추가" : "유의점 추가"}: ${rcell(a.id, a.text || "", null, { ph:a.kind === "e" ? "채점 요소를 쓰거나, 필요한 것을 말로 적어요" : "유의점을 쓰거나, 필요한 것을 말로 적어요" })} ${PREVIEW ? "" : `<button type="button" class="padd" data-rdel="${a.id}">지우기</button>`}</div>`).join("");
   const fix = rubFixPrompt();
-  box.innerHTML = `<div class="plook"><b>볼 것</b><span>채점 요소가 평가 요소와 하나씩 맞나?</span><span>수준마다 답안에 무엇이 있어야 하는지 보이나?</span><span>점수 간격이 고른가?</span></div>` +
+  box.innerHTML = (unread.length ? '<details class="more"><summary>표에 반영되지 않은 원문 확인 (' + unread.length + '줄)</summary><pre>' + esc(unread.join("\n")) + '</pre></details>' : "") + `<div class="plook"><b>볼 것</b><span>채점 요소가 평가 요소와 하나씩 맞나?</span><span>수준마다 답안에 무엇이 있어야 하는지 보이나?</span><span>점수 간격이 고른가?</span></div>` +
     `<div class="flags rubsum">${want ? (total === want ? FO(`배점 합 ${total}점 = 문항 배점`) : FW(`배점 합 ${total}점 ≠ 문항 배점 ${want}점`)) : FO(`배점 합 ${total}점`)}</div>` +
     `<div class="rpaper"><div class="rtw"><table class="rtbl"><thead><tr><th>채점 요소</th><th>점수 (수준)</th><th>답안에 있어야 할 내용</th></tr></thead><tbody>${rows}</tbody></table></div>` +
     (R.notes.length ? `<div class="rnotes"><b>채점 시 유의점</b>${R.notes.map(x => `<div class="${x.drop ? "rdropped" : ""}">· ${rcell(x.k, x.text, x.o)} ${PREVIEW ? "" : `<span class="rtools">${tools(x.k, x.drop)}</span>`}</div>`).join("")}</div>` : "") +
@@ -2472,7 +2514,7 @@ document.addEventListener("input", e => {
     t.addEventListener("blur", () => { const d = $("simRaw"); if (d && Object.keys(parseSim(S.s4.ai).ans).length) { d.open = false; d.querySelector("summary").textContent = "붙여 넣은 가상 답안 원문 펼치기"; } }, { once:true });
     touched(); return;
   }
-  if (t.dataset.bind) { set(t.dataset.bind, t.type === "checkbox" ? t.checked : t.value); if (t.dataset.bind === "s1.ai") drawJudge(); if (t.dataset.bind === "s2.ai" || t.dataset.bind === "s1.final") drawItem(); if (t.dataset.bind === "s4.ai2") { S.s4.ai2 = t.value; if (SIM_L.some(L => (simAll().ai[L] || []).length) !== SIM_HAS) { drawSim(); const c = $("simCmp"); if (c) c.scrollIntoView({ block:"start" }); } } if (t.dataset.bind === "s3.etc") { const x = $("rubFix"); if (x) x.innerHTML = rubFixBox(rubFixPrompt()); } if (t.dataset.bind === "s2.etc") { const x = $("itemFix"); if (x) x.innerHTML = fixBox(itemFixPrompt()); } if (t.dataset.bind === "s3.ai") drawRub(); }
+  if (t.dataset.bind) { set(t.dataset.bind, t.type === "checkbox" ? t.checked : t.value); if (t.dataset.bind === "s1.ai") drawJudge(); if (t.dataset.bind === "s2.ai" || t.dataset.bind === "s1.final") drawItem(); if (t.dataset.bind === "s4.ai2") { S.s4.ai2 = t.value; const pos = t.selectionStart; drawSim(); const next = document.querySelector('[data-bind="s4.ai2"]'); if (next && pos != null) { next.focus({ preventScroll:true }); next.setSelectionRange(pos, pos); } } if (t.dataset.bind === "s3.etc") { const x = $("rubFix"); if (x) x.innerHTML = rubFixBox(rubFixPrompt()); } if (t.dataset.bind === "s2.etc") { const x = $("itemFix"); if (x) x.innerHTML = fixBox(itemFixPrompt()); } if (t.dataset.bind === "s3.ai") drawRub(); }
   else if (t.dataset.check) S.checks[t.dataset.check] = t.checked;
   else return;
   saveLocal(); refresh();
