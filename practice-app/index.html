@@ -329,8 +329,9 @@ details.att .btn{margin-bottom:8px}
 .pcondh{font-weight:700;margin-top:8px}
 .pno{font-weight:700;margin-right:6px}
 .pline.added .body{color:#c3303b}
-.pgrip{flex:none;cursor:grab;color:#c9c1af;user-select:none;touch-action:none;font-weight:700;letter-spacing:-3px;padding:1px 4px 0 0;margin-left:-4px}
-.pgrip:hover{color:#5a6575}
+.pgrip{flex:none;cursor:grab;user-select:none;touch-action:none;display:grid;place-items:center;width:22px;height:26px;margin:0 2px 0 -6px;border:1px solid #e0d8c6;border-radius:6px;background:#f6f1e6;color:#8a8270;font-size:15px;line-height:1}
+.pgrip:hover{background:#ece4d2;color:#1a2330;border-color:#cfc7b5}
+.pgrip:active{cursor:grabbing}
 .dragging{opacity:.55;outline:2px dashed #c3303b;outline-offset:2px;border-radius:6px}
 .pline .body:empty::before{content:attr(data-ph);color:#b9b1a0}
 .padd{font:inherit;font-size:13px;color:#c3303b;background:none;border:1px dashed #e0b9bc;border-radius:6px;padding:3px 10px;margin:4px 0 2px;cursor:pointer}
@@ -1538,7 +1539,7 @@ const needLine = k => {
   const miss = NEEDS[k].filter(([p]) => !String(get(p) || "").trim()); if (!miss.length) return "";
   return `<div class="need"><span>이 단계에 필요한 ${miss.map(([, n, st]) => `${n}(${st}단계)`).join(", ")}이 비어 있어요. 앞 단계를 하거나, 내 것을 해당 단계 확정 칸에 붙여 넣거나, 평가원 예시문항으로 바로 시작할 수 있어요.</span><span class="need-b"><button class="btn" type="button" data-go="${miss[0][2]}">${miss[0][2]}단계로 가기</button></span><span class="need-k"><span class="need-kt">평가원 예시문항으로 시작</span>${Object.entries(KICE).map(([k, x]) => `<button class="btn" type="button" data-sample-start="${k}" title="${esc(x.src)}">${esc(x.label)} <small>(${x.lv})</small></button>`).join("")}</span></div>`;
 };
-const itemCard = n => card(n, "시험지로 보고 다듬기", `<p class="hint">AI 초안을 <b>학생이 받을 시험지</b>로 보여 줘요. 괜찮으면 그냥 두고, 고칠 곳은 <b>글자를 눌러 바로 고치고</b>, 필요 없는 줄은 <b>빼기</b>를 눌러요.</p>
+const itemCard = n => card(n, "시험지로 보고 다듬기", `<p class="hint">AI 초안을 <b>학생이 받을 시험지</b>로 보여 줘요. 괜찮으면 그냥 두고, 고칠 곳은 <b>글자를 눌러 바로 고치고</b>, 필요 없는 줄은 <b>빼기</b>를 눌러요. 자료·조건은 왼쪽 <b>⇅</b>를 잡고 위아래로 끌면 순서가 바뀌어요.</p>
   <div id="itemList"></div>
   <div class="nav"><span class="hint" id="itemSum"></span><button class="btn primary" type="button" data-item-apply>이대로 확정 칸으로</button></div>`);
 const FW = t => `<span class="flag warn">${t}</span>`, FO = t => `<span class="flag ok">${t}</span>`;
@@ -1599,7 +1600,7 @@ function pline(p, wrap){
     return `<button type="button" class="ptag${on ? " on" : ""}" style="--c:var(--e${i % 6})" data-ptag="${p.key}|${i}" title="평가 요소 ${ELN(i)}: ${esc(e.line)}" aria-label="${esc(p.label)}에 평가 요소 ${ELN(i)} ${on ? "담김" : "안 담김"}"${ro}>${ELN(i)}</button>`; }).join("")}</span>`;
   const tools = PREVIEW ? "" : p.added ? `<button type="button" class="x" data-pdel="${p.key}">지우기</button>` : `${edited ? `<button type="button" data-pundo="${p.key}">원래대로</button>` : ""}${p.kind === "q" ? "" : j.drop ? `<button type="button" data-pdrop="${p.key}">되살리기</button>` : `<button type="button" class="x" data-pdrop="${p.key}">빼기</button>`}`;
   const ph = p.added ? ` data-ph="${p.kind === "d" ? "자료 내용을 쓰거나, 필요한 자료를 말로 적어요 (예: 순자의 성악설을 보여 주는 원문)" : "조건을 쓰거나, 필요한 조건을 말로 적어요"}"` : "";
-  const grip = p.kind === "q" || PREVIEW ? "" : `<span class="pgrip" data-grip="${p.key}" title="끌어서 순서 바꾸기" aria-hidden="true">⋮⋮</span>`;
+  const grip = p.kind === "q" || PREVIEW ? "" : `<span class="pgrip" data-grip="${p.key}" title="위아래로 끌어서 순서 바꾸기" aria-hidden="true">⇅</span>`;
   return `<div class="pline${j.drop ? " dropped" : ""}${edited ? " edited" : ""}${p.added ? " added" : ""}"${p.kind === "c" ? ` data-unit="${p.key}" data-kind="c"` : ""}>${grip}<div class="pb">${wrap(`<span class="body" contenteditable="${!j.drop && !PREVIEW}" spellcheck="false" data-pedit="${p.key}"${ph} aria-label="${esc(p.label)}">${esc(t)}</span>`)}${edited ? `<span class="orig">${esc(p.text)}</span>` : ""}</div>${tags}<span class="ptools">${tools}</span></div>`;
 }
 /* 교사가 시험지에서 고친 것·뺀 것·더한 것을 모아 문항 수정 프롬프트로 */
