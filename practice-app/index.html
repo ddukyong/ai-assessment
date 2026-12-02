@@ -569,7 +569,11 @@ function parseStd(t){
 let S;
 const load = () => { try { const t = localStorage.getItem(KEY); if (t) return Object.assign(blank(), JSON.parse(t)); } catch(e){} return null; };
 let PREVIEW = false;
-const saveLocal = () => { if (PREVIEW) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
+const ownerOf = l => l ? `${l.code}|${l.name}` : "";
+const saveLocal = () => { if (PREVIEW) return; try {
+  if (SERVER_URL && !login) return;   // 로그인 전 빈 화면이 이전 기록을 덮어쓰지 않게
+  S._t = Date.now(); S._own = SERVER_URL ? ownerOf(login) : "";
+  localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
 S = normalize(load() || sample());
 if (!(S.step >= 0 && S.step < 10)) S.step = 0;
 if (SERVER_URL) { let li = null; try { li = sessionStorage.getItem(KEY + "-login"); } catch(e){} if (!li) S = blank(); }
@@ -1433,8 +1437,11 @@ $("loginForm").addEventListener("submit", async e => {
   $("lgGo").disabled = true; $("lgMsg").textContent = "들어가는 중…";
   const prev = login; login = l;
   try {
-    const j = await api("load");
-    if (j.data) { const ans = S.s6.ans; S = normalize(Object.assign(blank(), j.data)); S.s6.ans = ans; saveLocal(); $("lgMsg").textContent = ""; }
+    const local = load(), j = await api("load");
+    if (local && local._own === ownerOf(l) && (local._t || 0) > ((j.data && j.data._t) || 0)) {
+      const ans = S.s6.ans; S = normalize(local); S.s6.ans = ans; saveLocal(); await saveSheet(); $("lgMsg").textContent = "";
+    }
+    else if (j.data) { const ans = S.s6.ans; S = normalize(Object.assign(blank(), j.data)); S.s6.ans = ans; saveLocal(); $("lgMsg").textContent = ""; }
     else { S = blank(); saveLocal(); await saveSheet(); }
     try { sessionStorage.setItem(KEY + "-login", JSON.stringify(l)); } catch(e){}
     $("loginModal").hidden = true; syncUI(); draw();
@@ -1534,7 +1541,7 @@ document.addEventListener("paste", e => {
   const text = tableToText(html), a = t.selectionStart, b = t.selectionEnd;
   t.setRangeText(text, a, b, "end"); t.dispatchEvent(new Event("input", { bubbles:true }));
 });
-const touched = () => { if (PREVIEW) return; saveLocal(); refresh(); if (login) { dirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(saveSheet, 20000); } };
+const touched = () => { if (PREVIEW) return; saveLocal(); refresh(); if (login) { dirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(saveSheet, 3000); } };
 document.addEventListener("change", e => {
   const t = e.target;
   if (t.matches("[data-std-level]")) { S.s0.level = t.value; S.s0.subjKey = S.custom.length ? "custom" : ""; S.s0.group = ""; SUBJ_Q = ""; SUBJ_OPEN = true; S.s0.area = ""; touched(); draw(); }
@@ -1570,7 +1577,7 @@ document.addEventListener("input", e => {
   else if (t.dataset.check) S.checks[t.dataset.check] = t.checked;
   else return;
   saveLocal(); refresh();
-  if (login) { dirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(saveSheet, 20000); }
+  if (login) { dirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(saveSheet, 3000); }
 });
 document.addEventListener("click", e => {
   const go = e.target.closest("[data-go]");
@@ -1632,7 +1639,31 @@ $("btnReset").onclick = () => {
 };
 $("copyClose").onclick = () => $("copyModal").hidden = true;
 document.addEventListener("keydown", e => { if (e.key === "Escape") { $("copyModal").hidden = true; $("qrModal").hidden = true; } });
-window.addEventListener("beforeunload", () => { if (login && dirty) saveSheet(); });
+/* 여러 탭에서 쓸 때: 다른 탭이 저장한 최신 내용을 이 탭에도 반영 */
+let tabSync = null;
+const applyTabSync = () => {
+  if (!tabSync) return; const n = tabSync; tabSync = null;
+  if (PREVIEW || (n._t || 0) <= (S._t || 0)) return;
+  if (SERVER_URL && n._own !== ownerOf(login)) return;
+  const ans = S.s6.ans, step = S.step, y = window.scrollY;
+  S = normalize(Object.assign(blank(), n)); S.s6.ans = ans; S.step = step; draw(); window.scrollTo({ top:y });
+};
+window.addEventListener("storage", e => {
+  if (e.key !== KEY || !e.newValue) return;
+  try { tabSync = JSON.parse(e.newValue); } catch(err){ return; }
+  if (document.visibilityState === "visible" && !document.hasFocus()) applyTabSync();
+});
+window.addEventListener("focus", applyTabSync);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") applyTabSync();
+  else if (login && dirty) saveSheet();
+});
+window.addEventListener("pagehide", () => {
+  if (!login || !dirty || !SERVER_URL) return;
+  try { const data = JSON.parse(JSON.stringify(S)); data.s6.ans = "";
+    fetch(SERVER_URL, { method:"POST", keepalive:true, headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(Object.assign({ action:"save" }, login, { data, summary:sheetSummary() })) }).catch(() => {});
+  } catch(e){}
+});
 
 try { const ak = sessionStorage.getItem(KEY + "-adm"); if (ak && SERVER_URL) { ADM.key = ak; } } catch(e){}
 syncUI(); draw();
