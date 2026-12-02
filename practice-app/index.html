@@ -1043,6 +1043,7 @@ ${v("s0.std","성취기준")}
 [자료 (나)] …
 [조건]
 · (조건. 조건이 없으면 [조건] 없음)
+※ 평가 요소 반영: ① 발문, 조건 1 / ② 조건 2 처럼 평가 요소마다 담은 부분(발문·조건)을 한 줄로
 ※ 다른 방향 아이디어: 이 문항과 주제·핵심 과제·자료가 다른 문항 아이디어 2개를 한 줄씩`,
   3: () => `아래 문항의 ${v("s3.mode","채점 방식")} 채점기준표 초안을 만들어 주세요.
 
@@ -1607,6 +1608,18 @@ function partHtml(p, L, q){
     h += `<div class="ip-nav"><button type="button" class="btn primary" data-inext="${p.key}">${nx ? "다음: " + esc(nx.label) + " →" : "평가 요소 연결로 →"}</button></div>`; }
   return h + `</div></div>`;
 }
+/* AI가 '※ 평가 요소 반영' 줄에 적은 연결을 읽음: ① 발문, 조건 1 / ② 조건 2·3 → { 0:{q:true,c0:true}, 1:{c1:true,c2:true} } */
+function aiLink(notes){
+  const line = notes.find(l => /평가\s*요소\s*반영/.test(l)); if (!line) return null;
+  const out = {};
+  line.replace(/^※\s*평가\s*요소\s*반영\s*[:：]?/, "").split(/[\/\n;]|(?=[①-⑨])/).forEach(seg => {
+    const m = seg.match(/[①-⑨]/); if (!m) return; const r = "①②③④⑤⑥⑦⑧⑨".indexOf(m[0]), o = {};
+    if (/발문/.test(seg)) o.q = true;
+    (seg.match(/조건\s*[\d\s,·및와과]+/g) || []).forEach(g => (g.match(/\d+/g) || []).forEach(d => { o["c" + (+d - 1)] = true; }));
+    if (Object.keys(o).length) out[r] = Object.assign(out[r] || {}, o);
+  });
+  return Object.keys(out).length ? out : null;
+}
 function linkHtml(L){
   const elems = elemStems(); if (!elems.length) return "";
   const J = S.s2.judge, LK = S.s2.link || {}, ro = PREVIEW ? " disabled" : "";
@@ -1616,7 +1629,7 @@ function linkHtml(L){
       return `<td><button type="button" class="${v ? "on" : ""}" data-ilink="${r}|${c.key}" aria-label="${esc(e.line)} - ${esc(c.label)}"${ro}>${v ? "✓" : ""}</button></td>`; }).join("")}
       <td class="st">${cond ? '<span class="ok">✔ 채점 가능</span>' : on.length ? '<span class="w">⚠ 조건 없음</span>' : '<span class="ip-note">—</span>'}</td></tr>`; }).join("");
   const warn = elems.some((e, r) => cols.some(c => (LK[r] || {})[c.key]) && !cols.some(c => c.kind === "c" && (LK[r] || {})[c.key]));
-  return `<div class="ilink" id="iLink"><h4>마지막: 평가 요소 연결</h4><p class="hint">평가 요소마다 그것을 요구하는 <b>발문·조건 칸</b>을 누르세요. 자료는 연결하지 않아요. 뺀 조건은 표에서 빠져요.</p>
+  return `<div class="ilink" id="iLink"><h4>마지막: 평가 요소 연결</h4><p class="hint">${S.s2.linkAI ? `<b>✓는 AI가 '이 부분에 담았다'고 표시한 연결이에요.</b> 정말 그런지 확인하고, 틀린 칸은 눌러서 고치세요.` : `평가 요소마다 그것을 요구하는 <b>발문·조건 칸</b>을 누르세요.`} 자료는 연결하지 않아요. 뺀 조건은 표에서 빠져요.</p>
     <div class="tw"><table><tr><th>평가 요소</th>${cols.map(c => `<th>${esc(c.label)}</th>`).join("")}<th></th></tr>${rows}</table></div>
     ${warn ? `<p class="hint" style="margin-top:8px;color:var(--pen)">⚠ 조건 없음: 그 평가 요소로 채점할 조건이 없어요. 조건을 고치거나 더해요.</p>` : ""}</div>`;
 }
@@ -1629,12 +1642,17 @@ function drawItem(){
   /* 판단은 부분 이름(q, d0, c0…)으로 저장 → AI 초안을 새로 붙여 넣어 그 부분 글이 바뀌면 앞 판단과 연결표를 지움 */
   let stale = false;
   L.forEach(p => { const j = J[p.key]; if (!j) return; if (j.src === undefined) j.src = p.text; else if (j.src !== p.text) { delete J[p.key]; stale = true; } });
-  if (stale) { S.s2.link = {}; ICUR = null; }
+  if (stale) ICUR = null;
+  /* 연결표: 초안이 바뀌면 AI가 표시한 연결로 새로 채움 (예전 저장본은 그대로 둠) */
+  const sig = L.map(p => p.text).join("|");
+  if (S.s2.linkSrc === undefined && Object.keys(S.s2.link || {}).length) S.s2.linkSrc = sig;
+  if (S.s2.linkSrc !== sig) { const m = aiLink(it.notes); S.s2.link = m || {}; S.s2.linkAI = !!m; S.s2.linkSrc = sig; }
   if (ICUR === null || (ICUR && !L.some(p => p.key === ICUR))) ICUR = nextPart(L, "") || L[0].key;
   const cnt = { keep:0, bad:0, mid:0 }; L.forEach(p => { const v = (J[p.key] || {}).pick; if (v) cnt[v === "keep" ? "keep" : v === "mid" ? "mid" : "bad"]++; });
   const bar = `<div class="ipro"><div class="bar"><i style="width:${cnt.keep / n * 100}%;background:var(--ok)"></i><i style="width:${cnt.bad / n * 100}%;background:var(--pen)"></i><i style="width:${cnt.mid / n * 100}%;background:var(--warn)"></i></div><b>${n}곳 중 ${cnt.keep + cnt.bad + cnt.mid}곳 봤어요</b></div>
     <p class="look"><span style="color:var(--ok)">초록</span> 문제없음 · <span style="color:var(--pen)">빨강</span> 고침·뺌 · <span style="color:var(--warn)">노랑</span> 애매함</p>`;
-  box.innerHTML = (it.notes.length ? `<div class="aimemo"><b>AI가 단 메모</b>${it.notes.map(l => `<p>${esc(l)}</p>`).join("")}</div>` : "") + bar +
+  const memo = it.notes.filter(l => !/평가\s*요소\s*반영/.test(l));
+  box.innerHTML = (memo.length ? `<div class="aimemo"><b>AI가 단 메모</b>${memo.map(l => `<p>${esc(l)}</p>`).join("")}</div>` : "") + bar +
     (it.cond.length > 5 ? `<div class="flags">${FW("조건이 많아요. 3~5개 내외가 좋아요")}</div>` : "") +
     `<div style="display:flex;flex-direction:column;gap:8px">` +
     L.map((p, i) => (!i || L[i - 1].kind !== p.kind ? `<div class="igrp">${{ q:"발문", d:"자료", c:"조건" }[p.kind]}</div>` : "") + partHtml(p, L, it.q || "") +
@@ -2124,7 +2142,7 @@ document.addEventListener("click", e => {
     const k = e.target.closest("[data-sample-start]").dataset.sampleStart;
     if (has && !confirm("지금 쓴 내용이 평가원 예시문항(" + (KICE[k] ? KICE[k].label : "예시") + ")으로 바뀌어요. 계속할까요?")) return;
     const st = S.step; S = KICE[k] ? kiceSample(k) : sample(); S.sample = false; S.step = st;
-    S.s1.judge = {}; S.s2.judge = {}; S.s2.link = {}; ICUR = null; S.s3.judge = {}; S.checks = {}; S.s4.grades = {}; S.s4.open = false;
+    S.s1.judge = {}; S.s2.judge = {}; S.s2.link = {}; delete S.s2.linkSrc; ICUR = null; S.s3.judge = {}; S.checks = {}; S.s4.grades = {}; S.s4.open = false;
     touched(); draw(); window.scrollTo({ top:0 }); return;
   }
   if (e.target.closest("[data-sim-open]")) { S.s4.open = true; drawSim(); touched(); const c = $("simCmp"); if (c) c.scrollIntoView({ behavior:"smooth", block:"start" }); return; }
