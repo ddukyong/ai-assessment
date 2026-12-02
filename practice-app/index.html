@@ -137,11 +137,18 @@ textarea.final{background:var(--surface);border-color:color-mix(in srgb,var(--pe
 .tbl-wrap{overflow-x:auto}
 .look{font-size:13px;color:var(--muted);background:var(--code);border-radius:6px;padding:6px 10px;margin:4px 0 6px}
 .look b{color:var(--ink);margin-right:4px}
-.need{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;border:1px dashed var(--warn);background:var(--warn-soft);border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:14px}
-.need-b{display:flex;gap:8px;flex-wrap:wrap}
-.need-k{flex-basis:100%;display:flex;gap:6px 8px;flex-wrap:wrap;align-items:center;padding-top:8px;border-top:1px dashed var(--warn)}
-.need-kt{font-weight:600;margin-right:4px}
-.need-k small{opacity:.7}
+.need{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:16px;word-break:keep-all;overflow:hidden}
+.need-t{display:flex;align-items:center;gap:8px;margin:0;padding:12px 18px;background:var(--warn-soft);color:var(--ink);font-size:14px;font-weight:600}
+.need-t::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none}
+.need-g{display:grid;grid-template-columns:minmax(220px,1fr) 2fr}
+.need-c{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:16px 18px}
+.need-c + .need-c{border-left:1px solid var(--line)}
+.need-c h4{margin:0;font-size:14.5px;font-weight:700;color:var(--ink)}
+.need-c p{margin:0;font-size:13px;color:var(--muted);line-height:1.55}
+.need-c .btn.primary{margin-top:auto}
+.need-k{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.need-k .chip:hover,.need-k .chip:focus-visible{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+@media (max-width:640px){.need-g{grid-template-columns:1fr}.need-c + .need-c{border-left:0;border-top:1px solid var(--line)}}
 .sim{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:10px;background:var(--surface)}
 .sim.done{border-color:var(--ok)}
 @media (max-width:760px){ .sim{grid-template-columns:1fr} }
@@ -1675,10 +1682,18 @@ function parseItem(t){
 const DIR = /(설명|비교|분석|논증|논술|논|탐구|밝히|제안|서술|평가|판단|추론|해석|정리|요약|쓰|작성|증명|구|계산|제시|설계)(하|해)?(시오|라)/;
 function elemStems(){ return String(S.s1.final || "").split("\n").map(l => l.trim()).filter(Boolean).map(l => { const m = l.match(/([가-힣]+?)하기\s*$/); return { line:l, stem:m ? m[1].slice(-2) : "" }; }); }
 const NEEDS = { 2:[["s0.std", "성취기준", 0], ["s1.final", "평가 요소", 1]], 3:[["s0.std", "성취기준", 0], ["s1.final", "평가 요소", 1], ["s2.q", "발문", 2]], 4:[["s1.final", "평가 요소", 1], ["s2.q", "발문", 2], ["s3.final", "채점기준", 3]] };
+/* 받침이 있으면 a(이·을), 없으면 b(가·를) */
+const josa = (w, a, b) => { const c = String(w).trim().slice(-1).charCodeAt(0) - 0xAC00; return c >= 0 && c <= 11171 && c % 28 ? a : b; };
 const needLine = k => {
   if (PREVIEW) return "";
   const miss = NEEDS[k].filter(([p]) => !String(get(p) || "").trim()); if (!miss.length) return "";
-  return `<div class="need"><span>이 단계에 필요한 ${miss.map(([, n, st]) => `${n}(${st}단계)`).join(", ")}이 비어 있어요. 앞 단계를 하거나, 내 것을 해당 단계 확정 칸에 붙여 넣거나, 평가원 예시문항으로 바로 시작할 수 있어요.</span><span class="need-b"><button class="btn" type="button" data-go="${miss[0][2]}">${miss[0][2]}단계로 가기</button></span><span class="need-k"><span class="need-kt">평가원 예시문항으로 시작</span>${Object.entries(KICE).map(([k, x]) => `<button class="btn" type="button" data-sample-start="${k}" title="${esc(x.src)}">${esc(x.label)} <small>(${x.lv})</small></button>`).join("")}</span></div>`;
+  const [, n0, st0] = miss[0], eul = n0 + josa(n0, "을", "를");
+  const make = st0 === 0 ? `0단계에서 과목을 고르고 ${eul} 체크해요.` : `${st0}단계에서 AI와 함께 ${eul} 만들어요.`;
+  return `<div class="need"><p class="need-t">${miss.map(([, n, st]) => `${n}(${st}단계)`).join(", ")}${josa(miss[miss.length - 1][1], "이", "가")} 아직 없어요. 어떻게 시작할까요?</p>
+    <div class="need-g">
+      <div class="need-c"><h4>${st0}단계에서 만들기</h4><p>${make}</p><button class="btn primary" type="button" data-go="${st0}">${st0}단계로 가기 →</button></div>
+      <div class="need-c"><h4>평가원 예시문항으로 체험하기</h4><p>과목을 고르면 예시문항으로 바로 시작해요. 지금 쓴 내용은 예시로 바뀌어요.</p><div class="need-k">${Object.entries(KICE).map(([k, x]) => `<button class="chip" type="button" data-sample-start="${k}" title="${esc(x.lv + " · " + x.src)}">${esc(x.label)}</button>`).join("")}</div></div>
+    </div></div>`;
 };
 const itemCard = n => card(n, "시험지로 보고 다듬기", `<p class="hint">AI 초안을 <b>학생이 받을 시험지</b>로 보여 줘요. 괜찮으면 그냥 두고, 고칠 곳은 <b>글자를 눌러 바로 고치고</b>, 필요 없는 줄은 <b>빼기</b>를 눌러요. 자료·조건은 왼쪽 <b>⇅</b>를 잡고 위아래로 끌면 순서가 바뀌어요.</p>
   <div id="itemList"></div>
