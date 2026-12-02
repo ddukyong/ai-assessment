@@ -194,6 +194,9 @@ details.ex .exfoot{display:flex;justify-content:space-between;align-items:center
 .foot-in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;font-size:12px;color:var(--muted);opacity:.75}
 .qs{background:var(--bg);border-radius:8px;padding:10px 14px;font-size:14px}
 .qs ol{margin:4px 0 0;padding-left:20px} .qs li{margin:2px 0}
+.ph{font-size:14px;margin:6px 0 2px;color:var(--muted)} .ph small{font-weight:400}
+.nodata{background:var(--bg);border-radius:8px;padding:8px 12px}
+.cand textarea.final{min-height:60px}
 .cand{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
 .cand.keep{border-color:color-mix(in srgb,var(--ok) 55%,var(--line));background:color-mix(in srgb,var(--ok-soft) 50%,transparent)}
 .cand.drop{opacity:.6} .cand.edit{border-color:color-mix(in srgb,var(--warn) 55%,var(--line))}
@@ -355,7 +358,7 @@ const blank = () => ({
   s0:{ level:"고등학교", grade:"", subject:"", subjKey:"", area:"", q:"", picks:[], code:"", std:"", levels:"", context:"" },
   custom:[],
   s1:{ ai:"", final:"", judge:{} },
-  s2:{ type:"논술형", situation:"", data:"", points:"", length:"", ai:"", q:"", d:"", c:"" },
+  s2:{ type:"논술형", situation:"", data:"", points:"", length:"", ai:"", q:"", d:"", c:"", judge:{} },
   s3:{ mode:"분석적", n:"3", ai:"", final:"" },
   s4:{ ai:"", rows:[{},{},{},{},{}], final:"", fix:"" },
   s5:{ rows:H5(), mark:true, honest:false, self:true, ai:"", final:"" },
@@ -389,15 +392,28 @@ const sample = () => {
 ⑥ 불평등 문제에 관심을 가지는 태도 — 사고 수준: 가치·태도 — 단순 암기 여부: 아니오`;
   s.s1.judge = { "1":{ pick:"drop", reason:"뜻만 외워 쓰면 되는 단순 암기라 서·논술형으로 볼 필요 없음" },
     "2":{ pick:"keep", reason:"성취기준의 '사례를 조사하고'와 이어짐" },
-    "3":{ pick:"edit", reason:"수업에서 배운 세 요소로 판단하도록 구체화", text:"사례가 공간 불평등에 해당하는 까닭을 세 요소(생활의 필요, 기회·부담의 차이, 구조적 원인)로 판단하기" },
+    "3":{ pick:"edit", reason:"수업에서 배운 세 요소로 설명하도록 구체화", text:"사례가 공간 불평등에 해당하는 까닭을 세 요소(생활의 필요, 기회·부담의 차이, 구조적 원인)로 설명하기" },
     "4":{ pick:"keep", reason:"성취기준의 '제도 제안'과 이어짐" }, "5":{ pick:"keep", reason:"성취기준의 '시민으로서의 실천 방안 제안'과 이어짐" },
     "6":{ pick:"drop", reason:"태도는 글로 채점하기 어렵고, 관심의 정도를 점수로 매기면 평가 요소 밖의 것을 보게 됨" } };
-  s.s1.final = "① 조사한 공간 불평등 사례를 수치와 출처로 진단하기\n② 사례가 공간 불평등에 해당하는 까닭을 세 요소(생활의 필요, 기회·부담의 차이, 구조적 원인)로 판단하기\n③ 구조적 원인과 이어지는 제도적 방안 제안하기\n④ 시민으로서 실천할 수 있는 방안 제안하기";
+  s.s1.final = "① 조사한 공간 불평등 사례를 수치와 출처로 진단하기\n② 사례가 공간 불평등에 해당하는 까닭을 세 요소(생활의 필요, 기회·부담의 차이, 구조적 원인)로 설명하기\n③ 구조적 원인과 이어지는 제도적 방안 제안하기\n④ 시민으로서 실천할 수 있는 방안 제안하기";
   Object.assign(s.s2, { type:"논술형", situation:"내가 사는 지역이나 관심 분야에서 찾은 공간 불평등 사례로 정책 제안서 쓰기",
     data:"자료를 따로 주지 않음 (학생이 조사해 기록한 자료 활용)", points:"15", length:"전체 1,500자 내외",
     q:"자신이 탐구한 공간 불평등 사례 1가지를 수치와 출처로 진단하고 공간 불평등에 해당하는 까닭을 설명한 뒤, 그 원인에 대응하는 제도적 방안과 시민으로서의 실천 방안을 제안하는 『공간 불평등 완화 정책 제안서』를 쓰시오. (15점)",
     d:"자료를 따로 제시하지 않음. 학생이 조사 기록(조사 내용, 출처, 해석)에 남긴 자료를 활용함.",
     c:"· '1. 문제 진단 / 2. 공간 불평등인 까닭 / 3. 제도적 방안 / 4. 시민 실천 방안'의 네 부분으로 나누어 쓸 것\n· 수업에서 다룬 분만·응급의료 취약지가 아닌 새 사례를 쓸 것\n· 수치에는 출처(기관, 연도)를 밝힐 것\n· 전체 1,500자 내외로 쓸 것" });
+  s.s2.ai = `[발문] 자신이 탐구한 공간 불평등 사례를 바탕으로 정책 제안서를 쓰시오.
+[자료] 없음
+[조건]
+· '1. 문제 진단 / 2. 공간 불평등인 까닭 / 3. 제도적 방안 / 4. 시민 실천 방안'의 네 부분으로 나누어 쓸 것
+· 수업에서 다룬 분만·응급의료 취약지가 아닌 새 사례를 쓸 것
+· 생활의 필요, 기회·부담의 차이, 구조적 원인이라는 세 요소를 모두 넣어 쓸 것
+· 수치에는 출처(기관, 연도)를 밝힐 것
+· 전체 3,000자 이상 쓸 것
+※ 문제 진단은 조건 1·4로, 공간 불평등 판단은 조건 3으로, 방안 제안은 조건 1로 확인함`;
+  s.s2.judge = { q:{ pick:"edit", reason:"평가 요소 네 가지와 반응 지시어, 배점이 발문에 드러나도록 고침", text:s.s2.q },
+    c0:{ pick:"keep", reason:"답안 형식을 분명히 함" }, c1:{ pick:"keep", reason:"수업 사례를 그대로 옮겨 쓰지 않게 함" },
+    c2:{ pick:"drop", reason:"채점기준의 답(세 요소)을 그대로 알려 주어 정답을 암시함" }, c3:{ pick:"keep", reason:"문제 진단 평가 요소와 이어짐" },
+    c4:{ pick:"edit", reason:"수업 시간 안에 쓸 수 있는 분량으로 줄임", text:"전체 1,500자 내외로 쓸 것" } };
   s.s3.mode = "분석적"; s.s3.n = "4";
   derive(s);
   s.s4.final = `[가상 예시 — 실제 학생 답안이 아님. 수치와 출처도 지어낸 것]
@@ -447,6 +463,7 @@ function normalize(st){
   st.s0 = Object.assign(b.s0, st.s0 || {});
   if (!Array.isArray(st.s0.picks) || (!st.s0.picks.length && st.s0.std)) st.s0.picks = st.s0.std ? [{ code:String(st.s0.code || "").replace(/[\[\]\s]/g, "").split(",")[0] || "", text:st.s0.std }] : [];
   if (!Array.isArray(st.custom)) st.custom = [];
+  st.s2 = Object.assign(b.s2, st.s2 || {}); if (!st.s2.judge) st.s2.judge = {};
   st.s7 = Object.assign(b.s7, st.s7 || {}); if (!Array.isArray(st.s7.files)) st.s7.files = [];
   if (st.sample && st.s0.code === "[예시]") { const sm = sample(); st.s0 = sm.s0; }
   return st;
@@ -602,7 +619,15 @@ ${v("s0.std","성취기준")}
 - 발문에 정답의 핵심 단어를 넣지 마세요.
 - 조건이 정답을 암시하지 않게 하세요.
 - 수업에서 배운 내용으로 답할 수 있는 수준으로 쓰세요.
-마지막에 이 문항이 평가 요소를 각각 어떻게 측정하는지 한 줄씩 설명해 주세요.`,
+
+[출력 형식] 표를 쓰지 말고, 아래 머리표를 그대로 붙여 쓰세요. 자료를 주지 않는 문항이면 [자료] 없음 이라고만 쓰세요.
+[발문] (발문 한 문장, 끝에 배점)
+[자료 (가)] (자료 내용과 출처)
+[자료 (나)] …
+[조건]
+· (조건)
+· (조건)
+※ 이 문항이 평가 요소를 각각 어떻게 측정하는지 한 줄씩`,
   3: () => `아래 문항의 ${v("s3.mode","채점 방식")} 채점기준표 초안을 만들어 주세요.
 
 [학교급·학년·과목] ${who() || "⟦학교급·학년·과목⟧"}
@@ -738,11 +763,12 @@ const STEPS = [
     promptCard(1, 1) + aiCard(2, "s1.ai", "AI가 준 평가 요소 후보를 붙여 넣으세요") + judgeCard(3) +
     `<details class="more"><summary>점검 항목 더 보기</summary>${checkCard("·", 1, "II", "III")}</details>` +
     card(4, "확정: 내가 고른 평가 요소", field("평가 요소 (2~4개)", "s1.final", { ex:true, area:true, rows:5, final:true, ph:"① …하기\n② …하기" })) },
-  { t:"문항 초안", pk:2, zone:"core", ai:true, r:() => head("AI 활용 ②", "발문·자료·조건으로 문항 초안 만들기", "확정한 평가 요소로 문항의 세 부분(발문, 자료, 조건)을 짜고, 문항 검토 관점으로 고칩니다.", "발문·자료·조건 틀에 맞춘 초안과 변형 문항 만들기", "자료의 사실 확인, 정답 암시와 모호한 조건 걸러 내기") +
+  { t:"문항 초안", pk:2, zone:"core", ai:true, after:drawItem, r:() => head("AI 활용 ②", "발문·자료·조건으로 문항 초안 만들기", "확정한 평가 요소로 문항의 세 부분(발문, 자료, 조건)을 짜고, 문항 검토 관점으로 고칩니다.", "발문·자료·조건 틀에 맞춘 초안과 변형 문항 만들기", "자료의 사실 확인, 정답 암시와 모호한 조건 걸러 내기") +
     card(1, "문항 설계 정보", `<div class="grid">${radios("문항 유형", "s2.type", ["서술형", "논술형"])}${field("배점", "s2.points", { ph:"예: 10" })}
       ${field("학생에게 줄 상황·소재", "s2.situation", { full:true, ph:"예: 교내 토론 동아리에서 찬성 측 입론서를 준비하는 상황" })}
       ${field("자료", "s2.data", { ph:"예: 제시문 2개와 통계표 1개" })}${field("답안 분량", "s2.length", { ph:"예: 500자 내외" })}</div>`) +
-    promptCard(2, 2) + aiCard(3, "s2.ai", "AI가 만든 문항 초안을 붙여 넣으세요") + checkCard(4, 2, "III") +
+    promptCard(2, 2) + aiCard(3, "s2.ai", "AI가 만든 문항 초안을 붙여 넣으세요") + itemCard(4) +
+    `<details class="more"><summary>점검 항목 더 보기</summary>${checkCard("·", 2, "III")}</details>` +
     card(5, "확정: 내가 고친 문항", `${field("발문", "s2.q", { ex:true, area:true, rows:3, final:true })}${field("자료", "s2.d", { ex:true, area:true, rows:5, final:true })}${field("조건", "s2.c", { ex:true, area:true, rows:4, final:true })}`) },
   { t:"채점기준 초안", pk:3, zone:"core", ai:true, r:() => head("AI 활용 ③", "채점기준표 초안 만들기", "채점 요소, 수준, 배점을 정하고 채점기준 검토 항목으로 다듬습니다.", "채점 요소별 수준 기술문과 부분점수 기준 초안 쓰기", "수준이 겹치거나 빈 곳, 채점자마다 다르게 읽힐 말 고치기") +
     card(1, "채점 방식", `<div class="grid">${radios("채점 방식", "s3.mode", ["분석적", "총체적"])}${radios("수준 수", "s3.n", ["3", "4", "5"])}</div>
@@ -974,6 +1000,72 @@ async function uploadBlur(){
   $("blurGo").disabled = false;
 }
 const ZONES = { core:["기본 실습", ""], deep:["심화: 더 나아가기", "하고 싶은 분만"], act:["수업 실천", "연수 뒤 12. 4.~12. 11."] };
+/* ----- 문항 초안: 발문·자료·조건 부분별 판단 ----- */
+function parseItem(t){
+  const lines = String(t || "").split("\n"), out = { q:"", data:[], cond:[], notes:[], noData:false };
+  let cur = null;
+  lines.forEach(raw => { const l = raw.trim(); if (!l) return;
+    let m;
+    if (/^※/.test(l)) { out.notes.push(l); cur = null; return; }
+    if ((m = l.match(/^\[?발문\]?\s*[:：]?\s*(.*)$/)) && /^\[?발문/.test(l)) { out.q = m[1]; cur = "q"; return; }
+    if ((m = l.match(/^\[자료\s*(\([^)]*\))?\]\s*(.*)$/))) { const body = m[2].trim();
+      if (!m[1] && /^없음/.test(body)) { out.noData = true; cur = null; return; }
+      out.data.push({ label:m[1] || "", text:body }); cur = "d"; return; }
+    if (/^\[조건\]/.test(l)) { cur = "c"; const rest = l.replace(/^\[조건\]\s*/, ""); if (rest) out.cond.push(rest.replace(/^[·•\-]\s*/, "")); return; }
+    if (cur === "c") { out.cond.push(l.replace(/^[·•\-]\s*|^\d+[.)]\s*/, "")); return; }
+    if (cur === "d") { const d = out.data[out.data.length - 1]; d.text += (d.text ? "\n" : "") + l; return; }
+    if (cur === "q") { out.q += " " + l; return; }
+  });
+  if (!out.data.length) out.noData = true;
+  return out;
+}
+const DIR = /(설명|비교|분석|논|제안|서술|평가|판단|추론|해석|정리|요약|쓰|작성)(하|해)?(시오|라)/;
+function elemStems(){ return String(S.s1.final || "").split("\n").map(l => l.trim()).filter(Boolean).map(l => { const m = l.match(/([가-힣]+?)하기\s*$/); return { line:l, stem:m ? m[1].slice(-2) : "" }; }); }
+const itemCard = n => card(n, "부분마다 판단하기", `<div class="qs"><b>판단 질문</b><ol><li>평가 요소가 발문에 <b>모두</b> 드러나는가?</li><li>자료의 수치·사실을 <b>원래 출처에서 확인</b>했는가?</li><li>조건이 <b>정답을 알려 주지는</b> 않는가?</li></ol></div>
+  <div id="itemList"></div>
+  <div class="nav"><span class="hint">쓰기·고치기만 아래 확정 칸으로 옮겨요.</span><button class="btn primary" type="button" data-item-apply>고른 내용을 확정 칸으로</button></div>`);
+function itemPart(key, title, text, flagFn, picks){
+  const j = S.s2.judge[key] || {}, ro = PREVIEW ? " disabled" : "", flags = flagFn(text);
+  const after = j.pick === "edit" ? flagFn(j.text || text) : null;
+  return `<div class="cand${j.pick ? " " + j.pick : ""}"><div class="cand-h"><span class="code">${esc(title)}</span><span class="ct">${esc(text) || '<span class="hint">비어 있어요</span>'}</span></div>
+    ${flags.length ? `<div class="flags">${flags.join("")}</div>` : ""}
+    <div class="cand-a"><div class="seg">${picks.map(([k, t]) => `<label><input type="radio" name="ip${key}" data-ipick="${key}" value="${k}"${j.pick === k ? " checked" : ""}${ro}>${t}</label>`).join("")}</div>
+    <input type="text" aria-label="${esc(title)} 판단 이유" data-ireason="${key}" value="${esc(j.reason || "")}" placeholder="이유 한 줄"${PREVIEW ? " readonly" : ""}></div>
+    ${j.pick === "edit" ? `<textarea class="final" rows="2" aria-label="${esc(title)} 고친 문장" data-itext="${key}"${PREVIEW ? " readonly" : ""}>${esc(j.text || text)}</textarea>
+      <div class="flags" data-after="${key}">${after.length ? after.join("") : FO("고친 문장: 걸리는 곳 없음")}</div>` : ""}</div>`;
+}
+const FW = t => `<span class="flag warn">${t}</span>`, FO = t => `<span class="flag ok">${t}</span>`;
+function drawItem(){
+  const box = $("itemList"); if (!box) return;
+  const it = parseItem(S.s2.ai);
+  if (!it.q && !it.data.length && !it.cond.length) { box.innerHTML = `<p class="hint">위 칸에 AI 답을 붙여 넣으면 발문, 자료, 조건이 부분마다 카드로 나와요.</p>`; return; }
+  S.s2.judge = S.s2.judge || {};
+  const KEEP = [["keep", "그대로 쓰기"], ["edit", "고치기"]], ALL = KEEP.concat([["drop", "빼기"]]);
+  const q = it.q, qf = t => { const f = [];
+    if (t && !DIR.test(t)) f.push(FW("반응 지시어(설명하시오, 논하시오 등)가 없어요"));
+    if (t && !/\(\s*\d+\s*점\s*\)\s*$/.test(t)) f.push(FW("끝에 배점 표시가 없어요"));
+    elemStems().forEach((e, i) => { if (e.stem && t && !t.includes(e.stem)) f.push(FW(`평가 요소 ${"①②③④⑤⑥"[i] || i + 1}의 '${e.stem}'이(가) 발문에 안 보여요`)); });
+    return f; };
+  let html = (it.notes.length ? `<div class="aimemo"><b>AI가 단 메모</b>${it.notes.map(l => `<p>${esc(l)}</p>`).join("")}</div>` : "");
+  html += `<h3 class="ph">발문</h3>` + itemPart("q", "발문", q, qf, KEEP);
+  html += `<h3 class="ph">자료</h3>` + (it.noData ? `<p class="hint nodata">자료 없음 · 학생이 조사한 자료를 쓰는 과제라면 그대로 넘어가요.</p>` :
+    it.data.map((d, i) => itemPart("d" + i, "자료 " + (d.label || i + 1), d.text, t => { const f = [];
+      if (/\d/.test(t)) f.push(FW("수치는 원래 출처에서 확인하세요"));
+      if (/\d/.test(t) && !/(19|20)\d{2}/.test(t)) f.push(FW("출처의 연도가 안 보여요"));
+      if (/확인\s*필요/.test(t)) f.push(FW("AI가 [확인 필요]로 표시했어요"));
+      return f; }, ALL)).join(""));
+  html += `<h3 class="ph">조건 <small>${it.cond.length}개</small></h3>` + (it.cond.length > 5 ? `<div class="flags">${FW("조건은 3~5개가 적당해요")}</div>` : "") +
+    it.cond.map((c, i) => itemPart("c" + i, "조건 " + (i + 1), c, t => /(라는 점|임을|이라는 .*모두|예를 들어|예\s*[:)]|반드시 .*넣어|모두 넣어)/.test(t) ? [FW("정답을 알려 줄 수 있어요")] : [], ALL)).join("");
+  box.innerHTML = html;
+}
+function applyItem(){
+  const it = parseItem(S.s2.ai), J = S.s2.judge || {}, pickText = (k, t) => { const j = J[k] || {}; return j.pick === "edit" ? (j.text || t) : j.pick === "keep" ? t : null; };
+  const q = pickText("q", it.q); if (q != null) S.s2.q = q;
+  if (it.noData) S.s2.d = S.s2.d || "자료를 따로 제시하지 않음 (학생이 조사한 자료 활용)";
+  else { const ds = it.data.map((d, i) => { const t = pickText("d" + i, d.text); return t == null ? null : (d.label ? d.label + " " : "") + t; }).filter(x => x != null); if (ds.length) S.s2.d = ds.join("\n\n"); }
+  const cs = it.cond.map((c, i) => pickText("c" + i, c)).filter(x => x != null); if (cs.length) S.s2.c = cs.map(x => "· " + x).join("\n");
+  touched(); draw(); const f = $("f_s2_q"); if (f) f.scrollIntoView({ block:"center" });
+}
 function drawRail(){
   let lastZone = "start";
   $("rail").innerHTML = `<span class="rail-label">실습 단계</span>` + STEPS.map((s, i) => {
@@ -1126,13 +1218,16 @@ document.addEventListener("change", e => {
 });
 document.addEventListener("input", e => {
   const t = e.target;
+  if (t.dataset.ipick != null) { (S.s2.judge[t.dataset.ipick] ||= {}).pick = t.value; drawItem(); touched(); return; }
+  if (t.dataset.ireason != null) { (S.s2.judge[t.dataset.ireason] ||= {}).reason = t.value; touched(); return; }
+  if (t.dataset.itext != null) { (S.s2.judge[t.dataset.itext] ||= {}).text = t.value; touched(); clearTimeout(window._it); window._it = setTimeout(() => { const pos = t.selectionStart, k = t.dataset.itext; drawItem(); const n = document.querySelector(`[data-itext="${k}"]`); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 700); return; }
   if (t.dataset.jpick != null) { (S.s1.judge[t.dataset.jpick] ||= {}).pick = t.value; drawJudge(); touched(); return; }
   if (t.dataset.jreason != null) { (S.s1.judge[t.dataset.jreason] ||= {}).reason = t.value; touched(); return; }
   if (t.dataset.jtext != null) { (S.s1.judge[t.dataset.jtext] ||= {}).text = t.value; touched(); return; }
   if (t.matches("[data-std-q]")) { S.s0.q = t.value; drawPicker(); saveLocal(); return; }
   if (t.dataset.pickText != null) { const p = S.s0.picks[+t.dataset.pickText]; if (p) { p.text = t.value; derive(S); touched(); } return; }
   if (t.matches("[data-pick],[data-std-level],[data-std-subj]")) return;
-  if (t.dataset.bind) { set(t.dataset.bind, t.type === "checkbox" ? t.checked : t.value); if (t.dataset.bind === "s1.ai") drawJudge(); }
+  if (t.dataset.bind) { set(t.dataset.bind, t.type === "checkbox" ? t.checked : t.value); if (t.dataset.bind === "s1.ai") drawJudge(); if (t.dataset.bind === "s2.ai" || t.dataset.bind === "s1.final") drawItem(); }
   else if (t.dataset.check) S.checks[t.dataset.check] = t.checked;
   else return;
   saveLocal(); refresh();
@@ -1152,6 +1247,7 @@ document.addEventListener("click", e => {
     S.s0.subjKey = "custom"; S.s0.area = ""; S.s0.q = ""; touched(); draw();
     $("pasteMsg").textContent = `성취기준 ${found.length}개를 목록으로 만들었어요. 위에서 체크해 고르세요.`; return;
   }
+  if (e.target.closest("[data-item-apply]")) { if (!PREVIEW) applyItem(); return; }
   if (e.target.closest("[data-judge-apply]")) {
     const keep = parseCands(S.s1.ai).filter(c => ["keep", "edit"].includes((S.s1.judge[c.n] || {}).pick));
     if (!keep.length) { e.target.closest("[data-judge-apply]").textContent = "먼저 남길 후보를 고르세요"; return; }
