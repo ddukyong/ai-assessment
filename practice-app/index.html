@@ -1391,8 +1391,7 @@ function drawJudge(){
   box.innerHTML = (notes.length ? `<div class="aimemo"><b>AI가 단 메모</b>${notes.map(l => `<p>${esc(l.trim())}</p>`).join("")}</div>` : "") + cs.map(c => {
     const j = J[c.n] || {}, info = [c.level && `사고 수준: ${esc(c.level)}`, c.rote && `단순 암기: ${c.rote === "예" ? `<b>예</b>` : "아니오"}`].filter(Boolean).join(" · ");
     return `<div class="cand${j.pick ? " " + j.pick : ""}"><div class="cand-h"><span class="code">${CIRC[+c.n - 1] || c.n}</span><span class="ct">${esc(c.text)}${info ? `<span class="jinfo">${info}</span>` : ""}</span></div>
-      <div class="cand-a"><div class="seg">${Object.entries(JPICK).map(([k, t]) => `<label><input type="radio" name="jp${c.n}" data-jpick="${c.n}" value="${k}"${j.pick === k ? " checked" : ""}${PREVIEW ? " disabled" : ""}>${t}</label>`).join("")}</div>
-      <input type="text" aria-label="${c.n}번 판단 이유" data-jreason="${c.n}" value="${esc(j.reason || "")}" placeholder="이유 한 줄 (예: 수업에서 다룬 이론이라 유지)"${PREVIEW ? " readonly" : ""}></div>
+      <div class="cand-a"><div class="seg">${Object.entries(JPICK).map(([k, t]) => `<label><input type="radio" name="jp${c.n}" data-jpick="${c.n}" value="${k}"${j.pick === k ? " checked" : ""}${PREVIEW ? " disabled" : ""}>${t}</label>`).join("")}</div></div>
       ${j.pick === "edit" ? `<input type="text" class="final" aria-label="${c.n}번 고친 문장" data-jtext="${c.n}" value="${esc(j.text || c.text)}"${PREVIEW ? " readonly" : ""}>` : ""}</div>`;
   }).join("");
 }
