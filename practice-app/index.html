@@ -296,56 +296,38 @@ details.att .btn{margin-bottom:8px}
 .flag{font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px}
 .flag.warn{background:var(--warn-soft);color:var(--warn)} .flag.ok{background:var(--ok-soft);color:var(--ok)}
 .cand-a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}
-/* 2단계 문항 점검: 부분마다 '문제가 있나요?' 한 번 */
-.ipro{display:flex;align-items:center;gap:12px}
-.ipro .bar{flex:1;height:8px;border-radius:99px;background:var(--bg);display:flex;overflow:hidden} .ipro .bar i{display:block;height:100%}
-.ipro b{font-size:13.5px;white-space:nowrap}
-.igrp{font-size:12.5px;font-weight:700;color:var(--muted);margin:6px 0 -2px 2px}
-.ipart{border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
-.ipart.open{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.ip-h{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;cursor:pointer;width:100%;text-align:left;border:0;background:none;font:inherit;color:inherit}
-.ip-h .lab{flex:none;font-size:12.5px;font-weight:700;border-radius:6px;padding:2px 8px;background:var(--bg);color:var(--muted);margin-top:2px;min-width:60px;text-align:center}
-.ip-h .txt{flex:1;min-width:0;white-space:pre-wrap}
-.ipart:not(.open) .ip-h .txt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--muted)}
-.ipart.dropped .ip-h .txt{text-decoration:line-through}
-.ip-h .txt small{display:block;font-size:12px;color:var(--pen);font-weight:600}
-.ip-h mark{background:none;color:inherit;border-bottom:2px dotted var(--warn);padding:0}
-.res{flex:none;font-size:12.5px;font-weight:600;border-radius:99px;padding:2px 10px;margin-top:2px;max-width:40%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.res.keep{background:var(--ok-soft);color:var(--ok)} .res.edit,.res.drop{background:var(--pen-soft);color:var(--pen)}
-.res.mid{background:var(--warn-soft);color:var(--warn)} .res.todo{background:var(--bg);color:var(--muted)}
-.ip-b{padding:0 14px 14px 86px;display:flex;flex-direction:column;gap:10px}
-@media (max-width:560px){ .ip-b{padding-left:14px} }
-.ip-b .q{font-weight:600;font-size:14px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 13px;font:inherit;font-size:13.5px;cursor:pointer;position:relative;color:var(--ink)}
-.chip:disabled{cursor:default}
-.chip.good:not(:disabled):hover,.chip.good.on{border-color:var(--ok);color:var(--ok)} .chip.good.on{background:var(--ok-soft);font-weight:600}
-.chip.bad:not(:disabled):hover,.chip.bad.on{border-color:var(--pen);color:var(--pen)} .chip.bad.on{background:var(--pen-soft);font-weight:600}
-.chip.mid:not(:disabled):hover,.chip.mid.on{border-color:var(--warn);color:var(--warn)} .chip.mid.on{background:var(--warn-soft);font-weight:600}
-.chip.own{border-style:dashed;color:var(--muted)}
-.chip .cl{position:absolute;top:-8px;right:-6px;background:var(--warn);color:#fff;font-size:10.5px;font-weight:700;border-radius:99px;padding:0 6px;line-height:16px}
-.clue{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;background:var(--warn-soft);border-radius:8px;padding:7px 10px}
-.clue b{color:var(--warn);white-space:nowrap} .clue span{flex:1 1 240px}
-.clue button{font:inherit;font-size:12.5px;padding:2px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer}
-.clue.kept{background:var(--bg);color:var(--muted)} .clue.kept b{color:var(--muted)}
-.ifix{border-left:3px solid var(--pen);padding-left:12px;display:flex;flex-direction:column;gap:8px}
-.iseg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;align-self:flex-start}
-.iseg button{font:inherit;border:0;background:var(--surface);color:var(--ink);padding:5px 14px;font-size:13.5px;cursor:pointer}
-.iseg button+button{border-left:1px solid var(--line)} .iseg button.on{background:var(--pen);color:#fff;font-weight:600}
-.ip-b input[type=text]{width:100%}
-.ip-note{font-size:12.5px;color:var(--muted)}
-.ip-nav{display:flex;justify-content:flex-end}
-.ilink{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:4px}
-.ilink h4{margin:0 0 2px;font-size:15px}
-.ilink .tw{overflow-x:auto}
-.ilink table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:8px}
-.ilink th,.ilink td{border-bottom:1px solid var(--line);padding:6px;text-align:center}
-.ilink th:first-child,.ilink td:first-child{text-align:left;min-width:180px}
-.ilink th{font-size:12.5px;color:var(--muted);font-weight:600;white-space:nowrap}
-.ilink td button{width:30px;height:30px;border-radius:7px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font-weight:700;color:var(--ok)}
-.ilink td button.on{background:var(--ok-soft);border-color:var(--ok)} .ilink td button:disabled{cursor:default}
-.ilink td.st{text-align:left;font-size:12.5px;white-space:nowrap}
-.st .ok{color:var(--ok);font-weight:600} .st .w{color:var(--pen);font-weight:600}
+/* 2단계 문항 다듬기: 시험지에 빨간 펜 */
+:root{--e0:#2563c9;--e1:#8a3fc2;--e2:#d0700a;--e3:#0f8a7a;--e4:#b8326a;--e5:#5b6b1f}
+.plegend{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.plegend .el{display:flex;gap:10px;align-items:center;font-size:14px}
+.edot{flex:none;width:22px;height:22px;border-radius:50%;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;background:var(--c)}
+.plegend .t{flex:1;min-width:0}
+.plegend .where{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.plegend .miss{font-size:12.5px;color:var(--pen);font-weight:600;white-space:nowrap}
+.plook{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:8px;padding:7px 12px;margin-bottom:10px}
+.plook b{color:var(--ink)}
+.paper{background:#fffdf8;color:#1a2330;border:1px solid #e4dccb;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.06);padding:24px 28px}
+@media (max-width:560px){ .paper{padding:16px 14px} }
+.pline{border-radius:6px;padding:4px 8px;margin:0 -8px;display:flex;gap:10px;align-items:flex-start}
+.pline:hover{background:#f6f1e6}
+.pline .pb{flex:1;min-width:0;white-space:pre-wrap}
+.pline .body{outline:none;border-radius:4px;cursor:text}
+.pline .body:focus{background:#fff;box-shadow:0 0 0 2px var(--pen)}
+.pline.edited .body{color:#c3303b}
+.pline.dropped .body{text-decoration:line-through;color:#a7a39a;cursor:default}
+.pline .orig{display:block;font-size:12px;color:#a7a39a;text-decoration:line-through}
+.ptags{flex:none;display:flex;gap:3px;padding-top:3px}
+.ptag{width:20px;height:20px;border-radius:50%;border:1.5px dashed #cfc7b5;font:inherit;font-size:11px;font-weight:700;color:#b9b1a0;background:transparent;cursor:pointer;display:grid;place-items:center;padding:0}
+.ptag.on{background:var(--c);border:1.5px solid var(--c);color:#fff} .ptag:disabled{cursor:default}
+.ptools{flex:none;display:flex;justify-content:flex-end;width:132px;gap:4px;opacity:0;transition:opacity .15s;padding-top:1px}
+.pline:hover .ptools,.pline:focus-within .ptools,.pline.dropped .ptools,.pline.edited .ptools{opacity:1}
+@media (hover:none){ .ptools{opacity:1} }
+.ptools button{font:inherit;border:1px solid #d8dde5;background:#fff;color:#5a6575;border-radius:6px;font-size:12px;padding:1px 8px;cursor:pointer}
+.ptools button.x:hover{border-color:#c3303b;color:#c3303b}
+.pdata{border:1px solid #d9d0bd;padding:8px 14px;margin:10px 0 14px;font-size:14.5px}
+.pdata .cap{font-weight:600;font-size:13px}
+.pcondh{font-weight:700;margin-top:8px}
+.pno{font-weight:700;margin-right:6px}
 
 @media (max-width:560px){ .cand-a{grid-template-columns:minmax(0,1fr)} }
 .aimemo p{white-space:pre-wrap}
@@ -1525,88 +1507,19 @@ const needLine = k => {
   const miss = NEEDS[k].filter(([p]) => !String(get(p) || "").trim()); if (!miss.length) return "";
   return `<div class="need"><span>이 단계에 필요한 ${miss.map(([, n, st]) => `${n}(${st}단계)`).join(", ")}이 비어 있어요. 앞 단계를 하거나, 내 것을 해당 단계 확정 칸에 붙여 넣거나, 평가원 예시문항으로 바로 시작할 수 있어요.</span><span class="need-b"><button class="btn" type="button" data-go="${miss[0][2]}">${miss[0][2]}단계로 가기</button></span><span class="need-k"><span class="need-kt">평가원 예시문항으로 시작</span>${Object.entries(KICE).map(([k, x]) => `<button class="btn" type="button" data-sample-start="${k}" title="${esc(x.src)}">${esc(x.label)} <small>(${x.lv})</small></button>`).join("")}</span></div>`;
 };
-const itemCard = n => card(n, "부분마다 판단하기", `<p class="hint">AI 초안은 고칠 거리가 있는 게 당연해요. 발문, 자료, 조건마다 <b>문제가 있나요?</b> 하나만 답해요. 문제없으면 한 번 누르고 넘어가고, 문제가 있으면 고쳐 쓰는 칸이 열려요.</p>
+const itemCard = n => card(n, "시험지로 보고 다듬기", `<p class="hint">AI 초안을 <b>학생이 받을 시험지</b>로 보여 줘요. 괜찮으면 그냥 두고, 고칠 곳은 <b>글자를 눌러 바로 고치고</b>, 필요 없는 줄은 <b>빼기</b>를 눌러요.</p>
   <div id="itemList"></div>
-  <div class="nav"><span class="hint">그대로·고침·애매함은 확정 칸으로 옮기고, 뺀 부분은 옮기지 않아요.</span><button class="btn primary" type="button" data-item-apply>고른 내용을 확정 칸으로</button></div>`);
+  <div class="nav"><span class="hint" id="itemSum"></span><button class="btn primary" type="button" data-item-apply>이대로 확정 칸으로</button></div>`);
 const FW = t => `<span class="flag warn">${t}</span>`, FO = t => `<span class="flag ok">${t}</span>`;
-/* 2단계 문항 점검: 부분마다 '문제가 있나요?' 버튼 한 번. 문제를 고르면 고치기·빼기가 정해지고 고쳐 쓰는 칸이 열림.
-   평가 요소 연결은 맨 끝 표에서 한 번에(발문·조건만, 자료는 연결하지 않음).
-   자동 단서는 단어만 보고 찾는 규칙이라 틀릴 수 있음 → 근거에 밑줄, 교사가 '내 판단 유지'를 고를 수 있게 함 */
+/* 2단계 문항 다듬기: AI 초안을 시험지 모양으로 보여 주고, 교사는 글자를 눌러 바로 고치거나 줄을 뺌.
+   평가 요소는 색 동그라미로: AI가 '※ 평가 요소 반영' 줄에 적은 곳이 처음부터 칠해져 있고, 틀리면 눌러 고침.
+   저장: S.s2.judge[key] = { src(원문), text(고친 문장), drop }, S.s2.link = { 평가 요소 번호: { q:true, c0:true … } } */
 const ELN = i => "①②③④⑤⑥⑦⑧⑨"[i] || String(i + 1);
-const HINT_RE = /((?:라|다)는 점|임을|함을|이라는 [^.]*모두|예를 들어|예\s*[:)]|반드시 [^.]*넣어|모두 넣어)/;
-/* 문제 버튼: [id, 이름, 고르면 정해지는 처리] */
-const ISSUES = {
-  q:[["task", "할 일이 불분명", "edit"], ["dir", "지시어·배점 없음", "edit"], ["hint", "정답 단서 드러남", "edit"]],
-  d:[["src", "출처·가상 표시 없음", "edit"], ["extra", "답에 필요 없는 정보", "edit"], ["fact", "사실 확인 필요", "edit"]],
-  c:[["hint", "정답 암시", "drop"], ["dup", "발문 반복", "drop"], ["off", "평가 요소와 무관", "drop"]]
-};
-let ICUR = null;
 function partList(it){
   const L = [{ key:"q", kind:"q", label:"발문", text:it.q || "" }];
-  it.data.forEach((d, i) => L.push({ key:"d" + i, kind:"d", label:"자료 " + (d.label || i + 1), text:d.text }));
+  it.data.forEach((d, i) => L.push({ key:"d" + i, kind:"d", label:"자료 " + (d.label || i + 1), dl:d.label || "", text:d.text }));
   it.cond.forEach((c, i) => L.push({ key:"c" + i, kind:"c", label:"조건 " + (i + 1), text:c }));
   return L;
-}
-/* 자동 단서: 교사의 판단과 상관없이 글에서 찾은 것. issue는 해당하는 문제 버튼 */
-function partClues(p, q){
-  const t = String(p.text || ""), out = [];
-  if (p.kind === "q") {
-    if (t && !DIR.test(t)) out.push({ issue:"dir", marks:[], msg:"'설명하시오·논술하시오' 같은 반응 지시어가 안 보여요." });
-    if (t && !/[(\[]\s*\d+\s*점\s*[)\]]\s*$/.test(t)) out.push({ issue:"dir", marks:[], msg:"끝에 (10점) 같은 배점 표시가 안 보여요." });
-  }
-  if (p.kind === "d") {
-    const cm = t.match(/\[?확인\s*필요\]?/);
-    if (cm) out.push({ issue:"fact", marks:[cm[0]], msg:"AI가 '확인 필요'로 표시한 곳이 남아 있어요." });
-    else if (/\d/.test(t) && !/(19|20)\d{2}/.test(t) && !/가상/.test(t)) out.push({ issue:"src", marks:[], msg:"수치가 있는데 출처의 연도나 가상 표시가 안 보여요." });
-  }
-  if (p.kind === "c") {
-    const hm = t.match(HINT_RE);
-    if (hm) out.push({ issue:"hint", marks:[hm[0]], msg:`'${hm[0]}'처럼 답에 들어갈 내용을 정해 주는 표현이 있어요.` });
-    const words = [...new Set((t.match(/[가-힣A-Za-z0-9]{2,}/g) || []).filter(w => !/^(것|조건|포함|서술|작성|설명|제시)/.test(w)))];
-    const shared = words.filter(w => q.includes(w.length > 2 ? w.slice(0, -1) : w));
-    if (words.length >= 3 && shared.length / words.length >= 0.6) out.push({ issue:"dup", marks:shared, msg:`조건의 단어 ${words.length}개 중 ${shared.length}개가 발문에도 있어요.` });
-  }
-  return out;
-}
-function markText(text, marks){
-  let h = esc(text);
-  marks.filter(Boolean).sort((a, b) => b.length - a.length).forEach(m => { h = h.split(esc(m)).join(`<mark>${esc(m)}</mark>`); });
-  return h;
-}
-const issName = (kind, id) => ((ISSUES[kind] || []).find(x => x[0] === id) || [, ""])[1];
-function partRes(p, j){
-  if (!j || !j.pick) return ["todo", "아직"];
-  if (j.pick === "keep") return ["keep", "✓ 그대로"];
-  if (j.pick === "mid") return ["mid", "? 애매함"];
-  const why = (j.iss || []).map(id => issName(p.kind, id)).concat(String(j.own || "").trim() ? [j.own.trim()] : []).join(", ") || String(j.reason || "");
-  return [j.pick, (j.pick === "drop" ? "✕ 뺌" : "✎ 고침") + (why ? " · " + why : "")];
-}
-const nextPart = (L, key) => { const J = S.s2.judge, i = L.findIndex(p => p.key === key);
-  const n = L.slice(i + 1).find(p => !(J[p.key] || {}).pick) || L.find(p => !(J[p.key] || {}).pick); return n ? n.key : ""; };
-function partHtml(p, L, q){
-  const j = S.s2.judge[p.key] || {}, open = ICUR === p.key, [rc, rt] = partRes(p, j), ro = PREVIEW ? " disabled" : "";
-  const kept = j.kept || {}, clues = partClues(p, q), live = clues.filter(c => !kept[c.issue]);
-  const shown = j.pick === "edit" && j.text != null && j.text !== p.text;
-  const txt = shown ? `<small>고친 문장</small>${esc(j.text)}` : markText(p.text, j.pick === "drop" ? [] : live.flatMap(c => c.marks)) || '<span class="hint">비어 있어요</span>';
-  let h = `<div class="ipart${open ? " open" : ""}${j.pick === "drop" ? " dropped" : ""}"><button type="button" class="ip-h" data-iopen="${p.key}" aria-expanded="${open}"><span class="lab">${esc(p.label)}</span><span class="txt">${txt}</span><span class="res ${rc}" title="${esc(rt)}">${esc(rt)}</span></button>`;
-  if (!open) return h + `</div>`;
-  const iss = j.iss || [], clueIss = new Set(live.map(c => c.issue)), bad = j.pick === "edit" || j.pick === "drop";
-  h += `<div class="ip-b"><div class="q">문제가 있나요?</div><div class="chips">
-    <button type="button" class="chip good${j.pick === "keep" ? " on" : ""}" data-iv="${p.key}|keep"${ro}>✓ 문제없음</button>
-    ${ISSUES[p.kind].map(([id, t]) => `<button type="button" class="chip bad${iss.includes(id) ? " on" : ""}" data-iiss="${p.key}|${id}"${ro}>${t}${clueIss.has(id) && !iss.includes(id) ? '<span class="cl">단서</span>' : ""}</button>`).join("")}
-    <button type="button" class="chip mid${j.pick === "mid" ? " on" : ""}" data-iv="${p.key}|mid"${ro}>애매함</button>
-    <button type="button" class="chip own${j.ownOpen ? " bad on" : ""}" data-iown="${p.key}"${ro}>+ 직접 쓰기</button></div>`;
-  clues.forEach(c => { h += kept[c.issue] ? `<div class="clue kept"><b>자동 단서</b><span>${esc(c.msg)} → 내 판단을 유지했어요</span></div>`
-    : j.pick === "keep" && !PREVIEW ? `<div class="clue"><b>자동 단서</b><span>${esc(c.msg)} 그래도 문제없다고 볼까요?</span><button type="button" data-ikeep="${p.key}|${c.issue}">네, 내 판단 유지</button></div>`
-    : `<div class="clue"><b>자동 단서</b><span>${esc(c.msg)}</span></div>`; });
-  if (clues.length) h += `<div class="ip-note">자동 단서는 단어만 보고 찾아서 틀릴 수 있어요. 판단은 선생님이 해요.</div>`;
-  if (j.ownOpen) h += `<input type="text" data-iowntext="${p.key}" value="${esc(j.own || "")}" placeholder="어떤 문제인지 한 줄 (예: 학생이 모르는 용어가 있음)"${PREVIEW ? " readonly" : ""}>`;
-  if (bad) h += `<div class="ifix">${p.kind === "q" ? "" : `<div class="iseg"><button type="button" class="${j.pick === "edit" ? "on" : ""}" data-iact="${p.key}|edit"${ro}>고치기</button><button type="button" class="${j.pick === "drop" ? "on" : ""}" data-iact="${p.key}|drop"${ro}>빼기</button></div>`}
-    ${j.pick === "edit" ? `<textarea class="final" rows="${p.kind === "d" ? 4 : 2}" aria-label="${esc(p.label)} 고친 문장" data-itext="${p.key}"${PREVIEW ? " readonly" : ""}>${esc(j.text ?? p.text)}</textarea>` : `<span class="ip-note">이 ${p.kind === "d" ? "자료" : "조건"}은 문항에서 빼요.</span>`}</div>`;
-  if (j.pick === "mid") h += `<input type="text" data-imemo="${p.key}" value="${esc(j.memo || "")}" placeholder="어디가 애매한지 한 줄 (모둠에서 함께 이야기해요)"${PREVIEW ? " readonly" : ""}>`;
-  if (j.pick && j.pick !== "keep" || PREVIEW) { const nx = L[L.indexOf(p) + 1];
-    h += `<div class="ip-nav"><button type="button" class="btn primary" data-inext="${p.key}">${nx ? "다음: " + esc(nx.label) + " →" : "다 봤어요"}</button></div>`; }
-  return h + `</div></div>`;
 }
 /* AI가 '※ 평가 요소 반영' 줄에 적은 연결을 읽음: ① 발문, 조건 1 / ② 조건 2·3 → { 0:{q:true,c0:true}, 1:{c1:true,c2:true} } */
 function aiLink(notes){
@@ -1620,78 +1533,77 @@ function aiLink(notes){
   });
   return Object.keys(out).length ? out : null;
 }
-function linkHtml(L){
-  const elems = elemStems(); if (!elems.length) return "";
-  const J = S.s2.judge, LK = S.s2.link || {}, ro = PREVIEW ? " disabled" : "";
-  const cols = L.filter(p => p.kind !== "d" && (J[p.key] || {}).pick !== "drop");
-  const rows = elems.map((e, r) => { const on = cols.filter(c => (LK[r] || {})[c.key]), cond = on.some(c => c.kind === "c");
-    return `<tr><td>${esc(e.line)}</td>${cols.map(c => { const v = (LK[r] || {})[c.key];
-      return `<td><button type="button" class="${v ? "on" : ""}" data-ilink="${r}|${c.key}" aria-label="${esc(e.line)} - ${esc(c.label)}"${ro}>${v ? "✓" : ""}</button></td>`; }).join("")}
-      <td class="st">${cond ? '<span class="ok">✔ 채점 가능</span>' : on.length ? '<span class="w">⚠ 조건 없음</span>' : '<span class="ip-note">—</span>'}</td></tr>`; }).join("");
-  const warn = elems.some((e, r) => cols.some(c => (LK[r] || {})[c.key]) && !cols.some(c => c.kind === "c" && (LK[r] || {})[c.key]));
-  return `<div class="ilink" id="iLink"><h4>평가 요소가 문항 어디에 담겼나요?</h4><p class="hint">${S.s2.linkAI ? `✓는 <b>AI가 담았다고 표시한 곳</b>이에요. 아래에서 발문·조건을 볼 때 정말 그런지 확인하고, 틀린 칸만 눌러 고치세요.` : `평가 요소마다 그것을 요구하는 <b>발문·조건 칸</b>을 누르세요.`} 뺀 조건은 표에서 빠져요.</p>
-    <div class="tw"><table><tr><th>평가 요소</th>${cols.map(c => `<th>${esc(c.label)}</th>`).join("")}<th></th></tr>${rows}</table></div>
-    ${warn ? `<p class="hint" style="margin-top:8px;color:var(--pen)">⚠ 조건 없음: 그 평가 요소로 채점할 조건이 없어요. 조건을 고치거나 더해요.</p>` : ""}</div>`;
-}
-function drawItem(){
-  const box = $("itemList"); if (!box) return;
-  const it = parseItem(S.s2.ai);
-  if (!it.q && !it.data.length && !it.cond.length) { box.innerHTML = `<p class="hint">위 칸에 AI 답을 붙여 넣으면 발문, 자료, 조건을 차례로 점검할 수 있어요.</p>`; return; }
-  S.s2.judge = S.s2.judge || {};
-  const L = partList(it), J = S.s2.judge, n = L.length;
-  /* 판단은 부분 이름(q, d0, c0…)으로 저장 → AI 초안을 새로 붙여 넣어 그 부분 글이 바뀌면 앞 판단과 연결표를 지움 */
-  let stale = false;
-  L.forEach(p => { const j = J[p.key]; if (!j) return; if (j.src === undefined) j.src = p.text; else if (j.src !== p.text) { delete J[p.key]; stale = true; } });
-  if (stale) ICUR = null;
-  /* 연결표: 초안이 바뀌면 AI가 표시한 연결로 새로 채움 (예전 저장본은 그대로 둠) */
+/* 판단을 이 초안에 맞춤: 글이 바뀐 부분의 판단은 지우고, 예전 형식(pick)은 고친 문장·빼기로 바꿈. 초안이 바뀌면 연결을 AI 표시로 새로 채움 */
+function itemSync(it, L){
+  const J = S.s2.judge ||= {};
+  L.forEach(p => { const j = J[p.key]; if (!j) return;
+    if (j.src !== undefined && j.src !== p.text) { delete J[p.key]; return; }
+    j.src = p.text;
+    if (j.pick !== undefined) { if (j.pick === "drop") j.drop = true; if (j.pick !== "edit") delete j.text; ["pick", "iss", "own", "ownOpen", "memo", "kept", "chk", "reason"].forEach(k => delete j[k]); } });
   const sig = L.map(p => p.text).join("|");
   if (S.s2.linkSrc === undefined && Object.keys(S.s2.link || {}).length) S.s2.linkSrc = sig;
   if (S.s2.linkSrc !== sig) { const m = aiLink(it.notes); S.s2.link = m || {}; S.s2.linkAI = !!m; S.s2.linkSrc = sig; }
-  if (ICUR === null || (ICUR && !L.some(p => p.key === ICUR))) ICUR = nextPart(L, "") || L[0].key;
-  const cnt = { keep:0, bad:0, mid:0 }; L.forEach(p => { const v = (J[p.key] || {}).pick; if (v) cnt[v === "keep" ? "keep" : v === "mid" ? "mid" : "bad"]++; });
-  const bar = `<div class="ipro"><div class="bar"><i style="width:${cnt.keep / n * 100}%;background:var(--ok)"></i><i style="width:${cnt.bad / n * 100}%;background:var(--pen)"></i><i style="width:${cnt.mid / n * 100}%;background:var(--warn)"></i></div><b>${n}곳 중 ${cnt.keep + cnt.bad + cnt.mid}곳 봤어요</b></div>
-    <p class="look"><span style="color:var(--ok)">초록</span> 문제없음 · <span style="color:var(--pen)">빨강</span> 고침·뺌 · <span style="color:var(--warn)">노랑</span> 애매함</p>`;
-  const memo = it.notes.filter(l => !/평가\s*요소\s*반영/.test(l));
-  box.innerHTML = linkHtml(L) + (memo.length ? `<div class="aimemo"><b>AI가 단 메모</b>${memo.map(l => `<p>${esc(l)}</p>`).join("")}</div>` : "") + bar +
-    (it.cond.length > 5 ? `<div class="flags">${FW("조건이 많아요. 3~5개 내외가 좋아요")}</div>` : "") +
-    `<div style="display:flex;flex-direction:column;gap:8px">` +
-    L.map((p, i) => (!i || L[i - 1].kind !== p.kind ? `<div class="igrp">${{ q:"발문", d:"자료", c:"조건" }[p.kind]}</div>` : "") + partHtml(p, L, it.q || "") +
-      (p.kind === "q" && it.noData ? `<div class="igrp">자료</div><p class="hint">자료 없음 · 학생이 조사한 자료를 쓰는 과제라면 그대로 넘어가요.</p>` : "")).join("") + `</div>`;
 }
-/* 2단계 클릭 처리 */
+const curText = p => { const j = (S.s2.judge || {})[p.key] || {}; return j.text != null ? j.text : p.text; };
+function pline(p, wrap){
+  const j = S.s2.judge[p.key] || {}, t = curText(p), edited = t !== p.text && !j.drop, ro = PREVIEW ? " disabled" : "";
+  const tags = p.kind === "d" ? "" : `<span class="ptags">${elemStems().map((e, i) => { const on = ((S.s2.link || {})[i] || {})[p.key];
+    return `<button type="button" class="ptag${on ? " on" : ""}" style="--c:var(--e${i % 6})" data-ptag="${p.key}|${i}" title="평가 요소 ${ELN(i)}: ${esc(e.line)}" aria-label="${esc(p.label)}에 평가 요소 ${ELN(i)} ${on ? "담김" : "안 담김"}"${ro}>${ELN(i)}</button>`; }).join("")}</span>`;
+  const tools = PREVIEW ? "" : `${edited ? `<button type="button" data-pundo="${p.key}">원래대로</button>` : ""}${p.kind === "q" ? "" : j.drop ? `<button type="button" data-pdrop="${p.key}">되살리기</button>` : `<button type="button" class="x" data-pdrop="${p.key}">빼기</button>`}`;
+  return `<div class="pline${j.drop ? " dropped" : ""}${edited ? " edited" : ""}"><div class="pb">${wrap(`<span class="body" contenteditable="${!j.drop && !PREVIEW}" spellcheck="false" data-pedit="${p.key}" aria-label="${esc(p.label)}">${esc(t)}</span>`)}${edited ? `<span class="orig">${esc(p.text)}</span>` : ""}</div>${tags}<span class="ptools">${tools}</span></div>`;
+}
+function drawItem(){
+  const box = $("itemList"); if (!box) return; PENDING = false;
+  const it = parseItem(S.s2.ai), sum = $("itemSum");
+  if (!it.q && !it.data.length && !it.cond.length) { box.innerHTML = `<p class="hint">위 칸에 AI 답을 붙여 넣으면 학생이 받을 시험지 모양으로 보여 줘요.</p>`; if (sum) sum.textContent = ""; return; }
+  const L = partList(it); itemSync(it, L);
+  const J = S.s2.judge, LK = S.s2.link || {}, elems = elemStems();
+  const live = L.filter(p => p.kind !== "d" && !(J[p.key] || {}).drop);
+  const legend = elems.length ? `<div class="plegend"><div class="hint"><b style="color:var(--ink)">평가 요소가 담긴 곳</b> · ${S.s2.linkAI ? "색 동그라미는 AI가 표시한 곳이에요. 틀렸으면 시험지 오른쪽 동그라미를 눌러 고쳐요." : "시험지 오른쪽 동그라미를 눌러 평가 요소가 담긴 곳을 표시해요."}</div>` +
+    elems.map((e, i) => { const at = live.filter(p => (LK[i] || {})[p.key]), cond = at.some(p => p.kind === "c");
+      return `<div class="el"><span class="edot" style="--c:var(--e${i % 6})">${ELN(i)}</span><span class="t">${esc(e.line.replace(/^\s*[①-⑳\d]+[.)]?\s*/, ""))}</span>${cond ? `<span class="where">${at.map(p => p.label).join(" · ")}</span>` : `<span class="miss">⚠ 채점할 조건 없음</span>`}</div>`; }).join("") + `</div>` : "";
+  const memo = it.notes.filter(l => !/평가\s*요소\s*반영/.test(l));
+  const q = L[0], ds = L.filter(p => p.kind === "d"), cs = L.filter(p => p.kind === "c");
+  box.innerHTML = legend +
+    `<div class="plook"><b>볼 것</b><span>발문: 할 일·반응 지시어·배점이 보이나?</span><span>자료: 출처나 가상 표시가 있나?</span><span>조건: 정답을 알려 주지 않나?</span></div>` +
+    `<div class="paper">` + pline(q, b => `<span class="pno">1.</span>${b}`) +
+    (it.noData ? `<p class="hint" style="margin:8px 0">(자료 없음)</p>` : ds.map(d => `<div class="pdata">${d.dl ? `<div class="cap">${esc(d.dl)}</div>` : ""}${pline(d, b => b)}</div>`).join("")) +
+    (cs.length ? `<div class="pcondh">&lt;조건&gt;</div>` + cs.map(c => pline(c, b => `· ${b}`)).join("") : "") + `</div>` +
+    (memo.length ? `<div class="aimemo" style="margin-top:10px"><b>AI가 단 메모</b>${memo.map(l => `<p>${esc(l)}</p>`).join("")}</div>` : "");
+  const ed = L.filter(p => curText(p) !== p.text && !(J[p.key] || {}).drop).length, dr = L.filter(p => (J[p.key] || {}).drop).length;
+  if (sum) sum.textContent = ed || dr ? `고친 줄 ${ed}개 · 뺀 줄 ${dr}개` : "고친 곳이 없어요. 괜찮으면 그대로 확정해도 돼요.";
+}
+/* 글자를 고치다가 다른 단추를 누를 때 화면을 먼저 다시 그리면 클릭이 사라짐 → 누르는 중이면 손을 뗀 뒤에 다시 그림 */
+let PENDING = false, PDOWN = false;
+document.addEventListener("pointerdown", () => { PDOWN = true; }, true);
+document.addEventListener("pointerup", () => { setTimeout(() => { PDOWN = false; if (PENDING) drawItem(); }, 0); }, true);
+document.addEventListener("focusout", e => {
+  const k = e.target.dataset && e.target.dataset.pedit; if (!k || PREVIEW) return;
+  const p = partList(parseItem(S.s2.ai)).find(x => x.key === k); if (!p) return;
+  const v = e.target.innerText.replace(/\n{3,}/g, "\n\n").trim(), j = (S.s2.judge[k] ||= { src:p.text });
+  if (v === curText(p)) return;
+  if (v === p.text || !v) delete j.text; else j.text = v;
+  touched(); if (PDOWN) PENDING = true; else drawItem();
+});
+document.addEventListener("keydown", e => { const k = e.target.dataset && e.target.dataset.pedit;
+  if (k && e.key === "Enter" && !e.shiftKey && k[0] !== "d") { e.preventDefault(); e.target.blur(); } });
+document.addEventListener("paste", e => { if (!(e.target.closest && e.target.closest("[data-pedit]"))) return;
+  e.preventDefault(); document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain")); });
 function itemClick(e){
-  const b = e.target.closest("[data-iopen],[data-iv],[data-iiss],[data-iown],[data-iact],[data-inext],[data-ikeep],[data-ilink]"); if (!b) return false;
-  const d = b.dataset, L = partList(parseItem(S.s2.ai)), J = S.s2.judge ||= {};
-  const get = k => (J[k] ||= { src:(L.find(p => p.key === k) || {}).text }), kindOf = k => ({ q:"q", d:"d", c:"c" })[k[0]];
-  /* 다음 부분으로 넘어가면 그 부분을 화면 위쪽(방금 본 부분 한 줄이 보이게)으로 올려 줌 → 스크롤 안 해도 됨 */
-  const focus = () => { const o = document.querySelector(".ipart.open") || $("iLink"); if (!o) return;
-    const head = (document.querySelector(".top") || {}).offsetHeight || 0;
-    window.scrollTo({ top:o.getBoundingClientRect().top + window.scrollY - head - 70, behavior:"smooth" }); };
-  if (d.iopen) { ICUR = ICUR === d.iopen ? "" : d.iopen; drawItem(); const o = document.querySelector(".ipart.open"); if (o) o.scrollIntoView({ behavior:"smooth", block:"nearest" }); return true; }
-  if (d.inext) { ICUR = nextPart(L, d.inext); drawItem(); focus(); return true; }
+  const b = e.target.closest("[data-ptag],[data-pdrop],[data-pundo]"); if (!b) return false;
   if (PREVIEW) return true;
-  if (d.iv) { const [k, v] = d.iv.split("|"), j = get(k); j.pick = j.pick === v ? "" : v; j.iss = []; j.ownOpen = false; j.own = "";
-    if (j.pick === "keep" && !partClues(L.find(p => p.key === k) || {}, parseItem(S.s2.ai).q || "").some(c => !(j.kept || {})[c.issue])) ICUR = nextPart(L, k); }
-  if (d.iiss) { const [k, id] = d.iiss.split("|"), j = get(k), iss = j.iss || [];
-    j.iss = iss.includes(id) ? iss.filter(x => x !== id) : iss.concat(id);
-    if (j.iss.length || j.ownOpen) { if (!["edit", "drop"].includes(j.pick)) j.pick = j.iss.includes(id) ? ISSUES[kindOf(k)].find(x => x[0] === id)[2] : "edit"; }
-    else j.pick = ""; }
-  if (d.iown) { const j = get(d.iown); j.ownOpen = !j.ownOpen;
-    if (j.ownOpen && !["edit", "drop"].includes(j.pick)) j.pick = "edit";
-    if (!j.ownOpen) { j.own = ""; if (!(j.iss || []).length) j.pick = ""; } }
-  if (d.iact) { const [k, a] = d.iact.split("|"); get(k).pick = a; }
-  if (d.ikeep) { const [k, id] = d.ikeep.split("|"), j = get(k); (j.kept ||= {})[id] = true; ICUR = nextPart(L, k); }
-  if (d.ilink) { const [r, k] = d.ilink.split("|"), LK = (S.s2.link ||= {}); (LK[r] ||= {})[k] = !LK[r][k]; }
-  drawItem(); touched();
-  if (d.iown && get(d.iown).ownOpen) { const n = document.querySelector(`[data-iowntext="${d.iown}"]`); if (n) n.focus(); } else if (d.iv || d.ikeep) focus();
-  return true;
+  const d = b.dataset, L = partList(parseItem(S.s2.ai)), get = k => (S.s2.judge[k] ||= { src:(L.find(p => p.key === k) || {}).text });
+  if (d.ptag) { const [k, i] = d.ptag.split("|"), LK = (S.s2.link ||= {}); (LK[i] ||= {})[k] = !LK[i][k]; }
+  if (d.pdrop) { const j = get(d.pdrop); j.drop = !j.drop; }
+  if (d.pundo) delete get(d.pundo).text;
+  drawItem(); touched(); return true;
 }
 function applyItem(){
-  const it = parseItem(S.s2.ai), J = S.s2.judge || {}, pickText = (k, t) => { const j = J[k] || {}; return j.pick === "edit" ? (j.text || t) : ["keep", "mid"].includes(j.pick) ? t : null; };
-  const q = pickText("q", it.q); if (q != null) S.s2.q = q;
+  const it = parseItem(S.s2.ai), J = S.s2.judge || {}, keep = (k, t) => { const j = J[k] || {}; return j.drop ? null : j.text != null ? j.text : t; };
+  S.s2.q = keep("q", it.q) || it.q;
   if (it.noData) S.s2.d = S.s2.d || "자료를 따로 제시하지 않음 (학생이 조사한 자료 활용)";
-  else { const ds = it.data.map((d, i) => { const t = pickText("d" + i, d.text); return t == null ? null : (d.label ? d.label + " " : "") + t; }).filter(x => x != null); if (ds.length) S.s2.d = ds.join("\n\n"); }
-  const cs = it.cond.map((c, i) => pickText("c" + i, c)).filter(x => x != null); if (cs.length) S.s2.c = cs.map(x => "· " + x).join("\n");
+  else S.s2.d = it.data.map((d, i) => { const t = keep("d" + i, d.text); return t == null ? null : (d.label ? d.label + " " : "") + t; }).filter(x => x != null).join("\n\n") || "자료를 따로 제시하지 않음";
+  const cs = it.cond.map((c, i) => keep("c" + i, c)).filter(x => x != null); S.s2.c = cs.length ? cs.map(x => "· " + x).join("\n") : "없음";
   touched(); draw(); const f = $("f_s2_q"); if (f) f.scrollIntoView({ block:"center" });
 }
 /* ----- 채점기준: 채점 요소별 판단 ----- */
@@ -1904,7 +1816,6 @@ function drawRail(){
   }).join("");
 }
 
-let DRAWN_STEP = -1;
 function draw(){
   $("sampleBanner").hidden = !(S.sample || PREVIEW);
   $("bannerText").innerHTML = PREVIEW ? "<b>예시 둘러보기</b> 통합사회2 공간 불평등 정책 제안서 수업의 설계안이에요. 고쳐도 저장되지 않아요. 왼쪽 단계를 눌러 살펴보세요."
@@ -1912,7 +1823,6 @@ function draw(){
   $("bannerGo").hidden = !PREVIEW; $("btnReset").hidden = PREVIEW;
   drawRail();
   $("main").innerHTML = STEPS[S.step].r() + nav();
-  if (S.step !== DRAWN_STEP) { DRAWN_STEP = S.step; ICUR = null; }  /* 단계에 새로 들어오면 2단계 점검은 첫 부분부터 열어 둠 */
   if (STEPS[S.step].after) STEPS[S.step].after();
   if (PREVIEW) $("main").querySelectorAll("input, textarea, select").forEach(el => { if (el.type === "checkbox" || el.type === "radio" || el.tagName === "SELECT") el.disabled = true; else el.readOnly = true; });
   refresh();
@@ -2109,9 +2019,6 @@ document.addEventListener("input", e => {
   if (t.dataset.rpick != null) { (S.s3.judge[t.dataset.rpick] ||= {}).pick = t.value; drawRub(); touched(); return; }
   if (t.dataset.rreason != null) { (S.s3.judge[t.dataset.rreason] ||= {}).reason = t.value; touched(); return; }
   if (t.dataset.rtext != null) { (S.s3.judge[t.dataset.rtext] ||= {}).text = t.value; touched(); clearTimeout(window._rt); window._rt = setTimeout(() => { const pos = t.selectionStart, k = t.dataset.rtext; drawRub(); const n = document.querySelector(`[data-rtext="${k}"]`); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 700); return; }
-  if (t.dataset.iowntext != null) { (S.s2.judge[t.dataset.iowntext] ||= {}).own = t.value; touched(); return; }
-  if (t.dataset.imemo != null) { (S.s2.judge[t.dataset.imemo] ||= {}).memo = t.value; touched(); return; }
-  if (t.dataset.itext != null) { (S.s2.judge[t.dataset.itext] ||= {}).text = t.value; touched(); return; }
   if (t.dataset.jpick != null) { jget(t.dataset.jpick).pick = t.value; drawJudge(); touched(); return; }
   if (t.dataset.jreason != null) { jget(t.dataset.jreason).reason = t.value; touched(); return; }
   if (t.dataset.jtext != null) { jget(t.dataset.jtext).text = t.value; touched(); return; }
@@ -2142,7 +2049,7 @@ document.addEventListener("click", e => {
     const k = e.target.closest("[data-sample-start]").dataset.sampleStart;
     if (has && !confirm("지금 쓴 내용이 평가원 예시문항(" + (KICE[k] ? KICE[k].label : "예시") + ")으로 바뀌어요. 계속할까요?")) return;
     const st = S.step; S = KICE[k] ? kiceSample(k) : sample(); S.sample = false; S.step = st;
-    S.s1.judge = {}; S.s2.judge = {}; S.s2.link = {}; delete S.s2.linkSrc; ICUR = null; S.s3.judge = {}; S.checks = {}; S.s4.grades = {}; S.s4.open = false;
+    S.s1.judge = {}; S.s2.judge = {}; S.s2.link = {}; delete S.s2.linkSrc; S.s3.judge = {}; S.checks = {}; S.s4.grades = {}; S.s4.open = false;
     touched(); draw(); window.scrollTo({ top:0 }); return;
   }
   if (e.target.closest("[data-sim-open]")) { S.s4.open = true; drawSim(); touched(); const c = $("simCmp"); if (c) c.scrollIntoView({ behavior:"smooth", block:"start" }); return; }
