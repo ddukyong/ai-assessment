@@ -200,6 +200,13 @@ details.ex .exfoot{display:flex;justify-content:space-between;align-items:center
 details.more{border:1px dashed var(--line);border-radius:var(--r);padding:0} details.more>summary{cursor:pointer;padding:10px 14px;font-size:14px;color:var(--muted)}
 details.more>.card{border:0}
 .qrmodal{z-index:30}
+.blurbox{width:min(900px,100%);max-height:calc(100vh - 32px);overflow:auto}
+.canvaswrap{background:var(--bg);border-radius:8px;padding:6px;display:flex;justify-content:center}
+#blurCanvas{max-width:100%;max-height:60vh;height:auto;cursor:crosshair;touch-action:none;border-radius:4px}
+.files{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.files li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px}
+.files li a{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.upl{cursor:pointer}
 .qrbox{align-items:center;text-align:center;width:min(560px,100%)}
 .qrbox h2{font-size:24px}
 .qrbox img{width:min(420px,78vw);height:auto;background:#fff;border-radius:12px;padding:8px}
@@ -280,6 +287,21 @@ details.more>.card{border:0}
   </form>
 </div>
 
+<div class="modal" id="blurModal" hidden>
+  <div class="box blurbox" role="dialog" aria-label="학생 결과물 올리기">
+    <h2 style="font-size:17px">올리기 전에 가리기: <span id="blurFileName"></span></h2>
+    <div id="blurImgArea">
+      <div class="f"><label for="blurNames">더 가릴 학생 이름 <span class="hint">(선택, 쉼표로 구분 · 저장되지 않아요)</span></label><div class="nav"><input type="text" id="blurNames" placeholder="예: 김민수, 이서연" style="flex:1 1 200px"><button class="btn" type="button" id="blurRescan">이름 다시 찾기</button></div></div>
+      <div class="canvaswrap"><canvas id="blurCanvas"></canvas></div>
+      <p class="hint">주황 상자 = 얼굴 · 파란 상자 = 이름·학번 · 초록 상자 = 직접 그린 것 · 상자를 누르면 풀리고, 끌어서 그리면 가려져요.</p>
+    </div>
+    <div id="blurDocArea" class="warn" hidden><b>사진이 아닌 파일</b> 자동으로 가릴 수 없어요. 파일 안에 학생 이름·학번·얼굴이 없는지 직접 확인해 주세요.</div>
+    <p class="hint" id="blurMsg" role="status"></p>
+    <label class="ck"><input type="checkbox" id="blurOk"><span>학생 이름·학번·얼굴이 모두 가려졌는지 <b>직접 확인했어요</b></span></label>
+    <div class="nav"><button class="btn" type="button" id="blurCancel">취소</button><button class="btn primary" type="button" id="blurGo">올리기</button></div>
+  </div>
+</div>
+
 <div class="modal qrmodal" id="qrModal" hidden>
   <div class="box qrbox" role="dialog" aria-label="접속 QR">
     <h2>QR을 찍어 들어오세요</h2>
@@ -329,6 +351,7 @@ const blank = () => ({
   s4:{ ai:"", rows:[{},{},{},{},{}], final:"", fix:"" },
   s5:{ rows:H5(), mark:true, honest:false, self:true, ai:"", final:"" },
   s6:{ ans:"", n:"2", len:"300자", ai:"", final:"" },
+  s7:{ when:"", what:"", self:"", fb:"", next:"", files:[], done:false },
   checks:{}
 });
 
@@ -415,6 +438,7 @@ function normalize(st){
   st.s0 = Object.assign(b.s0, st.s0 || {});
   if (!Array.isArray(st.s0.picks) || (!st.s0.picks.length && st.s0.std)) st.s0.picks = st.s0.std ? [{ code:String(st.s0.code || "").replace(/[\[\]\s]/g, "").split(",")[0] || "", text:st.s0.std }] : [];
   if (!Array.isArray(st.custom)) st.custom = [];
+  st.s7 = Object.assign(b.s7, st.s7 || {}); if (!Array.isArray(st.s7.files)) st.s7.files = [];
   if (st.sample && st.s0.code === "[예시]") { const sm = sample(); st.s0 = sm.s0; }
   return st;
 }
@@ -738,6 +762,18 @@ const STEPS = [
       <div class="grid">${radios("고칠 점 개수", "s6.n", ["1", "2", "3"])}${radios("분량", "s6.len", ["200자", "300자", "500자"])}</div>`) +
     promptCard(2, 6) + aiCard(3, "s6.ai", "AI가 쓴 피드백 초안을 붙여 넣으세요") + checkCard(4, 6, "V") +
     card(5, "확정: 학생에게 줄 피드백", field("교사가 고친 피드백", "s6.final", { ex:true, area:true, rows:6, final:true })) },
+  { t:"수업 실천 기록", ai:false, after:drawFiles, r:() => head("수업 실천", "수업 실천 기록 남기기", "연수 다음 주에 내 교실에서 설계안을 실천해 보고, 그 결과를 여기에 남겨 주세요. 이 기록이 연수 2차시(수업 실천)의 이수 근거가 됩니다. 같은 이름과 비밀번호로 들어오면 언제든 이어서 쓸 수 있어요.") +
+    `<div class="warn"><b>기간</b> 12. 4.(금) ~ 12. 11.(금) · 자기평가, 학생 결과물, 자체 피드백을 모두 남겨 주세요.</div>` +
+    card(1, "무엇을 실천했나요", `<div class="grid">${field("실천한 날짜와 학급", "s7.when", { ph:"예: 12. 8.(화) 2학년 3반 26명, 2차시" })}
+      ${field("실천한 내용", "s7.what", { area:true, rows:4, full:true, ph:"예: 설계안의 AI 활용 안내문을 나누어 주고, 정책 제안서 초고를 쓴 뒤 채점기준표로 자기 점검하게 함" })}</div>`) +
+    card(2, "학생 결과물 올리기", `<p class="hint">사진을 고르면 <b>학생 얼굴과 이름·학번을 자동으로 흐리게</b> 처리한 뒤, 확인하고 올려요. 사진이 아닌 파일(PDF, 한글 등)은 자동으로 가릴 수 없으니 이름·학번을 지운 파일만 올려 주세요.</p>
+      <div class="nav"><span class="hint">한 번에 한 개씩 · 파일 하나 12MB까지</span><label class="btn primary upl">파일 고르기<input type="file" id="fileIn" accept="image/*,.pdf,.hwp,.hwpx,.doc,.docx,.ppt,.pptx,.xls,.xlsx" hidden></label></div>
+      <ul class="files" id="fileList"></ul>`) +
+    card(3, "돌아보기", `${field("자기평가: 잘 된 점과 어려웠던 점", "s7.self", { area:true, rows:5, ph:"예: 채점기준을 먼저 공개하니 학생들이 무엇을 써야 할지 알았다. 다만 AI 활용 표시를 빠뜨린 학생이 많았다." })}
+      ${field("학생 결과물에 대한 자체 피드백", "s7.fb", { area:true, rows:5, ph:"예: 문제 진단은 대부분 3점 이상이었지만, 제도적 방안이 원인과 이어지지 않는 경우가 많았다. 다음 시간에 원인-제도 연결 예시를 보여 줄 계획" })}
+      ${field("다음에 바꿀 점", "s7.next", { area:true, rows:3 })}`) +
+    card(4, "제출하기", `<p class="hint">다 쓰면 제출을 눌러 주세요. 제출한 뒤에도 고칠 수 있어요.</p>
+      <div class="nav"><span id="s7state" class="count${S.s7.done ? " done" : ""}">${S.s7.done ? "제출함" : "아직 제출 전"}</span><button class="btn primary" type="button" data-s7-submit>수업 실천 기록 제출하기</button></div>`) },
   { t:"설계안 모아 보기", ai:false, r:() => head("마무리", "내 서·논술형 평가 설계안", "단계별 확정본과 점검 결과를 한곳에 모았어요. 복사해서 문서로 옮겨 3단계 실천 보고회 자료로 쓰세요. 내용은 자동으로 저장돼요.") + summaryHTML() }
 ];
 
@@ -836,6 +872,97 @@ function drawJudge(){
       ${j.pick === "edit" ? `<input type="text" class="final" aria-label="${c.n}번 고친 문장" data-jtext="${c.n}" value="${esc(j.text || c.text)}"${PREVIEW ? " readonly" : ""}>` : ""}</div>`;
   }).join("");
 }
+/* ----- 수업 실천: 파일 올리기와 자동 가리기 ----- */
+function drawFiles(){
+  const ul = $("fileList"); if (!ul) return;
+  ul.innerHTML = S.s7.files.length ? S.s7.files.map((f, i) => `<li><a href="${/^https:\/\//.test(f.url) ? esc(f.url) : "#"}" target="_blank" rel="noopener">${esc(f.name)}</a>${f.blur ? ' <span class="flag ok">자동 가리기 거침</span>' : ""}<button class="btn danger" type="button" data-file-del="${i}">지우기</button></li>`).join("")
+    : `<li class="hint">아직 올린 파일이 없어요.</li>`;
+  if (PREVIEW || !login) { const inp = $("fileIn"); if (inp) inp.disabled = true; }
+}
+const loadScript = src => new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const el = document.createElement("script"); el.src = src; el.onload = ok; el.onerror = () => no(new Error("도구를 불러오지 못했어요.")); document.head.appendChild(el); });
+const FACE_LIB = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js", FACE_MODEL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model/";
+const OCR_LIB = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+const B = { img:null, boxes:[], file:null, drag:null, busy:false };
+const fileB64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = () => no(new Error("파일을 읽지 못했어요.")); r.readAsDataURL(blob); });
+function pixelate(ctx, img, x, y, w, h){
+  x = Math.max(0, Math.round(x)); y = Math.max(0, Math.round(y)); w = Math.round(Math.min(w, img.width - x)); h = Math.round(Math.min(h, img.height - y)); if (w < 2 || h < 2) return;
+  const k = Math.max(6, Math.round(Math.min(w, h) / 6)), t = document.createElement("canvas"); t.width = Math.max(1, Math.ceil(w / k)); t.height = Math.max(1, Math.ceil(h / k));
+  t.getContext("2d").drawImage(img, x, y, w, h, 0, 0, t.width, t.height);
+  ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(t, 0, 0, t.width, t.height, x, y, w, h); ctx.restore();
+}
+function renderBlur(final){
+  const c = final ? document.createElement("canvas") : $("blurCanvas"); c.width = B.img.width; c.height = B.img.height;
+  const ctx = c.getContext("2d"); ctx.drawImage(B.img, 0, 0);
+  B.boxes.forEach(b => pixelate(ctx, B.img, b.x, b.y, b.w, b.h));
+  if (!final) { ctx.lineWidth = Math.max(2, c.width / 400); B.boxes.forEach(b => { ctx.strokeStyle = b.src === "face" ? "#e8792b" : b.src === "text" ? "#1d4e9e" : "#1e7a4c"; ctx.strokeRect(b.x, b.y, b.w, b.h); });
+    if (B.drag) { ctx.setLineDash([8, 6]); ctx.strokeStyle = "#1e7a4c"; ctx.strokeRect(B.drag.x, B.drag.y, B.drag.w, B.drag.h); ctx.setLineDash([]); } }
+  return c;
+}
+const setBlurMsg = t => { $("blurMsg").textContent = t; };
+async function openFile(file){
+  B.file = file; B.boxes = []; B.img = null; $("blurOk").checked = false; $("blurNames").value = "";
+  const isImg = /^image\/(jpeg|png|webp|gif|bmp)$/i.test(file.type);
+  $("blurModal").hidden = false; $("blurImgArea").hidden = !isImg; $("blurDocArea").hidden = isImg; $("blurFileName").textContent = file.name;
+  if (file.size > 12 * 1024 * 1024 && !isImg) { setBlurMsg("파일이 12MB보다 커요. 크기를 줄여서 다시 골라 주세요."); $("blurGo").disabled = true; return; }
+  $("blurGo").disabled = false;
+  if (!isImg) { setBlurMsg(/heic|heif/i.test(file.name) ? "아이폰 사진(HEIC)은 자동 가리기가 안 돼요. 사진 앱에서 JPG로 내보내 다시 골라 주세요." : "이 파일은 자동으로 가릴 수 없어요. 이름·학번·얼굴이 없는 파일인지 확인한 뒤 올려 주세요."); if (/heic|heif/i.test(file.name)) $("blurGo").disabled = true; return; }
+  const url = URL.createObjectURL(file), im = new Image(); im.src = url; await im.decode();
+  const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
+  c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+  B.img = c; renderBlur(); await autoDetect();
+}
+async function autoDetect(){
+  B.busy = true; $("blurGo").disabled = true;
+  try {
+    setBlurMsg("학생 얼굴을 찾고 있어요… (처음 한 번은 10초쯤 걸려요)");
+    await loadScript(FACE_LIB); if (!faceapi.nets.ssdMobilenetv1.isLoaded) await faceapi.nets.ssdMobilenetv1.loadFromUri(FACE_MODEL);
+    const faces = await faceapi.detectAllFaces(B.img, new faceapi.SsdMobilenetv1Options({ minConfidence:0.3 }));
+    faces.forEach(f => { const b = f.box, px = b.width * 0.25, py = b.height * 0.3; B.boxes.push({ x:b.x - px, y:b.y - py, w:b.width + px * 2, h:b.height + py * 2, src:"face" }); });
+    renderBlur();
+    setBlurMsg(`얼굴 ${faces.length}개를 가렸어요. 이제 이름·학번을 찾고 있어요… (처음 한 번은 20초쯤 걸려요)`);
+    await loadScript(OCR_LIB);
+    if (!B.ocr) { B.ocr = await Tesseract.createWorker(["kor", "eng"]); await B.ocr.setParameters({ tessedit_pageseg_mode:"11" }); }
+    const { data } = await B.ocr.recognize(B.img);
+    const n = textBoxes(data); renderBlur();
+    setBlurMsg(`얼굴 ${faces.length}개, 이름·학번으로 보이는 글자 ${n}곳을 가렸어요. 빠진 곳은 사진 위를 끌어서 상자를 그리면 가려져요. 잘못 가린 상자는 누르면 풀려요.`);
+  } catch (e) { setBlurMsg("자동 가리기를 다 하지 못했어요(" + e.message + "). 가릴 곳을 사진 위에 직접 끌어서 가려 주세요."); }
+  B.busy = false; $("blurGo").disabled = false;
+}
+function textBoxes(data){
+  const names = $("blurNames").value.split(/[,\s]+/).map(x => x.trim()).filter(x => x.length >= 2);
+  const words = (data.words || []).filter(w => (w.text || "").trim());
+  let n = 0; const done = new Set();
+  const add = (w, pad = 4) => { if (done.has(w)) return; done.add(w); const b = w.bbox; B.boxes.push({ x:b.x0 - pad, y:b.y0 - pad, w:b.x1 - b.x0 + pad * 2, h:b.y1 - b.y0 + pad * 2, src:"text" }); n++; };
+  words.forEach(w => { const t = w.text.replace(/\s/g, ""), b = w.bbox;
+    if (/^(이름|성명|학번|번호)/.test(t) || /(이름|성명|학번)[:：]?$/.test(t)) {
+      add(w);
+      /* 같은 줄 오른쪽에 붙은 낱말 세 개까지 함께 가리기 */
+      const h = b.y1 - b.y0, cy = (b.y0 + b.y1) / 2;
+      words.filter(o => o !== w && o.bbox.x0 >= b.x0 && o.bbox.x0 - b.x1 < h * 8 && Math.abs((o.bbox.y0 + o.bbox.y1) / 2 - cy) < h * 0.7)
+        .sort((a, c) => a.bbox.x0 - c.bbox.x0).slice(0, 3).forEach(o => add(o));
+      return;
+    }
+    if (/\d{4,10}/.test(t)) { add(w); return; }
+    if (names.some(nm => t.includes(nm))) add(w);
+  });
+  return n;
+}
+function blurPoint(e){ const c = $("blurCanvas"), r = c.getBoundingClientRect(); return { x:(e.clientX - r.left) * c.width / r.width, y:(e.clientY - r.top) * c.height / r.height }; }
+async function uploadBlur(){
+  if (!$("blurOk").checked) { setBlurMsg("이름·학번·얼굴이 모두 가려졌는지 확인하고 체크해 주세요."); return; }
+  if (B.busy) return;
+  $("blurGo").disabled = true; setBlurMsg("올리는 중…");
+  try {
+    let b64, mime, fname, blur = false;
+    if (B.img) { const blob = await new Promise(ok => renderBlur(true).toBlob(ok, "image/jpeg", 0.85)); b64 = await fileB64(blob); mime = "image/jpeg"; fname = B.file.name.replace(/\.[^.]+$/, "") + "_가림.jpg"; blur = true; }
+    else { b64 = await fileB64(B.file); mime = B.file.type || "application/octet-stream"; fname = B.file.name; }
+    if (dirty || !S.s7.files) await saveSheet();
+    const j = await api("upload", { file:b64, mime, fname });
+    S.s7.files.push({ id:j.id, url:j.url, name:j.name, blur }); saveLocal(); await saveSheet();
+    $("blurModal").hidden = true; drawFiles();
+  } catch (e) { setBlurMsg("올리지 못했어요: " + e.message); }
+  $("blurGo").disabled = false;
+}
 function drawRail(){
   $("rail").innerHTML = `<span class="rail-label">실습 단계</span>` + STEPS.map((s, i) => {
     let tag = "";
@@ -882,7 +1009,8 @@ const setStatus = (t, cls) => { const el = $("syncStatus"); el.textContent = t; 
 const sheetSummary = () => {
   const [tot, all] = [1,2,3,4,5,6].reduce((a, n) => { const [d, t] = checkCount(n); return [a[0] + d, a[1] + t]; }, [0, 0]);
   return { who:who(), step:`${S.step}. ${STEPS[S.step].t}`, checks:`${tot}/${all}`, elems:S.s1.final, q:S.s2.q, d:S.s2.d, c:S.s2.c,
-    rubric:S.s3.final, model:S.s4.final, fix:S.s4.fix, notice:S.s5.final || notice(), feedback:S.s6.final };
+    rubric:S.s3.final, model:S.s4.final, fix:S.s4.fix, notice:S.s5.final || notice(), feedback:S.s6.final,
+    practice:(S.s7.when || S.s7.what || S.s7.self || S.s7.fb || S.s7.files.length) ? S.s7 : null };
 };
 async function api(action, extra = {}){
   const r = await fetch(SERVER_URL, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(Object.assign({ action }, login, extra)) });
@@ -928,6 +1056,17 @@ $("loginForm").addEventListener("submit", async e => {
   $("lgGo").disabled = false;
 });
 $("btnSave").onclick = saveSheet;
+document.addEventListener("change", e => { if (e.target.id === "fileIn" && e.target.files[0]) { const f = e.target.files[0]; e.target.value = ""; openFile(f); } });
+$("blurCancel").onclick = () => { if (!B.busy) $("blurModal").hidden = true; };
+$("blurGo").onclick = uploadBlur;
+$("blurRescan").onclick = async () => { if (!B.img || B.busy || !B.ocr) return; B.boxes = B.boxes.filter(b => b.src !== "text"); B.busy = true; setBlurMsg("이름을 다시 찾고 있어요…"); const { data } = await B.ocr.recognize(B.img); const n = textBoxes(data); renderBlur(); B.busy = false; setBlurMsg(`이름·학번으로 보이는 글자 ${n}곳을 가렸어요.`); };
+const bc = $("blurCanvas");
+bc.addEventListener("pointerdown", e => { if (!B.img) return; const p = blurPoint(e); B.start = p; B.moved = false; bc.setPointerCapture(e.pointerId); });
+bc.addEventListener("pointermove", e => { if (!B.start) return; const p = blurPoint(e); const x = Math.min(p.x, B.start.x), y = Math.min(p.y, B.start.y), w = Math.abs(p.x - B.start.x), h = Math.abs(p.y - B.start.y); if (w + h > 8) B.moved = true; B.drag = { x, y, w, h }; renderBlur(); });
+bc.addEventListener("pointerup", e => { if (!B.start) return; const p = blurPoint(e);
+  if (B.moved && B.drag && B.drag.w > 6 && B.drag.h > 6) B.boxes.push(Object.assign({ src:"hand" }, B.drag));
+  else { const i = B.boxes.map((b, k) => [b, k]).reverse().find(([b]) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h); if (i) B.boxes.splice(i[1], 1); }
+  B.start = null; B.drag = null; renderBlur(); });
 $("btnQR").onclick = () => { $("qrModal").hidden = false; $("qrClose").focus(); };
 $("qrClose").onclick = () => $("qrModal").hidden = true;
 $("qrModal").addEventListener("click", e => { if (e.target === $("qrModal")) $("qrModal").hidden = true; });
@@ -1002,6 +1141,10 @@ document.addEventListener("click", e => {
     S.s1.final = keep.map((c, i) => `${CIRC[i]} ${(S.s1.judge[c.n].pick === "edit" && S.s1.judge[c.n].text) || c.text}`).join("\n");
     touched(); draw(); const f = $("f_s1_final"); if (f) f.scrollIntoView({ block:"center" }); return;
   }
+  const fd = e.target.closest("[data-file-del]");
+  if (fd) { const i = +fd.dataset.fileDel, f = S.s7.files[i]; if (!f || !login) return; fd.disabled = true;
+    api("deleteFile", { id:f.id }).catch(() => {}).finally(() => { S.s7.files.splice(i, 1); saveLocal(); saveSheet(); drawFiles(); }); return; }
+  if (e.target.closest("[data-s7-submit]")) { if (PREVIEW) return; S.s7.done = true; saveLocal(); saveSheet().then(() => { const st = $("s7state"); if (st) { st.textContent = "제출함"; st.classList.add("done"); } }); return; }
   const cx = e.target.closest("[data-copy-ex]");
   if (cx) { copy(exVal(cx.dataset.copyEx), cx); return; }
   const c = e.target.closest("[data-copy]");
