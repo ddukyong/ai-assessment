@@ -348,6 +348,7 @@ details.att .btn{margin-bottom:8px}
 .rtbl td.rsc small{display:block;color:#8a8270}
 .relno{font-weight:700;color:#8a8270;font-size:12px}
 .rpts{font-size:13px;color:#5a6575}
+.rtbl tr.rzero td.rsc,.rtbl tr.rzero td.rtx{background:#f4f1ea;color:#5a6575;border-top:2px dashed #d9d0bd}
 .rtbl tr.rdropped td{color:#a7a39a}
 .rtbl tr.rdropped .rbody,.rdropped>.rbody{text-decoration:line-through}
 .rbody{outline:none;border-radius:4px;cursor:text}
@@ -1093,7 +1094,7 @@ ${v("s0.std","성취기준")}
 [자료] ${v("s2.d","2단계 확정 자료")}
 [조건] ${v("s2.c","2단계 확정 조건")}
 [총점] ${v("s2.points","배점")}점
-[수준 수] ${v("s3.n","수준 수")}수준
+[수준 수] ${v("s3.n","수준 수")}수준 (0점은 수준 수에 넣지 않고 따로 씀)
 
 요청
 - ${S.s3.mode === "총체적" ? "수준별로 답안 전체의 특성을 쓰세요." : "평가 요소별로 채점 요소를 나누고, 채점 요소마다 배점과 수준별 수행 특성을 쓰세요."}
@@ -1110,7 +1111,7 @@ ${v("s0.std","성취기준")}
    ○점 (수준): …
    0점: (답안에 무엇이 없을 때 0점인지)
 2. …
-채점 요소마다 0점 수준까지 쓰세요.
+채점 요소마다 수준 수만큼 수준을 쓰고, 그 아래에 0점 처리 기준을 한 줄 더 쓰세요.
 마지막에 '채점 시 유의점'으로 0점 처리 기준과 형식·분량 조건을 지키지 못한 답안 처리 방법을 한두 줄로 쓰세요.`,
   4: () => `아래 문항과 채점기준으로 가채점 연습 자료를 만들어 주세요. 교사가 가상 답안을 먼저 직접 채점한 뒤 AI 채점과 비교할 거예요.
 
@@ -1838,7 +1839,7 @@ function drawSim(){
 }
 /* 3단계 채점기준표: AI 초안을 표로 보여 주고(시험지처럼) 칸을 눌러 바로 고치거나 채점 요소를 뺌. 0점 수준이 없으면 자동으로 한 줄 넣음.
    저장: S.s3.judge[key] = { src, text, drop } (key: e0 이름, e0p 배점, e0s1 점수, e0l1 수준 내용, e0z 0점 내용, e0n0 요소 ※, n0 유의점), S.s3.add, S.s3.etc */
-const rubCard = n => card(n, "채점기준표로 보고 다듬기", `<p class="hint">AI 초안을 <b>채점기준표</b>로 보여 줘요. 괜찮으면 그냥 두고, 고칠 곳은 <b>칸을 눌러 바로 고치고</b>, 필요 없는 채점 요소나 유의점은 <b>빼기</b>를 눌러요. 0점 수준이 없으면 자동으로 넣어 둬요.</p>
+const rubCard = n => card(n, "채점기준표로 보고 다듬기", `<p class="hint">AI 초안을 <b>채점기준표</b>로 보여 줘요. 괜찮으면 그냥 두고, 고칠 곳은 <b>칸을 눌러 바로 고치고</b>, 필요 없는 채점 요소나 유의점은 <b>빼기</b>를 눌러요. 수준 아래 회색 줄은 수준에 들지 않는 <b>0점 처리</b> 기준이에요. AI가 쓰지 않았으면 자동으로 넣어 둬요.</p>
   <div id="rubList"></div>
   <div class="nav"><span class="hint" id="rubSum"></span><button class="btn primary" type="button" data-rub-apply>이대로 확정 칸으로</button></div>`);
 function rubSync(r){
@@ -1889,7 +1890,7 @@ ${unMd(S.s3.ai).trim()}
 ${out.join("\n")}
 
 - 교사가 고친 내용과 뺀 부분은 그대로 따르세요. 수정 사항과 관계없는 부분은 꼭 필요할 때만 바꾸세요.
-- 채점 요소마다 0점 수준까지 쓰세요. 배점 합이 총점과 같게 하세요.
+- 채점 요소마다 수준 아래에 0점 처리 기준을 한 줄 더 쓰세요(0점은 수준 수에 넣지 않음). 배점 합이 총점과 같게 하세요.
 - '잘', '충분히'처럼 채점자마다 다르게 읽힐 말 대신 답안에 무엇이 있어야 하는지 쓰세요.
 
 [출력 형식] 표를 쓰지 말고, 붙여 넣기 쉬운 줄글로 이렇게 쓰세요.
@@ -1912,7 +1913,7 @@ function drawRub(){
   const rows = R.elems.map(e => {
     const lv = e.lv.concat(e.zero ? [e.zero] : []), span = lv.length + (e.notes.length ? 1 : 0);
     const head = `<td class="rel" rowspan="${span}"><div class="relno">${e.i + 1}</div>${rcell(e.k, e.name, e.o.name, { cls:"rname" })}<div class="rpts">(${rcell(e.k + "p", e.pts, String(e.o.pts), { orig:false, cls:"rnum" })}점)</div><div class="rtools">${tools(e.k, e.drop)}</div></td>`;
-    const lrows = lv.map((v, n) => `<tr class="${e.drop ? "rdropped" : ""}${n === 0 ? " rfirst" : ""}">${n === 0 ? head : ""}<td class="rsc">${v.auto ? `<span class="rbody">0</span>` : rcell(v.ks, v.sc, String(v.o.sc), { orig:false, cls:"rnum" })}점${v.lab ? ` <small>${esc(v.lab)}</small>` : ""}</td><td class="rtx">${rcell(v.kl, v.text, v.auto ? "해당 내용이 없음" : v.o.text)}${v.auto ? ` <span class="rauto">자동으로 넣은 0점</span>` : ""}</td></tr>`).join("");
+    const lrows = lv.map((v, n) => `<tr class="${e.drop ? "rdropped" : ""}${n === 0 ? " rfirst" : ""}${String(v.sc).trim() === "0" ? " rzero" : ""}">${n === 0 ? head : ""}<td class="rsc">${v.auto ? `<span class="rbody">0</span>` : rcell(v.ks, v.sc, String(v.o.sc), { orig:false, cls:"rnum" })}점${String(v.sc).trim() === "0" ? ` <small>0점 처리</small>` : v.lab ? ` <small>${esc(v.lab)}</small>` : ""}</td><td class="rtx">${rcell(v.kl, v.text, v.auto ? "해당 내용이 없음" : v.o.text)}${v.auto ? ` <span class="rauto">자동으로 넣음</span>` : ""}</td></tr>`).join("");
     const nrow = e.notes.length ? `<tr class="${e.drop ? "rdropped" : ""}"><td colspan="2" class="rnote">${e.notes.map(x => `<div class="${x.drop ? "rdropped" : ""}">※ ${rcell(x.k, x.text, x.o)} ${PREVIEW ? "" : `<span class="rtools">${tools(x.k, x.drop)}</span>`}</div>`).join("")}</td></tr>` : "";
     return lrows + nrow;
   }).join("");
@@ -1920,7 +1921,7 @@ function drawRub(){
   const fix = rubFixPrompt();
   box.innerHTML = `<div class="plook"><b>볼 것</b><span>채점 요소가 평가 요소와 하나씩 맞나?</span><span>수준마다 답안에 무엇이 있어야 하는지 보이나?</span><span>점수 간격이 고른가?</span></div>` +
     `<div class="flags rubsum">${want ? (total === want ? FO(`배점 합 ${total}점 = 문항 배점`) : FW(`배점 합 ${total}점 ≠ 문항 배점 ${want}점`)) : FO(`배점 합 ${total}점`)}</div>` +
-    `<div class="rpaper"><div class="rtw"><table class="rtbl"><thead><tr><th>채점 요소</th><th>점수</th><th>답안에 있어야 할 내용</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+    `<div class="rpaper"><div class="rtw"><table class="rtbl"><thead><tr><th>채점 요소</th><th>점수 (수준)</th><th>답안에 있어야 할 내용</th></tr></thead><tbody>${rows}</tbody></table></div>` +
     (R.notes.length ? `<div class="rnotes"><b>채점 시 유의점</b>${R.notes.map(x => `<div class="${x.drop ? "rdropped" : ""}">· ${rcell(x.k, x.text, x.o)} ${PREVIEW ? "" : `<span class="rtools">${tools(x.k, x.drop)}</span>`}</div>`).join("")}</div>` : "") +
     adds + (PREVIEW ? "" : `<div><button type="button" class="padd" data-radd="e">+ 채점 요소 추가</button> <button type="button" class="padd" data-radd="n">+ 유의점 추가</button></div>`) + `</div>` +
     `<div class="petc">${field("기타 수정할 내용 (있으면 한 줄씩)", "s3.etc", { area:true, rows:2, ph:"예: 수준을 4단계로 / 2번 요소의 중 수준을 더 나눠 주세요" })}</div>` +
