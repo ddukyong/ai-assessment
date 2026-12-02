@@ -165,10 +165,24 @@ td input[type=text],td select{min-width:110px}
 .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 11px;font-size:13px;cursor:pointer}
 .chip:hover{border-color:var(--accent)}
 .chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.subj-pick{display:grid;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
-.subj-row{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:start}
-.subj-lbl{font-size:13px;font-weight:600;color:var(--muted);padding-top:5px}
-#subjGroups .chip,#subjList .chip{padding:6px 13px;font-size:14px}
+.subj-pick{margin-top:14px}
+.subj-lbl{display:block;font-size:13.5px;font-weight:600;margin-bottom:4px}
+.subj-tabs{display:flex;flex-wrap:wrap;gap:0 2px;border-bottom:1px solid var(--line)}
+.subj-tab{border:0;background:none;padding:8px 10px 7px;font-size:14.5px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}
+.subj-tab:hover{color:var(--ink)}
+.subj-tab.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
+.subj-note{margin:8px 0 10px}
+.subj-search{position:relative}
+.subj-search span{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:13px;opacity:.55;pointer-events:none}
+.subj-search input{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px 8px 34px;font-size:14.5px;line-height:1.6}
+.subj-box{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:12px}
+#subjList .chip{padding:6px 13px;font-size:14px}
+.subj-own{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.subj-own input{flex:1 1 220px}
+.subj-own .linkbtn{font-size:13.5px}
+.subj-sel{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--accent);background:var(--accent-soft);border-radius:10px}
+.subj-sel .subj-path{flex:1;font-size:15px}
+.subj-ck{color:var(--accent);font-weight:800}
 .subj-grp{font-size:11.5px;opacity:.75;margin-left:2px}
 .chip.on .subj-grp{opacity:.9}
 .std-list{max-height:400px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
@@ -818,11 +832,8 @@ const STEPS = [
     card(1, "과목", `<div class="grid">
       <div class="f"><label for="stdLevel">학교급</label><select id="stdLevel" data-std-level>${["중학교", "고등학교"].map(l => `<option${S.s0.level === l ? " selected" : ""}>${l}</option>`).join("")}</select></div>
       ${field("학년", "s0.grade", { ph:"예: 1학년" })}
-      ${field("과목명", "s0.subject", { ph:"목록에 없으면 직접 쓰기", hint:"아래에서 과목을 고르면 자동으로 채워져요" })}</div>
-      <div class="subj-pick">
-        <div class="std-tools"><input type="search" id="subjQ" data-subj-q value="${esc(SUBJ_Q)}" placeholder="과목 이름으로 찾기 (예: 통합사회, 미적분, 윤리)" aria-label="과목 이름으로 찾기"></div>
-        <div class="subj-row"><span class="subj-lbl">교과</span><div class="chips" id="subjGroups" role="group" aria-label="교과"></div></div>
-        <div class="subj-row"><span class="subj-lbl">과목</span><div class="chips" id="subjList" role="group" aria-label="과목"></div></div>
+      </div>
+      <div class="subj-pick" id="subjBox">
       </div>`) +
     card(2, "성취기준 고르기", `<div class="std-tools"><input type="text" id="stdQ" data-std-q value="${esc(S.s0.q)}" placeholder="찾기: 낱말이나 코드 (예: 불평등, 02-03)" aria-label="성취기준 찾기"></div>
       <div class="chips" id="stdAreas"></div>
@@ -937,16 +948,34 @@ function subjOptions(){
     (S.custom.length ? `<option value="custom"${S.s0.subjKey === "custom" ? " selected" : ""}>붙여 넣은 성취기준 (${S.custom.length}개)</option>` : "");
 }
 const verbs = t => t.replace(/([가-힣]+(?:한다|하고|하며|하여|살펴보고))(?=[\s,.]|$)/g, '<span class="vb">$1</span>');
+let SUBJ_OPEN = false, SUBJ_MANUAL = false;
+const subjFromList = () => { const f = STD.find(x => sKey(x) === S.s0.subjKey); return f && f.name === S.s0.subject ? f : null; };
 function drawSubj(){
+  const box = $("subjBox"); if (!box) return;
+  if (S.s0.subject && !SUBJ_OPEN) {
+    const f = subjFromList(), g = f ? SUBJ_GROUP[sKey(f)] : "";
+    box.innerHTML = `<span class="subj-lbl">과목</span><div class="subj-sel"><span class="subj-ck">✓</span><span class="subj-path">${g ? `<span class="hint">${esc(g)} ›</span> ` : ""}<b>${esc(S.s0.subject)}</b>${f ? "" : ' <span class="hint">(직접 입력)</span>'}</span><button class="btn" type="button" data-subj-open>바꾸기</button></div>`;
+    return;
+  }
+  box.innerHTML = `<span class="subj-lbl">과목 고르기</span>
+    <div class="subj-tabs" id="subjGroups" role="group" aria-label="교과"></div>
+    <p class="hint subj-note">2022 개정 교육과정의 교과 분류예요. 역사 과목은 <b>사회</b>, 윤리 과목은 <b>도덕</b>에 있어요.</p>
+    <div class="subj-search"><span aria-hidden="true">🔍</span><input type="search" id="subjQ" data-subj-q value="${esc(SUBJ_Q)}" placeholder="과목 이름으로 찾기 (예: 한국사, 미적분, 윤리)" aria-label="과목 이름으로 찾기"></div>
+    <div class="subj-box"><div class="chips" id="subjList" role="group" aria-label="과목"></div>
+      <div class="subj-own">${SUBJ_MANUAL ? `<input type="text" id="f_s0_subject" data-bind="s0.subject" value="${esc(S.s0.subject)}" placeholder="과목 이름 쓰기" aria-label="과목 이름 직접 쓰기"><button class="btn" type="button" data-subj-close>확인</button>` : `<button class="linkbtn" type="button" data-subj-manual>목록에 없어요 · 직접 쓰기</button>`}</div></div>
+    ${S.s0.subject && !SUBJ_MANUAL ? `<div class="nav"><span></span><button class="btn" type="button" data-subj-close>닫기</button></div>` : ""}`;
+  drawSubjList();
+}
+function drawSubjList(){
   const gBox = $("subjGroups"), sBox = $("subjList"); if (!gBox) return;
   const lv = S.s0.level, groups = groupsOf(lv);
-  const grp = groups.includes(S.s0.group) ? S.s0.group : (SUBJ_GROUP[S.s0.subjKey] || "");
+  const grp = groups.includes(S.s0.group) ? S.s0.group : (SUBJ_GROUP[S.s0.subjKey] || groups[0] || "");
   const q = SUBJ_Q.replace(/\s+/g, "").toLowerCase();
-  gBox.innerHTML = groups.map(g => `<button type="button" class="chip${!q && g === grp ? " on" : ""}" data-subj-grp="${esc(g)}" aria-pressed="${!q && g === grp}">${esc(g)}</button>`).join("") || `<span class="hint">이 학교급은 목록이 없어요. 아래에서 붙여 넣어 주세요.</span>`;
+  gBox.innerHTML = groups.map(g => `<button type="button" class="subj-tab${!q && g === grp ? " on" : ""}" data-subj-grp="${esc(g)}" aria-pressed="${!q && g === grp}">${esc(g)}</button>`).join("") || `<span class="hint">이 학교급은 목록이 없어요. 아래에서 붙여 넣어 주세요.</span>`;
   let list = STD.filter(x => x.level === lv);
   list = q ? list.filter(x => x.name.replace(/\s+/g, "").toLowerCase().includes(q)) : list.filter(x => SUBJ_GROUP[sKey(x)] === grp);
-  let html = list.map(x => { const on = S.s0.subjKey === sKey(x);
-    return `<button type="button" class="chip${on ? " on" : ""}" data-subj="${esc(sKey(x))}" aria-pressed="${on}">${esc(x.name)}${q ? ` <span class="subj-grp">${esc(SUBJ_GROUP[sKey(x)])}</span>` : ""}</button>`; }).join("");
+  let html = list.map(x => { const on = S.s0.subjKey === sKey(x) && S.s0.subject === x.name;
+    return `<button type="button" class="chip${on ? " on" : ""}" data-subj="${esc(sKey(x))}" aria-pressed="${on}">${on ? "✓ " : ""}${esc(x.name)}${q ? ` <span class="subj-grp">${esc(SUBJ_GROUP[sKey(x)])}</span>` : ""}</button>`; }).join("");
   if (S.custom.length) html += `<button type="button" class="chip${S.s0.subjKey === "custom" ? " on" : ""}" data-subj="custom" aria-pressed="${S.s0.subjKey === "custom"}">붙여 넣은 성취기준 (${S.custom.length}개)</button>`;
   sBox.innerHTML = html || `<span class="hint">${q ? `‘${esc(SUBJ_Q.trim())}’이(가) 들어간 과목이 없어요.` : "위에서 교과를 고르거나 과목 이름으로 찾아 보세요."}</span>`;
 }
@@ -1496,7 +1525,7 @@ document.addEventListener("paste", e => {
 const touched = () => { if (PREVIEW) return; saveLocal(); refresh(); if (login) { dirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(saveSheet, 20000); } };
 document.addEventListener("change", e => {
   const t = e.target;
-  if (t.matches("[data-std-level]")) { S.s0.level = t.value; S.s0.subjKey = S.custom.length ? "custom" : ""; S.s0.group = ""; SUBJ_Q = ""; S.s0.area = ""; touched(); draw(); }
+  if (t.matches("[data-std-level]")) { S.s0.level = t.value; S.s0.subjKey = S.custom.length ? "custom" : ""; S.s0.group = ""; SUBJ_Q = ""; SUBJ_OPEN = true; S.s0.area = ""; touched(); draw(); }
   else if (t.matches("[data-std-subj]")) { S.s0.subjKey = t.value; const f = STD.find(x => sKey(x) === t.value); if (f) S.s0.subject = f.name; S.s0.area = ""; touched(); draw(); }
   else if (t.matches("[data-pick]")) {
     const code = t.dataset.pick;
@@ -1522,7 +1551,7 @@ document.addEventListener("input", e => {
   if (t.dataset.jreason != null) { (S.s1.judge[t.dataset.jreason] ||= {}).reason = t.value; touched(); return; }
   if (t.dataset.jtext != null) { (S.s1.judge[t.dataset.jtext] ||= {}).text = t.value; touched(); return; }
   if (t.matches("[data-std-q]")) { S.s0.q = t.value; drawPicker(); saveLocal(); return; }
-  if (t.matches("[data-subj-q]")) { SUBJ_Q = t.value; drawSubj(); return; }
+  if (t.matches("[data-subj-q]")) { SUBJ_Q = t.value; drawSubjList(); return; }
   if (t.dataset.pickText != null) { const p = S.s0.picks[+t.dataset.pickText]; if (p) { p.text = t.value; derive(S); touched(); } return; }
   if (t.matches("[data-pick],[data-std-level],[data-std-subj]")) return;
   if (t.dataset.bind) { set(t.dataset.bind, t.type === "checkbox" ? t.checked : t.value); if (t.dataset.bind === "s1.ai") drawJudge(); if (t.dataset.bind === "s2.ai" || t.dataset.bind === "s1.final") drawItem(); if (t.dataset.bind === "s3.ai") drawRub(); }
@@ -1535,9 +1564,12 @@ document.addEventListener("click", e => {
   const go = e.target.closest("[data-go]");
   if (go) { S.step = +go.dataset.go; saveLocal(); draw(); window.scrollTo({ top:0 }); if (login && dirty) saveSheet(); return; }
   const sg = e.target.closest("[data-subj-grp]");
-  if (sg) { S.s0.group = sg.dataset.subjGrp; SUBJ_Q = ""; const qi = $("subjQ"); if (qi) qi.value = ""; saveLocal(); drawSubj(); return; }
+  if (sg) { S.s0.group = sg.dataset.subjGrp; SUBJ_Q = ""; const qi = $("subjQ"); if (qi) qi.value = ""; saveLocal(); drawSubjList(); return; }
   const sj = e.target.closest("[data-subj]");
-  if (sj) { const k = sj.dataset.subj, f = STD.find(x => sKey(x) === k); S.s0.subjKey = k; if (f) { S.s0.subject = f.name; S.s0.group = SUBJ_GROUP[k]; } S.s0.area = ""; SUBJ_Q = ""; touched(); draw(); return; }
+  if (sj) { const k = sj.dataset.subj, f = STD.find(x => sKey(x) === k); S.s0.subjKey = k; if (f) { S.s0.subject = f.name; S.s0.group = SUBJ_GROUP[k]; } S.s0.area = ""; SUBJ_Q = ""; SUBJ_OPEN = false; SUBJ_MANUAL = false; touched(); draw(); return; }
+  if (e.target.closest("[data-subj-open]")) { SUBJ_OPEN = true; SUBJ_MANUAL = false; drawSubj(); const q = $("subjQ"); if (q) q.focus(); return; }
+  if (e.target.closest("[data-subj-close]")) { SUBJ_OPEN = false; SUBJ_MANUAL = false; SUBJ_Q = ""; draw(); return; }
+  if (e.target.closest("[data-subj-manual]")) { if (PREVIEW) return; SUBJ_MANUAL = true; drawSubj(); const f = $("f_s0_subject"); if (f) f.focus(); return; }
   const ar = e.target.closest("[data-std-area]");
   if (ar) { S.s0.area = ar.dataset.stdArea; saveLocal(); drawPicker(); return; }
   const un = e.target.closest("[data-unpick]");
