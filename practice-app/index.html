@@ -351,11 +351,11 @@ details.more>.card{border:0}
 <div class="modal" id="loginModal" hidden>
   <form class="box" id="loginForm">
     <h2 style="font-size:19px">서·논술형 AI 설계 실습 들어가기</h2>
-    <p class="hint">처음이면 이름과 숫자 4자리 비밀번호를 정해 들어오세요. 자동 저장되고, 다른 기기에서도 이어서 할 수 있어요. 이름이 겹치면 김민수_한빛고처럼 써 주세요.</p>
+    <p class="hint">처음이면 이름(학교)과 숫자 4자리 비밀번호를 정해 들어오세요. 자동 저장되고, 다른 기기에서도 이어서 할 수 있어요.</p>
     <p class="disclaim">이 앱의 프롬프트는 연수에서 문항 설계를 연습하기 위한 예시이며, 공식 지침이 아닙니다. AI가 만든 결과물은 교사가 반드시 검토하고 고쳐 쓰세요.</p>
     <div class="login">
       <div class="f"><label for="lgCode">연수 코드</label><input type="text" id="lgCode" autocomplete="off"></div>
-      <div class="f"><label for="lgName">이름</label><input type="text" id="lgName" maxlength="20" autocomplete="off"></div>
+      <div class="f"><label for="lgName">이름(학교)</label><input type="text" id="lgName" maxlength="20" autocomplete="off" placeholder="예: 김민수(한빛고)"></div>
       <div class="f"><label for="lgPin">비밀번호 (숫자 4자리)</label><input type="password" id="lgPin" inputmode="numeric" maxlength="4" autocomplete="off"></div>
     </div>
     <p class="hint" id="lgMsg"></p>
@@ -1442,7 +1442,7 @@ $("btnLogin").onclick = async () => {
 $("loginForm").addEventListener("submit", async e => {
   e.preventDefault();
   const l = { code:$("lgCode").value.trim(), name:$("lgName").value.trim(), pin:$("lgPin").value.trim() };
-  if (!l.code || !l.name || !/^\d{4}$/.test(l.pin)) { $("lgMsg").textContent = "연수 코드, 이름, 숫자 4자리 비밀번호를 모두 써 주세요."; return; }
+  if (!l.code || !l.name || !/^\d{4}$/.test(l.pin)) { $("lgMsg").textContent = "연수 코드, 이름(학교), 숫자 4자리 비밀번호를 모두 써 주세요."; return; }
   $("lgGo").disabled = true; $("lgMsg").textContent = "들어가는 중…";
   const prev = login; login = l;
   try {
