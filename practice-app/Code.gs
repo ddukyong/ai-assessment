@@ -56,6 +56,29 @@ function handle_(p){
     if (idx >= 0 && String(rows[idx][KEY_COL]) !== key)
       throw new Error("이미 있는 이름인데 비밀번호가 달라요. 내 이름이 맞다면 비밀번호를 확인하고, 다른 분과 이름이 같다면 이름 뒤에 학교를 붙여 주세요.");
 
+    if (p.action === "readReflection" || p.action === "submitReflection") {
+      const ss = book_();
+      let sheet = ss.getSheetByName("연수소감");
+      const records = sheet ? sheet.getDataRange().getValues() : [];
+      const at = records.findIndex((r, i) => i > 0 && String(r[1]) === code && String(r[2]) === name);
+      if (at >= 0 && records[at][3] !== key) throw new Error("비밀번호를 확인해 주세요.");
+      const publicNotes = rows => rows.slice(1).filter(r => String(r[1]) === code && r[5] === "공개").map(r => ({ name:String(r[2]), text:JSON.parse(r[4]) }));
+      if (p.action === "readReflection") return { ok:true, reflection:at < 0 ? "" : JSON.parse(records[at][4]), notes:publicNotes(records) };
+      const text = String(p.reflection || "").trim();
+      if (!text || text.length > 3000) throw new Error("소감은 1~3000자로 입력해 주세요.");
+      if (idx < 0) {
+        const account = Array(KEY_COL + 1).fill("");
+        account[0] = new Date(); account[1] = code; account[2] = name; account[KEY_COL] = key;
+        sh.appendRow(account);
+      }
+      if (!sheet) {
+        sheet = ss.insertSheet("연수소감");
+        sheet.appendRow(["제출일", "연수 코드", "이름", "인증 키", "소감", "공개 여부"]);
+      }
+      const row = [new Date(), code, name, key, JSON.stringify(text), p.publish === true ? "공개" : "비공개"];
+      if (at >= 0) sheet.getRange(at + 1, 1, 1, row.length).setValues([row]); else sheet.appendRow(row);
+      return { ok:true, notes:publicNotes(sheet.getDataRange().getValues()) };
+    }
     if (p.action === "load") {
       if (idx < 0) return { ok:true, data:null };
       const json = rows[idx].slice(DATA_COL, DATA_COL + 4).join("");
@@ -185,7 +208,7 @@ function savePractice_(code, name, who, pr){
 }
 
 /* 실천 갈래: 평가 설계 / 채점 / 피드백. 예전 시트에 새 열 제목이 없으면 채운다 */
-const KINDS_ = { design:"평가 설계", grade:"채점", feedback:"피드백" };
+const KINDS_ = { design:"평가 설계", grade:"채점", feedback:"피드백", other:"기타" };
 const KIND_OF_ = t => Object.keys(KINDS_).filter(k => KINDS_[k] === String(t || ""))[0] || "";
 function headFix_(sh, head){ const n = head.length; if (sh.getLastColumn() < n || String(sh.getRange(1, n).getValue()) !== head[n - 1]) sh.getRange(1, n).setValue(head[n - 1]).setFontWeight("bold"); }
 
@@ -237,6 +260,10 @@ function admin_(p){
   const ss = book_(), get = n => { const sh = ss.getSheetByName(n); return sh ? sh.getDataRange().getValues().slice(1).filter(r => String(r[1]) === code) : []; };
   const people = {};
   get(SHEET_NAME).forEach(r => { people[r[2]] = { name:String(r[2]), who:String(r[3]), step:String(r[4]), checks:String(r[5]), saved:new Date(r[0]).getTime() }; });
+  get("연수소감").forEach(r => {
+    const person = people[r[2]] || (people[r[2]] = { name:String(r[2]) });
+    person.reflection = JSON.parse(r[4]);
+  });
   get(PRACTICE_SHEET).forEach(r => { const o = people[r[2]] || (people[r[2]] = { name:String(r[2]), who:String(r[3]) });
     o.practice = String(r[4]); o.practiceAt = new Date(r[0]).getTime(); o.files = String(r[10] || "").split("\n").filter(Boolean).length; o.kind = KIND_OF_(r[11]); });
   get(BOARD_SHEET).forEach(r => { const o = people[r[2]] || (people[r[2]] = { name:String(r[2]), who:String(r[3]) }); let likes = []; try { likes = JSON.parse(r[10] || "[]"); } catch (e) {}

@@ -472,7 +472,8 @@ details.more>.card{border:0}
 .modal textarea{min-height:240px}
 .login{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 
-@media (min-width:881px){.rail{max-height:calc(100dvh - env(safe-area-inset-top,0px) - 88px);overflow-y:auto;overscroll-behavior-y:contain}.rail>*{flex-shrink:0}}
+@media (min-width:881px){.rail{max-height:calc(100dvh - env(safe-area-inset-top,0px) - 88px);overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--accent) 38%,var(--line)) transparent}.rail:hover,.rail:focus-within{scrollbar-color:color-mix(in srgb,var(--accent) 60%,var(--line)) transparent}.rail>*{flex-shrink:0}}
+.reflection-wall{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:12px}.reflection-note{background:#fff2ae;color:#342e1f;padding:16px;box-shadow:0 2px 4px #0002;overflow-wrap:anywhere}.reflection-note p{white-space:pre-wrap;margin:0 0 10px}.reflection-note:nth-child(3n+2){background:#e0f0dd}.reflection-note:nth-child(3n){background:#f9e0e4}
 @media (max-width:880px){
   .layout{grid-template-columns:minmax(0,1fr)}
   .rail{position:static;flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:4px}
@@ -1300,7 +1301,7 @@ const promptCard = (n, k) => card(n, "프롬프트 복사해서 AI에 붙여 넣
   `<p class="hint">앞에서 쓴 내용이 자동으로 들어가요. <span class="miss">[빨간 괄호]</span>는 아직 비어 있는 칸이에요. 학교나 교육청에서 허용한 AI 도구를 쓰세요.</p>
    <div class="prompt"><div class="bar">프롬프트<span class="pnote">연수 실습용 예시 프롬프트예요. 결과는 꼭 검토하고 고쳐 쓰세요.</span><button class="btn primary" type="button" data-copy="prompt">복사</button></div><pre id="promptText"></pre></div>`);
 const aiCard = (n, p, ph) => card(n, "AI 결과 붙여 넣기", `${field("AI가 준 답", p, { area:true, rows:8, ph })}<p class="hint">붙여 넣은 내용은 비교용 기록이에요. 확정본은 아래에서 교사가 직접 씁니다.</p>`);
-const nav = () => `<div class="nav">${S.step > 0 ? `<button class="btn" type="button" data-go="${S.step === 8 ? 6 : S.step - 1}">← 이전 단계</button>` : "<span></span>"}${S.step < STEPS.length - 1 ? `<button class="btn primary" type="button" data-go="${S.step === 6 ? 8 : S.step + 1}">다음 단계 →</button>` : ""}</div>`;
+const nav = () => `<div class="nav">${S.step > 0 ? `<button class="btn" type="button" data-go="${S.step - 1}">← 이전 단계</button>` : "<span></span>"}${S.step < STEPS.length - 1 ? `<button class="btn primary" type="button" data-go="${S.step + 1}">다음 단계 →</button>` : ""}</div>`;
 const head = (eyebrow, title, lead, ai, me) => `<div class="head"><span class="eyebrow">${eyebrow}</span><h1>${title}</h1><p class="lead">${lead}</p>${ai ? `<div class="roles"><div class="role ai"><b>AI가 하는 일</b>${ai}</div><div class="role me"><b>교사가 판단할 일</b>${me}</div></div>` : ""}</div>`;
 
 const STEPS = [
@@ -1367,12 +1368,8 @@ const STEPS = [
       <div class="gal" id="gal"></div>
       <p class="hint">이미지를 누르면 크게 볼 수 있어요. 같은 연수 코드로 들어온 선생님들 모두에게 보여요.</p>`) +
     card(4, "확정: 학생에게 줄 안내문", field("안내문", "s5.final", { ex:true, area:true, rows:8, final:true, ph:"비워 두면 위의 자동 안내문이 설계안에 들어가요" })), after:() => drawGallery(true) },
-  { t:"피드백 초안", short:"피드백 초안 쓰기", pk:6, zone:"deep", ai:true, r:() => head("심화 · AI 활용 ⑤", "채점기준을 넣은 피드백 초안 만들기", "AI에게 피드백 초안을 받고, 효과적인 피드백 점검표로 고칩니다. 점수를 매기는 일은 교사가 합니다.", "채점기준에 맞춰 잘한 점과 고칠 점을 정리한 초안 쓰기", "답안에 없는 내용, 과한 칭찬, 입장을 몰아가는 말 고치고 확정하기") +
-    `<div class="warn"><b>개인정보 주의</b> 학생 답안은 이름·학번을 지우고 넣으세요. 학생 답안은 이 브라우저에만 남고 시트에는 저장되지 않아요.</div>` +
-    card(1, "학생 답안과 피드백 방식", `${field("익명 처리한 학생 답안", "s6.ans", { area:true, rows:7, ph:"연습할 때는 4단계의 가상 답안을 붙여 넣어도 돼요" })}
-      <div class="grid">${radios("고칠 점 개수", "s6.n", ["1", "2", "3"])}${radios("분량", "s6.len", ["200자", "300자", "500자"])}</div>`) +
-    promptCard(2, 6) + aiCard(3, "s6.ai", "AI가 쓴 피드백 초안을 붙여 넣으세요") +
-    card(5, "확정: 학생에게 줄 피드백", field("교사가 고친 피드백", "s6.final", { ex:true, area:true, rows:6, final:true })) },
+  { t:"연수 소감 남기기", pk:0, zone:"deep", r:() => head("연수 마무리", "연수 소감 남기기", "포스트잇을 붙이면 같은 연수에 참여한 선생님들에게 이름과 소감이 공개돼요.") +
+    card(1, "오늘 연수는 어땠나요?", '<label for="reflectionText">오늘 연수에서 기억에 남은 점이나 내 수업에 적용해 보고 싶은 점을 자유롭게 적어 주세요. 궁금한 점이나 아쉬웠던 점도 좋아요.</label><textarea id="reflectionText" rows="5" maxlength="3000" disabled></textarea><div class="nav"><span class="hint" role="status" id="reflectionMsg"></span><button class="btn primary" type="button" id="reflectionAction" disabled>포스트잇 붙이기</button></div>') + card(2, "함께 나누는 연수 소감", '<button class="btn" type="button" id="reflectionRefresh">새로 고침</button><div class="reflection-wall" id="reflectionWall"></div>'), after:drawReflection },
   { t:"수업 실천 기록", pk:0, zone:"act", ai:false, after:drawFiles, r:() => head("수업 실천", "수업 실천 기록 남기기", "연수 다음 주에 내 교실에서 AI를 <b>평가 설계</b>, <b>채점</b>, <b>피드백</b> 가운데 하나에 활용해 실천해 보고, 그 결과를 여기에 남겨 주세요. 오늘 만든 설계안이 아니어도 괜찮아요. 이 기록이 연수 2차시(수업 실천)의 이수 근거가 됩니다. 같은 이름과 비밀번호로 들어오면 언제든 이어서 쓸 수 있어요.") +
     `<div class="warn"><b>기간</b> 12. 4.(금) ~ 12. 11.(금) · 자기평가, 학생 결과물, 자체 피드백을 모두 남겨 주세요.</div>` +
     card(1, "무엇을 실천했나요", `<p class="hint" style="margin:0 0 6px">AI를 어디에 활용했나요?</p>
@@ -2238,7 +2235,7 @@ function applyRub(){
 }
 /* ----- 수업 실천 공유 게시판 ----- */
 const BD = { cards:null, filter:"", kind:"", sort:"new", busy:false, at:0 };
-const KIND_LIST = [["design", "평가 설계", "문항·채점기준·안내문 만들기"], ["grade", "채점", "AI로 가채점하고 교사가 검토"], ["feedback", "피드백", "AI 피드백 초안을 다듬어 돌려주기, 학생 AI 활용 지도"]];
+const KIND_LIST = [["design", "평가 설계", "문항·채점기준·안내문 만들기"], ["grade", "채점", "AI로 가채점하고 교사가 검토"], ["feedback", "피드백", "AI 피드백 초안을 다듬어 돌려주기, 학생 AI 활용 지도"], ["other", "기타", "그 밖의 AI 활용"]];
 const KIND_NAME = Object.fromEntries(KIND_LIST.map(([k, t]) => [k, t]));
 const firstSent = t => (String(t || "").trim().split(/(?<=[.!?。])\s+|\n/)[0] || "").slice(0, 120);
 const SAMPLE_CARDS = [
@@ -2289,7 +2286,6 @@ async function boardAct(action, extra, btn){
 function drawRail(){
   let lastZone = "start";
   $("rail").innerHTML = `<span class="rail-label">실습 단계</span>` + STEPS.map((s, i) => {
-    if (i === 7) return "";
     let head = "";
     if (s.zone !== lastZone && ZONES[s.zone]) { head = `<span class="zone-h z-${s.zone}">${ZONES[s.zone][0]}${ZONES[s.zone][1] ? `<small>${ZONES[s.zone][1]}</small>` : ""}</span>`; lastZone = s.zone; }
     let tag = "";
@@ -2299,7 +2295,6 @@ function drawRail(){
 }
 
 function draw(){
-  if (S.step === 7) S.step = 8;
   $("sampleBanner").hidden = !(S.sample || PREVIEW);
   $("bannerText").innerHTML = PREVIEW ? "<b>예시 둘러보기</b> 통합사회2 공간 불평등 정책 제안서 수업의 설계안이에요. 고쳐도 저장되지 않아요. 왼쪽 단계를 눌러 살펴보세요."
     : "<b>예시 설계안</b> 통합사회2 공간 불평등 정책 제안서 수업으로 채워져 있어요. 내 설계를 하려면 오른쪽 위 <b>새로 시작</b>을 누르세요.";
@@ -2330,7 +2325,7 @@ function copy(text, btn){
   const fallback = () => { $("copyArea").value = text; $("copyModal").hidden = false; $("copyArea").focus(); $("copyArea").select(); };
   try { navigator.clipboard.writeText(text).then(done, fallback); } catch(e){ fallback(); }
 }
-const allPrompts = () => [1,2,3,4,6].map((n, i) => `■ AI 활용 ${"①②③④⑤"[i]} ${titleOf(n)}\n\n${PROMPTS[n]()}`).join("\n\n" + "-".repeat(30) + "\n\n");
+const allPrompts = () => [1,2,3,4].map((n, i) => `■ AI 활용 ${"①②③④⑤"[i]} ${titleOf(n)}\n\n${PROMPTS[n]()}`).join("\n\n" + "-".repeat(30) + "\n\n");
 
 /* ----- 시트 연결 ----- */
 let login = null, dirty = false, saveTimer = null;
@@ -2345,6 +2340,47 @@ async function api(action, extra = {}){
   const r = await fetch(SERVER_URL, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(Object.assign({ action }, login, extra)) });
   const j = await r.json(); if (!j.ok) throw new Error(j.error || "저장하지 못했어요.");
   return j;
+}
+async function drawReflection(){
+  const input = $("reflectionText"), action = $("reflectionAction"), msg = $("reflectionMsg");
+  const wall = $("reflectionWall"), refresh = $("reflectionRefresh");
+  const show = notes => {
+    wall.innerHTML = notes.length ? notes.map(n => '<article class="reflection-note"><p>' + esc(n.text) + '</p><small>' + esc(n.name) + '</small></article>').join("") : '<p class="hint">아직 붙은 포스트잇이 없어요.</p>';
+  };
+  refresh.onclick = async () => {
+    refresh.disabled = true;
+    try { show((await api("readReflection")).notes); }
+    catch(e) { wall.textContent = "소감을 불러오지 못했어요. 다시 시도해 주세요."; }
+    finally { refresh.disabled = false; }
+  };
+  if (PREVIEW || !login) { msg.textContent = "로그인하면 소감을 보고 붙일 수 있어요."; refresh.disabled = true; return; }
+  msg.textContent = "제출 여부를 확인하고 있어요.";
+  try {
+    const result = await api("readReflection");
+    if (typeof result.reflection !== "string") throw new Error("소감을 불러오지 못했어요.");
+    show(result.notes);
+    let editing = !result.reflection;
+    input.value = result.reflection; input.disabled = false; input.readOnly = !editing;
+    action.disabled = false; action.textContent = editing ? "포스트잇 붙이기" : "다시 수정하기";
+    msg.textContent = editing ? "" : "제출했어요.";
+    action.onclick = async () => {
+      if (!editing) {
+        editing = true; input.readOnly = false; action.textContent = "수정한 포스트잇 붙이기";
+        msg.textContent = ""; input.focus(); return;
+      }
+      const text = input.value.trim();
+      if (!text) { msg.textContent = "소감을 입력해 주세요."; input.focus(); return; }
+      action.disabled = true; input.readOnly = true; msg.textContent = "제출 중…";
+      try {
+        const saved = await api("submitReflection", { reflection:text, publish:true }); show(saved.notes);
+        editing = false; input.value = text; msg.textContent = "제출했어요."; action.textContent = "다시 수정하기";
+      } catch(e) { msg.textContent = e.message; input.readOnly = false; }
+      finally { action.disabled = false; }
+    };
+  } catch(e) {
+    msg.textContent = e.message; action.disabled = false; action.textContent = "다시 불러오기";
+    action.onclick = () => { action.disabled = true; drawReflection(); };
+  }
 }
 async function saveSheet(){
   if (!login || !SERVER_URL) return;
@@ -2420,8 +2456,8 @@ function renderAdmin(){
     </div>
     ${pres.length ? `<div class="card"><div class="card-h"><h2>나눔회 발표해도 좋다고 한 선생님</h2></div><div class="presl">${[["중학교", presM], ["고등학교", presH]].map(([t, l]) => `<div><b>${t}</b>${l.length ? l.sort((a, b) => (b.likes || 0) - (a.likes || 0)).map(p => `<p>${esc(p.name)} · ${esc(p.who || "")} · ♥ ${p.likes || 0}<br><span class="hint">${esc(p.sum || "")}</span></p>`).join("") : '<p class="hint">아직 없어요</p>'}</div>`).join("")}</div></div>` : ""}
     <div class="card"><div class="card-h"><h2>선생님별 현황</h2><label class="ck sp" style="margin-left:auto"><input type="checkbox" id="admOnly"${ADM.only ? " checked" : ""}><span>실천 기록 <b>아직 안 낸 분만</b> 보기</span></label></div>
-      <div class="tbl-wrap"><table class="admt"><thead><tr><th>이름</th><th>학교급·과목</th><th>설계안 진행</th><th>점검</th><th>마지막 저장</th><th>실천 기록</th><th>갈래</th><th>파일</th><th>게시판</th><th>발표</th></tr></thead><tbody>
-      ${rows.map(p => `<tr class="${p.practice === "제출함" ? "" : "todo"}"><td><b>${esc(p.name)}</b></td><td>${esc(p.who || "-")}</td><td>${p.absent ? "-" : bar(p)}</td><td>${esc(p.checks || "-")}</td><td>${fmtT(p.saved)}</td><td>${pill(p)}${p.practiceAt ? `<br><span class="hint">${fmtT(p.practiceAt)}</span>` : ""}</td><td>${KIND_NAME[p.kind] || "-"}</td><td>${p.files || 0}</td><td>${p.board ? `올림 · ♥ ${p.likes || 0}` : "-"}</td><td>${p.present ? "✓" : ""}</td></tr>`).join("") || '<tr><td colspan="10" class="hint">아직 아무도 없어요.</td></tr>'}
+      <div class="tbl-wrap"><table class="admt"><thead><tr><th>이름</th><th>학교급·과목</th><th>설계안 진행</th><th>점검</th><th>마지막 저장</th><th>연수 소감</th><th>실천 기록</th><th>갈래</th><th>파일</th><th>게시판</th><th>발표</th></tr></thead><tbody>
+      ${rows.map(p => `<tr class="${p.practice === "제출함" ? "" : "todo"}"><td><b>${esc(p.name)}</b></td><td>${esc(p.who || "-")}</td><td>${p.absent ? "-" : bar(p)}</td><td>${esc(p.checks || "-")}</td><td>${fmtT(p.saved)}</td><td>${p.reflection ? '<details><summary>제출함</summary><p style="white-space:pre-wrap">' + esc(p.reflection) + "</p></details>" : "미제출"}</td><td>${pill(p)}${p.practiceAt ? `<br><span class="hint">${fmtT(p.practiceAt)}</span>` : ""}</td><td>${KIND_NAME[p.kind] || "-"}</td><td>${p.files || 0}</td><td>${p.board ? `올림 · ♥ ${p.likes || 0}` : "-"}</td><td>${p.present ? "✓" : ""}</td></tr>`).join("") || '<tr><td colspan="11" class="hint">아직 아무도 없어요.</td></tr>'}
       </tbody></table></div></div>
     <div class="card"><div class="card-h"><h2>연수생 명단</h2></div><p class="hint">명단을 넣어 두면 아직 들어오지 않은 선생님도 표에 '아직 안 들어옴'으로 보여요. 한 줄에 한 명, 앱에 쓰는 이름 그대로 넣어 주세요.</p>
       <textarea id="admRoster" rows="5">${esc(d.roster)}</textarea><div class="nav"><span class="hint" id="admMsg"></span><button class="btn primary" type="button" id="admSave">명단 저장</button></div></div>`;
