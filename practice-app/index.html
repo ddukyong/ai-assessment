@@ -1953,12 +1953,20 @@ ${Ls.map(L => `${L}: ${es.length > 1 ? es.map(() => "○").join(" / ") : "○"} 
 (수준마다 예시답안과 유사답안 인정 표현)`;
 }
 let SIM_HAS = false;
+/* 가채점은 답안 1편: 'AI가 준 답' 칸에 여러 편이 있으면 둘째 편부터 지움 (예전에 3·5편을 붙여 넣은 경우 포함) */
+function simTrim(){
+  const t = String(S.s4.ai || ""), hs = [...t.matchAll(/^[ \t>*#]*\\?\[?\s*\**\s*가상\s*(?:학생\s*)?답안\s*[A-E]/gm)];
+  if (hs.length < 2) return;
+  S.s4.ai = t.slice(0, hs[1].index).trimEnd(); const f = $("f_s4_ai"); if (f) f.value = S.s4.ai;
+  S.s4.ai2 = ""; touched();
+}
 const simAll = () => parseSim(String(S.s4.ai || "") + "\n" + String(S.s4.ai2 || ""));
 const simGrade = L => (S.s4.grades || {})[L] || {};
 const simSum = (L, es) => es.reduce((a, e, i) => a + (parseFloat(simGrade(L)["e" + i]) || 0), 0);
 const simDone = (L, es) => es.length > 0 && es.every((e, i) => String(simGrade(L)["e" + i] ?? "") !== "");
 function drawSim(){
   const box = $("simBox"), cmp = $("simCmp"); if (!box) return;
+  simTrim();
   const p = parseSim(S.s4.ai), es = simElems(), Ls = SIM_L.filter(L => p.ans[L]).slice(0, 1);  // 가채점은 답안 1편만 (여러 편을 붙여 넣어도 첫 편만)
   const ro = PREVIEW ? " disabled" : "";
   if (!Ls.length) {
