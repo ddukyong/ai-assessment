@@ -329,10 +329,14 @@ details.att .btn{margin-bottom:8px}
 .pcondh{font-weight:700;margin-top:8px}
 .pno{font-weight:700;margin-right:6px}
 .pline.added .body{color:#c3303b}
+.pgrip{flex:none;cursor:grab;color:#c9c1af;user-select:none;touch-action:none;font-weight:700;letter-spacing:-3px;padding:1px 4px 0 0;margin-left:-4px}
+.pgrip:hover{color:#5a6575}
+.dragging{opacity:.55;outline:2px dashed #c3303b;outline-offset:2px;border-radius:6px}
 .pline .body:empty::before{content:attr(data-ph);color:#b9b1a0}
 .padd{font:inherit;font-size:13px;color:#c3303b;background:none;border:1px dashed #e0b9bc;border-radius:6px;padding:3px 10px;margin:4px 0 2px;cursor:pointer}
 .padd:hover{background:#fbe9ea}
 .pfix{margin-top:12px}
+.petc{margin-top:12px}
 
 @media (max-width:560px){ .cand-a{grid-template-columns:minmax(0,1fr)} }
 .aimemo p{white-space:pre-wrap}
@@ -492,7 +496,7 @@ const blank = () => ({
   s0:{ level:"고등학교", grade:"", subject:"", subjKey:"", area:"", q:"", picks:[], code:"", std:"", levels:"", context:"" },
   custom:[],
   s1:{ ai:"", final:"", judge:{} },
-  s2:{ type:"논술형", cmode:"AI가 제안", situation:"", data:"", points:"", length:"", ai:"", q:"", d:"", c:"", judge:{}, link:{}, add:[] },
+  s2:{ type:"논술형", cmode:"AI가 제안", situation:"", data:"", points:"", length:"", ai:"", q:"", d:"", c:"", judge:{}, link:{}, add:[], order:{}, etc:"" },
   s3:{ mode:"분석적", n:"3", ai:"", final:"", judge:{} },
   s4:{ ai:"", rows:[{},{},{},{},{}], grades:{}, open:false, key:"", final:"", fix:"" },
   s5:{ rows:H5(), mark:true, honest:false, self:true, ai:"", final:"" },
@@ -1539,6 +1543,17 @@ function aiLink(notes){
   return Object.keys(out).length ? out : null;
 }
 /* 판단을 이 초안에 맞춤: 글이 바뀐 부분의 판단은 지우고, 예전 형식(pick)은 고친 문장·빼기로 바꿈. 초안이 바뀌면 연결을 AI 표시로 새로 채움 */
+/* 자료·조건 순서: 교사가 끌어서 바꾼 순서(S.s2.order)대로. 보이는 기호·번호는 자리대로 다시 붙임 */
+function orderedParts(it){
+  const all = partList(it).concat(addedParts(it)), O = S.s2.order || {};
+  const sort = kind => { const ks = O[kind] || [], list = all.filter(p => p.kind === kind);
+    return list.map((p, n) => [ks.includes(p.key) ? ks.indexOf(p.key) : 1000 + n, p]).sort((a, b) => a[0] - b[0]).map(x => x[1]); };
+  const ds = sort("d"), cs = sort("c");
+  ds.forEach((p, i) => { p.show = "자료 (" + "가나다라마바사아자차"[i] + ")"; p.cap = "(" + "가나다라마바사아자차"[i] + ")"; });
+  cs.forEach((p, i) => { p.show = "조건 " + (i + 1); });
+  all[0].show = "발문";
+  return { q:all[0], ds, cs, moved:{ d:ds.some((p, i) => p !== all.filter(x => x.kind === "d")[i]), c:cs.some((p, i) => p !== all.filter(x => x.kind === "c")[i]) } };
+}
 function itemSync(it, L){
   const J = S.s2.judge ||= {};
   L.forEach(p => { const j = J[p.key]; if (!j) return;
@@ -1547,7 +1562,7 @@ function itemSync(it, L){
     if (j.pick !== undefined) { if (j.pick === "drop") j.drop = true; if (j.pick !== "edit") delete j.text; ["pick", "iss", "own", "ownOpen", "memo", "kept", "chk", "reason"].forEach(k => delete j[k]); } });
   const sig = L.map(p => p.text).join("|");
   if (S.s2.linkSrc === undefined && Object.keys(S.s2.link || {}).length) S.s2.linkSrc = sig;
-  if (S.s2.linkSrc !== sig) { const m = aiLink(it.notes); S.s2.link = m || {}; S.s2.linkAI = !!m; S.s2.linkSrc = sig; S.s2.add = []; }
+  if (S.s2.linkSrc !== sig) { const m = aiLink(it.notes); S.s2.link = m || {}; S.s2.linkAI = !!m; S.s2.linkSrc = sig; S.s2.add = []; S.s2.order = {}; S.s2.etc = ""; }
 }
 const curText = p => { if (p.added) return p.text; const j = (S.s2.judge || {})[p.key] || {}; return j.text != null ? j.text : p.text; };
 /* 교사가 더한 자료·조건: 내용을 바로 쓰거나 '이런 자료가 필요함'처럼 말로 적음 → 수정 프롬프트에 들어감 */
@@ -1562,7 +1577,8 @@ function pline(p, wrap){
     return `<button type="button" class="ptag${on ? " on" : ""}" style="--c:var(--e${i % 6})" data-ptag="${p.key}|${i}" title="평가 요소 ${ELN(i)}: ${esc(e.line)}" aria-label="${esc(p.label)}에 평가 요소 ${ELN(i)} ${on ? "담김" : "안 담김"}"${ro}>${ELN(i)}</button>`; }).join("")}</span>`;
   const tools = PREVIEW ? "" : p.added ? `<button type="button" class="x" data-pdel="${p.key}">지우기</button>` : `${edited ? `<button type="button" data-pundo="${p.key}">원래대로</button>` : ""}${p.kind === "q" ? "" : j.drop ? `<button type="button" data-pdrop="${p.key}">되살리기</button>` : `<button type="button" class="x" data-pdrop="${p.key}">빼기</button>`}`;
   const ph = p.added ? ` data-ph="${p.kind === "d" ? "자료 내용을 쓰거나, 필요한 자료를 말로 적어요 (예: 순자의 성악설을 보여 주는 원문)" : "조건을 쓰거나, 필요한 조건을 말로 적어요"}"` : "";
-  return `<div class="pline${j.drop ? " dropped" : ""}${edited ? " edited" : ""}${p.added ? " added" : ""}"><div class="pb">${wrap(`<span class="body" contenteditable="${!j.drop && !PREVIEW}" spellcheck="false" data-pedit="${p.key}"${ph} aria-label="${esc(p.label)}">${esc(t)}</span>`)}${edited ? `<span class="orig">${esc(p.text)}</span>` : ""}</div>${tags}<span class="ptools">${tools}</span></div>`;
+  const grip = p.kind === "q" || PREVIEW ? "" : `<span class="pgrip" data-grip="${p.key}" title="끌어서 순서 바꾸기" aria-hidden="true">⋮⋮</span>`;
+  return `<div class="pline${j.drop ? " dropped" : ""}${edited ? " edited" : ""}${p.added ? " added" : ""}"${p.kind === "c" ? ` data-unit="${p.key}" data-kind="c"` : ""}>${grip}<div class="pb">${wrap(`<span class="body" contenteditable="${!j.drop && !PREVIEW}" spellcheck="false" data-pedit="${p.key}"${ph} aria-label="${esc(p.label)}">${esc(t)}</span>`)}${edited ? `<span class="orig">${esc(p.text)}</span>` : ""}</div>${tags}<span class="ptools">${tools}</span></div>`;
 }
 /* 교사가 시험지에서 고친 것·뺀 것·더한 것을 모아 문항 수정 프롬프트로 */
 function itemFixPrompt(){
@@ -1570,7 +1586,12 @@ function itemFixPrompt(){
   L.forEach(p => { const j = J[p.key] || {};
     if (j.drop) out.push(`· ${p.label} 빼기`);
     else if (j.text != null && j.text !== p.text) out.push(`· ${p.label} 고침 → "${j.text}" (교사가 고친 문장을 그대로 쓰세요)`); });
+  const etc = String(S.s2.etc || "").trim();
   AP.filter(p => p.text.trim()).forEach(p => out.push(`· ${p.label} 추가: "${p.text.trim()}" (내용이면 다듬어 넣고, 필요한 것을 설명한 말이면 그에 맞게 만들어 넣으세요)`));
+  const OP = orderedParts(it);
+  if (OP.moved.d) out.push(`· 자료 순서를 ${OP.ds.map(p => p.label.replace("자료 ", "")).join(", ")} 순서로 바꿈 (발문·조건 속 자료 기호도 새 순서에 맞게 고쳐 주세요)`);
+  if (OP.moved.c) out.push(`· 조건 순서를 ${OP.cs.map(p => p.label).join(", ")} 순서로 바꿈`);
+  if (etc) out.push(...etc.split("\n").map(l => l.trim()).filter(Boolean).map(l => `· 기타: ${l.replace(/^[·•\-]\s*/, "")}`));
   if (!out.length) return "";
   const live = L.concat(AP).filter(p => p.kind === "c" && !(J[p.key] || {}).drop && (!p.added || p.text.trim()));
   if (Object.keys(LK).length) elemStems().forEach((e, i) => { if (!live.some(p => (LK[i] || {})[p.key])) out.push(`· 평가 요소 ${ELN(i)}을(를) 채점할 조건이 없음 → 조건으로 확인할 수 있게 해 주세요`); });
@@ -1600,29 +1621,31 @@ ${out.join("\n")}
 ※ 평가 요소 반영: ① 발문, 조건 1 / ② 조건 2 처럼 평가 요소마다 담은 부분(발문·조건)을 한 줄로
 ※ 바꾼 점: 교사 수정 사항 말고 더 바꾼 곳이 있으면 한 줄씩`;
 }
+const fixBox = fix => fix ? `<div class="prompt pfix"><div class="bar">수정 프롬프트<span class="pnote">고친 것·뺀 것·더한 것·기타 수정이 들어가요. AI에 붙여 넣고, 받은 답을 위 'AI가 준 답' 칸에 덮어 붙여 넣으면 다시 시험지로 보여 줘요.</span><button class="btn primary" type="button" data-copy="fix">복사</button></div><pre>${esc(fix)}</pre></div>` : "";
 function drawItem(){
   const box = $("itemList"); if (!box) return; PENDING = false;
   const it = parseItem(S.s2.ai), sum = $("itemSum");
   if (!it.q && !it.data.length && !it.cond.length) { box.innerHTML = `<p class="hint">위 칸에 AI 답을 붙여 넣으면 학생이 받을 시험지 모양으로 보여 줘요.</p>`; if (sum) sum.textContent = ""; return; }
   const L = partList(it); itemSync(it, L);
   const J = S.s2.judge, LK = S.s2.link || {}, elems = elemStems();
-  const AP = addedParts(it), live = L.concat(AP).filter(p => p.kind !== "d" && !(J[p.key] || {}).drop);
+  const AP = addedParts(it), OP = orderedParts(it), live = [OP.q].concat(OP.cs).filter(p => !(J[p.key] || {}).drop);
   const legend = elems.length ? `<div class="plegend"><div class="hint"><b style="color:var(--ink)">평가 요소가 담긴 곳</b> · ${S.s2.linkAI ? "색 동그라미는 AI가 표시한 곳이에요. 틀렸으면 시험지 오른쪽 동그라미를 눌러 고쳐요." : "시험지 오른쪽 동그라미를 눌러 평가 요소가 담긴 곳을 표시해요."}</div>` +
     elems.map((e, i) => { const at = live.filter(p => (LK[i] || {})[p.key]), cond = at.some(p => p.kind === "c");
-      return `<div class="el"><span class="edot" style="--c:var(--e${i % 6})">${ELN(i)}</span><span class="t">${esc(e.line.replace(/^\s*[①-⑳\d]+[.)]?\s*/, ""))}</span>${cond ? `<span class="where">${at.map(p => p.label).join(" · ")}</span>` : `<span class="miss">⚠ 채점할 조건 없음</span>`}</div>`; }).join("") + `</div>` : "";
+      return `<div class="el"><span class="edot" style="--c:var(--e${i % 6})">${ELN(i)}</span><span class="t">${esc(e.line.replace(/^\s*[①-⑳\d]+[.)]?\s*/, ""))}</span>${cond ? `<span class="where">${at.map(p => p.show).join(" · ")}</span>` : `<span class="miss">⚠ 채점할 조건 없음</span>`}</div>`; }).join("") + `</div>` : "";
   const memo = it.notes.filter(l => !/평가\s*요소\s*반영/.test(l));
-  const q = L[0], ds = L.filter(p => p.kind === "d").concat(AP.filter(p => p.kind === "d")), cs = L.filter(p => p.kind === "c").concat(AP.filter(p => p.kind === "c"));
+  const { q, ds, cs } = OP;
   const addBtn = k => PREVIEW ? "" : `<button type="button" class="padd" data-padd="${k}">+ ${k === "d" ? "자료" : "조건"} 추가</button>`;
   const fix = itemFixPrompt();
   box.innerHTML = legend +
     `<div class="plook"><b>볼 것</b><span>발문: 할 일·반응 지시어·배점이 보이나?</span><span>자료: 출처나 가상 표시가 있나?</span><span>조건: 정답을 알려 주지 않나?</span></div>` +
     `<div class="paper">` + pline(q, b => `<span class="pno">1.</span>${b}`) +
-    (it.noData && !ds.length ? `<p class="hint" style="margin:8px 0">(자료 없음)</p>` : ds.map(d => `<div class="pdata">${d.dl ? `<div class="cap">${esc(d.dl)}</div>` : ""}${pline(d, b => b)}</div>`).join("")) + addBtn("d") +
+    (it.noData && !ds.length ? `<p class="hint" style="margin:8px 0">(자료 없음)</p>` : ds.map(d => `<div class="pdata" data-unit="${d.key}" data-kind="d"><div class="cap">${esc(d.cap)}</div>${pline(d, b => b)}</div>`).join("")) + addBtn("d") +
     `<div class="pcondh">&lt;조건&gt;</div>` + cs.map(c => pline(c, b => `· ${b}`)).join("") + addBtn("c") + `</div>` +
-    (fix ? `<div class="prompt pfix"><div class="bar">수정 프롬프트<span class="pnote">고친 것·뺀 것·더한 것이 들어가요. AI에 붙여 넣고, 받은 답을 위 'AI가 준 답' 칸에 덮어 붙여 넣으면 다시 시험지로 보여 줘요.</span><button class="btn primary" type="button" data-copy="fix">복사</button></div><pre>${esc(fix)}</pre></div>` : "") +
+    `<div class="petc">${field("기타 수정할 내용 (있으면 한 줄씩)", "s2.etc", { area:true, rows:2, ph:"예: 자료 (나)를 더 짧게 / 발문에 '학생회 대표로서'라는 역할을 넣어 주세요" })}</div>` +
+    `<div id="itemFix">${fixBox(fix)}</div>` +
     (memo.length ? `<div class="aimemo" style="margin-top:10px"><b>AI가 단 메모</b>${memo.map(l => `<p>${esc(l)}</p>`).join("")}</div>` : "");
   const ed = L.filter(p => curText(p) !== p.text && !(J[p.key] || {}).drop).length, dr = L.filter(p => (J[p.key] || {}).drop).length, ad = AP.filter(p => p.text.trim()).length;
-  if (sum) sum.textContent = ed || dr || ad ? `고친 줄 ${ed}개 · 뺀 줄 ${dr}개 · 더한 줄 ${ad}개` : "고친 곳이 없어요. 괜찮으면 그대로 확정해도 돼요.";
+  if (sum) sum.textContent = ed || dr || ad || fix ? `고친 줄 ${ed}개 · 뺀 줄 ${dr}개 · 더한 줄 ${ad}개` : "고친 곳이 없어요. 괜찮으면 그대로 확정해도 돼요.";
 }
 /* 글자를 고치다가 다른 단추를 누를 때 화면을 먼저 다시 그리면 클릭이 사라짐 → 누르는 중이면 손을 뗀 뒤에 다시 그림 */
 let PENDING = false, PDOWN = false;
@@ -1642,6 +1665,24 @@ document.addEventListener("keydown", e => { const k = e.target.dataset && e.targ
   if (k && e.key === "Enter" && !e.shiftKey && k[0] !== "d") { e.preventDefault(); e.target.blur(); } });
 document.addEventListener("paste", e => { if (!(e.target.closest && e.target.closest("[data-pedit]"))) return;
   e.preventDefault(); document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain")); });
+/* 자료·조건 끌어서 순서 바꾸기 (마우스·터치 모두) */
+let DRAG = null;
+document.addEventListener("pointerdown", e => {
+  const g = e.target.closest("[data-grip]"); if (!g || PREVIEW) return;
+  const u = g.closest("[data-unit]"); if (!u) return;
+  e.preventDefault(); DRAG = { u, kind:u.dataset.kind }; u.classList.add("dragging");
+});
+document.addEventListener("pointermove", e => {
+  if (!DRAG) return; e.preventDefault();
+  const sibs = [...document.querySelectorAll(`#itemList [data-unit][data-kind="${DRAG.kind}"]`)].filter(x => x !== DRAG.u);
+  const next = sibs.find(x => { const r = x.getBoundingClientRect(); return e.clientY < r.top + r.height / 2; });
+  if (next) { if (DRAG.u.nextElementSibling !== next) next.before(DRAG.u); } else if (sibs.length) sibs[sibs.length - 1].after(DRAG.u);
+});
+document.addEventListener("pointerup", () => {
+  if (!DRAG) return; const { kind } = DRAG; DRAG.u.classList.remove("dragging"); DRAG = null;
+  (S.s2.order ||= {})[kind] = [...document.querySelectorAll(`#itemList [data-unit][data-kind="${kind}"]`)].map(x => x.dataset.unit);
+  touched(); drawItem();
+});
 function itemClick(e){
   const b = e.target.closest("[data-ptag],[data-pdrop],[data-pundo],[data-padd],[data-pdel]"); if (!b) return false;
   if (PREVIEW) return true;
@@ -1655,13 +1696,11 @@ function itemClick(e){
   drawItem(); touched(); return true;
 }
 function applyItem(){
-  const it = parseItem(S.s2.ai), J = S.s2.judge || {}, keep = (k, t) => { const j = J[k] || {}; return j.drop ? null : j.text != null ? j.text : t; };
-  S.s2.q = keep("q", it.q) || it.q;
-  if (it.noData) S.s2.d = S.s2.d || "자료를 따로 제시하지 않음 (학생이 조사한 자료 활용)";
-  else S.s2.d = it.data.map((d, i) => { const t = keep("d" + i, d.text); return t == null ? null : (d.label ? d.label + " " : "") + t; }).filter(x => x != null).join("\n\n") || "자료를 따로 제시하지 않음";
-  const AP = addedParts(it).filter(p => p.text.trim());
-  if (AP.some(p => p.kind === "d")) S.s2.d = (it.noData ? "" : S.s2.d + "\n\n") + AP.filter(p => p.kind === "d").map(p => p.dl + " " + p.text.trim()).join("\n\n");
-  const cs = it.cond.map((c, i) => keep("c" + i, c)).filter(x => x != null).concat(AP.filter(p => p.kind === "c").map(p => p.text.trim())); S.s2.c = cs.length ? cs.map(x => "· " + x).join("\n") : "없음";
+  const it = parseItem(S.s2.ai), J = S.s2.judge || {}, OP = orderedParts(it), keep = p => { if (p.added) return p.text.trim() || null; const j = J[p.key] || {}; return j.drop ? null : j.text != null ? j.text : p.text; };
+  S.s2.q = keep(OP.q) || it.q;
+  const ds = OP.ds.map(keep).filter(x => x != null);
+  S.s2.d = ds.length ? ds.map((t, i) => "(" + "가나다라마바사아자차"[i] + ") " + t).join("\n\n") : it.noData ? (S.s2.d || "자료를 따로 제시하지 않음 (학생이 조사한 자료 활용)") : "자료를 따로 제시하지 않음";
+  const cs = OP.cs.map(keep).filter(x => x != null); S.s2.c = cs.length ? cs.map(x => "· " + x).join("\n") : "없음";
   touched(); draw(); const f = $("f_s2_q"); if (f) f.scrollIntoView({ block:"center" });
 }
 /* ----- 채점기준: 채점 요소별 판단 ----- */
@@ -2094,7 +2133,7 @@ document.addEventListener("input", e => {
     t.addEventListener("blur", () => { const d = $("simRaw"); if (d && Object.keys(parseSim(S.s4.ai).ans).length) { d.open = false; d.querySelector("summary").textContent = "붙여 넣은 원문 펼치기 (AI 채점과 예시답안이 보여요)"; } }, { once:true });
     touched(); return;
   }
-  if (t.dataset.bind) { set(t.dataset.bind, t.type === "checkbox" ? t.checked : t.value); if (t.dataset.bind === "s1.ai") drawJudge(); if (t.dataset.bind === "s2.ai" || t.dataset.bind === "s1.final") drawItem(); if (t.dataset.bind === "s3.ai") drawRub(); }
+  if (t.dataset.bind) { set(t.dataset.bind, t.type === "checkbox" ? t.checked : t.value); if (t.dataset.bind === "s1.ai") drawJudge(); if (t.dataset.bind === "s2.ai" || t.dataset.bind === "s1.final") drawItem(); if (t.dataset.bind === "s2.etc") { const x = $("itemFix"); if (x) x.innerHTML = fixBox(itemFixPrompt()); } if (t.dataset.bind === "s3.ai") drawRub(); }
   else if (t.dataset.check) S.checks[t.dataset.check] = t.checked;
   else return;
   saveLocal(); refresh();
