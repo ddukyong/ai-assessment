@@ -426,7 +426,7 @@ const sample = () => {
 const STD = (window.STANDARDS && window.STANDARDS.subjects) || [];
 const sKey = x => x.level + "|" + x.name;
 const areaNo = code => (String(code).match(/(\d{2})-\d{2}$/) || [])[1] || "";
-const stdPool = st => STD.flatMap(x => x.items.map(it => ({ code:it.code, text:it.text, subj:x.name, key:sKey(x) })))
+const stdPool = st => STD.flatMap(x => x.items.map(it => ({ code:it.code, text:it.text, subj:`${x.name} (${x.level === "중학교" ? "중" : "고"})`, key:sKey(x) })))
   .concat(((st || (typeof S === "object" && S) || {}).custom || []).map(it => ({ code:it.code, text:it.text, subj:"붙여 넣은 성취기준", key:"custom" })));
 function derive(st){
   const p = st.s0.picks || [];
