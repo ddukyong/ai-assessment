@@ -222,7 +222,7 @@ td input[type=text],td select{min-width:110px}
 .std-item input{margin:4px 0 0;width:16px;height:16px;accent-color:var(--accent)}
 .std-item.on{background:var(--accent-soft)}
 .code{font-weight:700;color:var(--accent);white-space:nowrap}
-.vb{font-weight:600;color:var(--ink);background:linear-gradient(transparent 62%,var(--accent-soft) 62%)}
+.vb{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:4px}
 mark{background:var(--warn-soft);color:inherit;border-radius:3px;padding:0 1px}
 .std-empty{padding:18px 14px;color:var(--muted);font-size:13.5px}
 .picked{display:flex;flex-direction:column;gap:8px}
@@ -295,23 +295,38 @@ details.att .btn{margin-bottom:8px}
 .flag{font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px}
 .flag.warn{background:var(--warn-soft);color:var(--warn)} .flag.ok{background:var(--ok-soft);color:var(--ok)}
 .cand-a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}
-.cqs{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
-.cq{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.cq-l{font-size:13px;color:var(--muted);min-width:56px}
-.cq-b{display:inline-flex;gap:4px;flex-wrap:wrap}
-.qb{font:inherit;font-size:12.5px;line-height:1.3;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
-.qb:hover{border-color:var(--muted);color:var(--ink)} .qb:disabled{cursor:default}
-.qb.on.good{background:var(--ok-soft);color:var(--ok);border-color:var(--ok);font-weight:600}
-.qb.on.bad{background:var(--pen-soft);color:var(--pen);border-color:var(--pen);font-weight:600}
-.qb.on.mid{background:var(--warn-soft);color:var(--warn);border-color:var(--warn);font-weight:600}
-.qb.on.el{background:var(--accent-soft);color:var(--accent);border-color:var(--accent);font-weight:600}
-.cjd{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding-top:8px;border-top:1px dashed var(--line)}
-.cjd .sugt{font-size:13px;color:var(--muted)} .cjd .sugt b{color:var(--ink);font-weight:600}
-.cjd .etc{font-size:12.5px;color:var(--muted);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;margin-left:auto}
-.cand input.cin{width:100%}
-.elref{border:1px solid var(--accent);background:var(--accent-soft);border-radius:8px;padding:8px 12px;font-size:14px;line-height:1.7;margin:0 0 10px}
-@media (min-width:760px){ .elref{position:sticky;top:76px;z-index:2} }
-.elref b{display:block;font-size:12.5px;color:var(--accent)} .elref .eln{font-weight:700;color:var(--accent);margin-right:6px}
+.cfr{font-size:13px;color:var(--muted);background:var(--code);border-radius:8px;padding:8px 12px;margin-bottom:12px;line-height:1.6}
+.cfr b{color:var(--ink);font-weight:600;margin-right:6px}
+.ctabs{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.ctab{font:inherit;font-size:14px;padding:7px 12px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:var(--muted);cursor:pointer}
+.ctab.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+.ctab i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:6px;background:var(--line);vertical-align:1px}
+.ctab i.keep{background:var(--ok)} .ctab i.edit{background:var(--warn)} .ctab i.drop{background:var(--pen)}
+.cf-t{font-size:17px;line-height:1.65;margin:2px 0 16px}
+.cf-t mark{background:none;color:inherit;text-decoration:underline wavy var(--warn);text-underline-offset:4px}
+.cf-q{font-size:13px;color:var(--muted);margin:14px 0 6px}
+.cf-q b{color:var(--ink);font-weight:600}
+.cel{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;font:inherit;font-size:14.5px;line-height:1.5;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer;margin-bottom:6px}
+.cel:hover{border-color:var(--muted)} .cel:disabled{cursor:default}
+.cel .bx{width:17px;height:17px;margin-top:2px;border:1.5px solid var(--muted);border-radius:4px;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;line-height:1}
+.cel.on{border-color:var(--accent);background:var(--accent-soft)} .cel.on .bx{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.cel.none.on{border-color:var(--pen);background:var(--pen-soft)} .cel.none.on .bx{background:var(--pen);border-color:var(--pen);color:#fff}
+.cf-row{display:flex;flex-wrap:wrap;gap:0 32px}
+.sgc{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.sgc button{font:inherit;font-size:14px;padding:6px 14px;border:0;border-right:1px solid var(--line);background:none;color:var(--muted);cursor:pointer}
+.sgc button:last-child{border-right:0} .sgc button:hover{color:var(--ink)} .sgc button:disabled{cursor:default}
+.sgc button.on.good{background:var(--ok-soft);color:var(--ok);font-weight:600}
+.sgc button.on.bad{background:var(--pen-soft);color:var(--pen);font-weight:600}
+.sgc button.on.mid{background:var(--warn-soft);color:var(--warn);font-weight:600}
+.clue{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13.5px;border-left:3px solid var(--warn);background:var(--warn-soft);padding:8px 12px;margin-top:12px}
+.clue b{color:var(--warn);font-weight:600} .clue span{flex:1 1 260px}
+.clue button{font:inherit;font-size:12.5px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer}
+.clue.kept{background:none;border-left-color:var(--line);color:var(--muted)} .clue.kept b{color:var(--muted)}
+.cf-note{font-size:12px;color:var(--muted);margin-top:6px}
+.cf-more{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.cf-more input{width:100%}
+.cf-nav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px}
+.cf-nav .etc{font:inherit;font-size:13px;color:var(--muted);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
 .cov{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.8;margin-top:4px}
 .cov h4{margin:0 0 4px;font-size:14px} .cov .cv-ok{color:var(--ok)} .cov .cv-w{color:var(--warn)} .cov .sub{color:var(--muted);font-size:13px}
 
@@ -1261,7 +1276,12 @@ function subjOptions(){
     list.map(x => `<option value="${esc(sKey(x))}"${S.s0.subjKey === sKey(x) ? " selected" : ""}>${esc(x.name)} (${x.items.length}개)</option>`).join("") +
     (S.custom.length ? `<option value="custom"${S.s0.subjKey === "custom" ? " selected" : ""}>붙여 넣은 성취기준 (${S.custom.length}개)</option>` : "");
 }
-const verbs = t => t.replace(/([가-힣]+(?:한다|하고|하며|하여|살펴보고))(?=[\s,.]|$)/g, '<span class="vb">$1</span>');
+/* 성취기준의 기능(서술어)에 밑줄: 맨 끝 서술어 + 앞 절을 잇는 서술어(~하고, ~하며, 쉼표 앞 ~고/~며).
+   '~하여' 꾸밈말(활용하여, 고려하여)과 형용사(간단하고, 안전하고), 내용 서술(발생하고)은 뺌 */
+const NOT_FN = /^([가-힣]*(간단|안전|건강|친숙|쾌적|편리|행복|다양|정확|풍부|적절|유창|원활|자유|소중|필요|중요|분명|명확|발생|팽창|출현|증대|유의|고려)하(고|며)|(있|없|되|하|보)(고|며)|[가-힣]*되(고|며))$/;
+const verbs = t => t
+  .replace(/([가-힣]+하(?:고|며))(?=[\s,])|([가-힣]*(?:읽|쓰|듣)(?:고|며))(?=\s)|([가-힣]+(?:고|며))(?=,)/g, m => NOT_FN.test(m) ? m : `<span class="vb">${m}</span>`)
+  .replace(/([가-힣]+\s+수\s+있다|[가-힣]+다)(\.?\s*)$/, '<span class="vb">$1</span>$2');
 let SUBJ_OPEN = false, SUBJ_MANUAL = false;
 const subjFromList = () => { const f = STD.find(x => sKey(x) === S.s0.subjKey); return f && f.name === S.s0.subject ? f : null; };
 function drawSubj(){
@@ -1505,56 +1525,82 @@ function itemPart(key, title, text, flagFn, picks){
       <div class="flags" data-after="${key}">${after.length ? after.join("") : FO("고친 문장: 걸리는 곳 없음")}</div>` : ""}</div>`;
 }
 const FW = t => `<span class="flag warn">${t}</span>`, FO = t => `<span class="flag ok">${t}</span>`;
-/* 조건 판단: 질문에 클릭으로 답하면 판단이 제안됨 */
-const CQ = [["hint", "정답을 알려 주나요?", "채점기준에 들어갈 '답의 내용'을 조건이 대신 말해 주면 '예'"],
-  ["dup", "발문과 겹치나요?", "발문을 다시 말하는 데 그치면 '예'"]];
+/* 조건 판단: 조건을 하나씩 보며 클릭으로 답하면 판단이 제안됨.
+   자동 단서는 단어만 보고 찾는 규칙이라 틀릴 수 있음 → 근거에 밑줄을 긋고, 교사가 '내 판단 유지'를 고를 수 있게 함 */
 const YN = [["y", "예", "bad"], ["n", "아니오", "good"], ["m", "애매함", "mid"]];
 const ELN = i => "①②③④⑤⑥⑦⑧⑨"[i] || String(i + 1);
+const HINT_RE = /((?:라|다)는 점|임을|함을|이라는 [^.]*모두|예를 들어|예\s*[:)]|반드시 [^.]*넣어|모두 넣어)/;
+let CCUR = 0;
 function condSug(c){
   c = c || {}; const el = c.el || [], w = [];
   if (el.includes("x")) w.push("평가 요소와 이어지지 않음");
   if (c.hint === "y") w.push("정답(채점 내용)을 알려 줌"); if (c.hint === "m") w.push("정답 암시인지 필요한 안내인지 애매함");
   if (c.dup === "y") w.push("발문과 겹침"); if (c.dup === "m") w.push("발문과 겹치는지 애매함");
   if (String(c.etc || "").trim()) w.push(String(c.etc).trim());
-  if (!(el.length && c.hint && c.dup)) return { v:"", t:"위 질문에 모두 답하면 판단이 제안돼요", w };
-  if (el.includes("x") || c.dup === "y") return { v:"drop", t:"빼기를 제안해요", w };
-  if (c.hint === "y" || c.hint === "m" || c.dup === "m" || String(c.etc || "").trim()) return { v:"edit", t:"고치기를 제안해요", w };
-  return { v:"keep", t:"그대로 쓰기를 제안해요", w };
+  if (!(el.length && c.hint && c.dup)) return { v:"", t:"", w };
+  if (el.includes("x") || c.dup === "y") return { v:"drop", t:"빼기", w };
+  if (c.hint === "y" || c.hint === "m" || c.dup === "m" || String(c.etc || "").trim()) return { v:"edit", t:"고치기", w };
+  return { v:"keep", t:"그대로 쓰기", w };
 }
-function condPart(i, text, flags){
-  const key = "c" + i, j = S.s2.judge[key] || {}, c = j.chk || {}, el = c.el || [], ro = PREVIEW ? " disabled" : "", s = condSug(c);
-  const elems = elemStems();
-  const b = (k, v, t, cls, on, tip) => `<button type="button" class="qb ${cls}${on ? " on" : ""}" data-cq="${i}|${k}|${v}"${tip ? ` title="${esc(tip)}"` : ""}${ro}>${t}</button>`;
-  const yn = k => YN.map(([v, t, cls]) => b(k, v, t, cls, c[k] === v)).join("");
-  const after = j.pick === "edit" ? flags(j.text || text) : null, f0 = flags(text);
-  const picks = [["keep", "그대로"], ["edit", "고치기"], ["drop", "빼기"]];
+/* 자동 단서: 교사의 답과 단어 단서가 어긋날 때만 보여 줌 */
+function condClues(text, q, c){
+  const out = [], el = c.el || [], ok = c.ok || {};
+  const hm = text.match(HINT_RE);
+  if (hm && c.hint === "n") out.push({ id:"hint", undo:"hint", marks:[hm[0]], msg:`'${hm[0]}'처럼 답에 들어갈 내용을 정해 주는 표현이 있어요. 정답을 알려 주는 건 아닐까요?` });
+  const words = [...new Set((text.match(/[가-힣A-Za-z0-9]{2,}/g) || []).filter(w => !/^(것|조건|포함|서술|작성|설명|제시)/.test(w)))];
+  const shared = words.filter(w => q.includes(w.length > 2 ? w.slice(0, -1) : w));
+  if (c.dup === "n" && words.length >= 3 && shared.length / words.length >= 0.6) out.push({ id:"dup", undo:"dup", marks:shared, msg:`조건의 단어 ${words.length}개 중 ${shared.length}개가 발문에도 있어요. 발문을 다시 말하는 건 아닐까요?` });
+  elemStems().forEach((e, k) => { if (el.includes(String(k)) && e.stem && !text.includes(e.stem))
+    out.push({ id:"el" + k, undo:"el" + k, marks:[], msg:`평가 요소 ${ELN(k)}을(를) 골랐는데, 조건에 '${e.stem}'과(와) 관련된 말이 안 보여요. 이 조건으로 ${ELN(k)}을(를) 채점할 수 있을까요?` }); });
+  return out.map(x => Object.assign(x, { kept:!!ok[x.id] }));
+}
+function markText(text, marks){
+  let h = esc(text);
+  marks.filter(Boolean).sort((a, b) => b.length - a.length).forEach(m => { h = h.split(esc(m)).join(`<mark>${esc(m)}</mark>`); });
+  return h;
+}
+function condFocus(conds, q){
+  const n = conds.length; if (!n) return "";
+  if (CCUR >= n) CCUR = n - 1;
+  const i = CCUR, text = conds[i], key = "c" + i, j = S.s2.judge[key] || {}, c = j.chk || {}, el = c.el || [], ro = PREVIEW ? " disabled" : "", s = condSug(c);
+  const elems = elemStems(), clues = condClues(text, q, c);
+  const seg = (k, opts, cur) => `<div class="sgc">${opts.map(([v, t, cls]) => `<button type="button" class="${cls}${cur === v ? " on" : ""}" data-cq="${i}|${k}|${v}"${ro}>${t}</button>`).join("")}</div>`;
+  const tabs = conds.map((_, k) => { const p = (S.s2.judge["c" + k] || {}).pick || ""; return `<button type="button" class="ctab${k === i ? " on" : ""}" data-ctab="${k}">조건 ${k + 1}<i class="${p}"></i></button>`; }).join("");
+  const marks = clues.filter(x => !x.kept).flatMap(x => x.marks);
+  const elBtn = (v, label, on, cls) => `<button type="button" class="cel${cls}${on ? " on" : ""}" data-cq="${i}|el|${v}"${ro}><span class="bx">${on ? "✓" : ""}</span><span>${label}</span></button>`;
+  const after = j.pick === "edit" ? (HINT_RE.test(j.text || text) ? [FW("정답을 알려 줄 수 있어요")] : []) : null;
   const etcOpen = c.etcOpen || String(c.etc || "").trim();
-  return `<div class="cand${j.pick ? " " + j.pick : ""}"><div class="cand-h"><span class="code">조건 ${i + 1}</span><span class="ct">${esc(text) || '<span class="hint">비어 있어요</span>'}</span></div>
-    ${f0.length ? `<div class="flags">${f0.join("")}</div>` : ""}
-    <div class="cqs">
-      <span class="cq"><span class="cq-l">평가 요소</span><span class="cq-b">${elems.map((e, k) => b("el", String(k), ELN(k), "el", el.includes(String(k)), e.line)).join("")}${b("el", "x", "없음", "bad", el.includes("x"))}</span></span>
-      <span class="cq"><span class="cq-l">정답 암시</span><span class="cq-b">${yn("hint")}</span></span>
-      <span class="cq"><span class="cq-l">발문 중복</span><span class="cq-b">${yn("dup")}</span></span>
-    </div>
-    ${etcOpen ? `<input type="text" class="cin" data-cetc="${i}" value="${esc(c.etc || "")}" placeholder="기타 문제 한 줄 (예: 학생이 알기 어려운 용어가 있음)"${PREVIEW ? " readonly" : ""}>` : ""}
-    <div class="cjd"><div class="seg">${picks.map(([k, t]) => `<label><input type="radio" name="ip${key}" data-ipick="${key}" value="${k}"${j.pick === k ? " checked" : ""}${ro}>${t}${s.v === k ? " ✓" : ""}</label>`).join("")}</div>
-      <span class="sugt">${s.v ? `<b>${s.t}</b>${s.w.length ? " · " + esc(s.w.join(", ")) : ""}` : "세 가지를 고르면 판단이 제안돼요"}</span>
-      ${etcOpen || PREVIEW ? "" : `<button type="button" class="etc" data-cetc-open="${i}">+ 기타 문제</button>`}</div>
-    ${j.pick ? `<input type="text" class="cin" aria-label="조건 ${i + 1} 판단 이유" data-ireason="${key}" value="${esc(j.reason || "")}" placeholder="판단 이유 한 줄"${PREVIEW ? " readonly" : ""}>` : ""}
-    ${j.pick === "edit" ? `<textarea class="final" rows="2" aria-label="조건 ${i + 1} 고친 문장" data-itext="${key}"${PREVIEW ? " readonly" : ""}>${esc(j.text || text)}</textarea>
-      <div class="flags" data-after="${key}">${after.length ? after.join("") : FO("고친 문장: 걸리는 곳 없음")}</div>` : ""}</div>`;
+  return `<div class="ctabs">${tabs}</div>
+    <div class="cf-t">${markText(text, marks) || '<span class="hint">비어 있어요</span>'}</div>
+    <div class="cf-q"><b>이 조건으로 채점할 수 있는 평가 요소</b>를 모두 고르세요</div>
+    ${elems.map((e, k) => elBtn(String(k), `${ELN(k)} ${esc(e.line.replace(/^\s*[①-⑳\d]+[.)]?\s*/, ""))}`, el.includes(String(k)), "")).join("")}
+    ${elBtn("x", "해당하는 평가 요소가 없음", el.includes("x"), " none")}
+    <div class="cf-row"><div><div class="cf-q"><b>정답(채점 내용)을 알려 주나요?</b></div>${seg("hint", YN, c.hint)}</div>
+      <div><div class="cf-q"><b>발문과 겹치나요?</b></div>${seg("dup", YN, c.dup)}</div></div>
+    ${clues.map(x => x.kept ? `<div class="clue kept"><b>자동 단서</b><span>${esc(x.msg)} → 내 판단을 유지함</span></div>`
+      : `<div class="clue"><b>자동 단서</b><span>${esc(x.msg)}</span>${PREVIEW ? "" : `<button type="button" data-cclue="${i}|${x.id}|again">다시 볼게요</button><button type="button" data-cclue="${i}|${x.id}|keep">내 판단 유지</button>`}</div>`).join("")}
+    ${clues.length ? `<div class="cf-note">자동 단서는 단어만 보고 찾아서 틀릴 수 있어요. 최종 판단은 선생님이 해요.</div>` : ""}
+    <div class="cf-q"><b>판단</b>${s.v ? ` — ${s.t}를 제안해요${s.w.length ? " (" + esc(s.w.join(", ")) + ")" : ""}` : " — 위 세 가지에 답하면 제안이 나와요"}</div>
+    ${seg("pick", [["keep", "그대로 쓰기" + (s.v === "keep" ? " ✓" : ""), "good"], ["edit", "고치기" + (s.v === "edit" ? " ✓" : ""), "mid"], ["drop", "빼기" + (s.v === "drop" ? " ✓" : ""), "bad"]], j.pick)}
+    ${j.pick || etcOpen ? `<div class="cf-more">
+      ${j.pick ? `<input type="text" aria-label="조건 ${i + 1} 판단 이유" data-ireason="${key}" value="${esc(j.reason || "")}" placeholder="판단 이유 한 줄"${PREVIEW ? " readonly" : ""}>` : ""}
+      ${etcOpen ? `<input type="text" data-cetc="${i}" value="${esc(c.etc || "")}" placeholder="기타 문제 한 줄 (예: 학생이 알기 어려운 용어가 있음)"${PREVIEW ? " readonly" : ""}>` : ""}
+      ${j.pick === "edit" ? `<textarea class="final" rows="2" aria-label="조건 ${i + 1} 고친 문장" data-itext="${key}"${PREVIEW ? " readonly" : ""}>${esc(j.text || text)}</textarea>
+        <div class="flags" data-after="${key}">${after.length ? after.join("") : FO("고친 문장: 걸리는 곳 없음")}</div>` : ""}</div>` : ""}
+    <div class="cf-nav">${etcOpen || PREVIEW ? "<span></span>" : `<button type="button" class="etc" data-cetc-open="${i}">+ 기타 문제 적기</button>`}
+      ${i < n - 1 ? `<button type="button" class="btn" data-ctab="${i + 1}">다음 조건 →</button>` : ""}</div>`;
 }
 function condCover(n){
   const J = S.s2.judge || {}, elems = elemStems(); if (!n || !elems.length) return "";
   const rows = [...Array(n).keys()].map(i => ({ i, j:J["c" + i] || {} })), live = rows.filter(r => r.j.pick !== "drop");
+  const allEl = rows.every(r => ((r.j.chk || {}).el || []).length);
   const lines = elems.map((e, k) => {
     const by = live.filter(r => ((r.j.chk || {}).el || []).includes(String(k)) && (r.j.chk || {}).hint !== "y").map(r => "조건 " + (r.i + 1));
-    const allEl = rows.every(r => ((r.j.chk || {}).el || []).length);
-    return `<div>${by.length ? '<span class="cv-ok">✔</span>' : allEl ? '<span class="cv-w">⚠</span>' : '<span class="sub">·</span>'} 평가 요소 ${ELN(k)} ← 발문${by.length ? ", " + by.join(", ") : allEl ? ` <span class="cv-w">— 발문만 있어요. 답안에서 무엇을 보고 채점할지 정하는 조건이 없어요</span>` : ` <span class="sub">(조건마다 평가 요소를 고르면 채워져요)</span>`}</div>`;
+    return `<div>${by.length ? '<span class="cv-ok">✔</span>' : allEl ? '<span class="cv-w">⚠</span>' : '<span class="sub">·</span>'} ${esc(e.line)} ← 발문${by.length ? ", " + by.join(", ") : allEl ? ` <span class="cv-w">— 확인하는 조건이 없어요</span>` : ""}</div>`;
   }).join("");
-  const cnt = f => live.filter(r => f(r.j.chk || {})).length, todo = rows.filter(r => !r.j.pick).length, kept = rows.filter(r => r.j.pick && r.j.pick !== "drop").length;
+  const todo = rows.filter(r => !r.j.pick).length;
   return `<div class="cov"><h4>전체 점검 — 발문과 조건을 함께 따르면 평가 요소를 모두 확인할 수 있나요?</h4>${lines}
-    <div class="sub">남긴 조건 ${kept}개 · 발문과 겹침 ${cnt(c => c.dup === "y")}개 · 정답 암시 ${cnt(c => c.hint === "y")}개${todo ? ` · 아직 판단 안 한 조건 ${todo}개` : ""} <small>(정답을 알려 주는 조건과 뺀 조건은 연결에서 빠져요)</small></div></div>`;
+    <div class="sub">${todo ? `아직 판단 안 한 조건 ${todo}개 · ` : ""}뺀 조건과 정답을 알려 주는 조건은 연결에서 빠져요</div></div>`;
 }
 function drawItem(){
   const box = $("itemList"); if (!box) return;
@@ -1576,8 +1622,8 @@ function drawItem(){
       if (/\d/.test(t) && !/(19|20)\d{2}/.test(t)) f.push(FW("출처의 연도가 안 보여요"));
       if (/확인\s*필요/.test(t)) f.push(FW("AI가 [확인 필요]로 표시했어요"));
       return f; }, ALL)).join(""));
-  html += `<h3 class="ph">조건 <small>${it.cond.length}개</small></h3>` + `<p class="look"><b>확인하는 법</b> 조건마다 세 가지를 고르면 판단이 제안돼요.<br>· <b>평가 요소</b> 이 조건을 지킨 답안에서 어느 평가 요소를 채점할 수 있나<br>· <b>정답 암시</b> 채점기준에 들어갈 답의 내용을 조건이 대신 말해 주나<br>· <b>발문 중복</b> 발문을 다시 말하는 데 그치나<br><span style="color:var(--ok)">초록</span> 문제없음 · <span style="color:var(--pen)">빨강</span> 문제 · <span style="color:var(--warn)">노랑</span> 애매함</p>` + (elemStems().length ? `<div class="elref"><b>확정한 평가 요소</b>${elemStems().map((e, k) => `<div><span class="eln">${ELN(k)}</span>${esc(e.line.replace(/^\s*[①-⑳\d]+[.)]?\s*/, ""))}</div>`).join("")}</div>` : "") + (it.cond.length > 5 ? `<div class="flags">${FW("조건이 많아요. 3~5개 내외가 좋아요")}</div>` : "") +
-    it.cond.map((c, i) => condPart(i, c, t => /(라는 점|임을|이라는 .*모두|예를 들어|예\s*[:)]|반드시 .*넣어|모두 넣어)/.test(t) ? [FW("정답을 알려 줄 수 있어요")] : [])).join("") + condCover(it.cond.length);
+  html += `<h3 class="ph">조건 <small>${it.cond.length}개</small></h3>` + (it.cond.length > 5 ? `<div class="flags">${FW("조건이 많아요. 3~5개 내외가 좋아요")}</div>` : "") +
+    (it.cond.length ? `<div class="cfr"><b>발문</b>${esc(q || "(발문 없음)")}</div>` + condFocus(it.cond, q || "") + condCover(it.cond.length) : "");
   box.innerHTML = html;
 }
 function applyItem(){
@@ -2034,9 +2080,17 @@ document.addEventListener("input", e => {
 document.addEventListener("click", e => {
   const ceo = e.target.closest("[data-cetc-open]");
   if (ceo) { const j = (S.s2.judge["c" + ceo.dataset.cetcOpen] ||= {}); (j.chk ||= {}).etcOpen = true; drawItem(); const n = document.querySelector(`[data-cetc="${ceo.dataset.cetcOpen}"]`); if (n) n.focus(); return; }
+  const ctb = e.target.closest("[data-ctab]");
+  if (ctb) { CCUR = +ctb.dataset.ctab; drawItem(); const t = document.querySelector(".ctabs"); if (t) t.scrollIntoView({ behavior:"smooth", block:"start" }); return; }
+  const ccl = e.target.closest("[data-cclue]");
+  if (ccl) { if (PREVIEW) return; const [i, id, act] = ccl.dataset.cclue.split("|"), c = ((S.s2.judge["c" + i] ||= {}).chk ||= {});
+    if (act === "keep") (c.ok ||= {})[id] = true;
+    else if (id.startsWith("el")) c.el = (c.el || []).filter(x => x !== id.slice(2)); else c[id] = "";
+    drawItem(); touched(); return; }
   const cqb = e.target.closest("[data-cq]");
   if (cqb) { if (PREVIEW) return; const [i, k, v] = cqb.dataset.cq.split("|"), j = (S.s2.judge["c" + i] ||= {}), c = (j.chk ||= {});
-    if (k === "el") { let el = c.el || []; if (v === "x") el = el.includes("x") ? [] : ["x"]; else { el = el.filter(x => x !== "x"); el = el.includes(v) ? el.filter(x => x !== v) : el.concat(v); } c.el = el; }
+    if (k === "pick") { j.pick = j.pick === v ? "" : v; if (j.pick && !String(j.reason || "").trim()) j.reason = condSug(c).w.join(", "); }
+    else if (k === "el") { let el = c.el || []; if (v === "x") el = el.includes("x") ? [] : ["x"]; else { el = el.filter(x => x !== "x"); el = el.includes(v) ? el.filter(x => x !== v) : el.concat(v); } c.el = el; }
     else c[k] = c[k] === v ? "" : v;
     drawItem(); touched(); return; }
   if (e.target.closest("[data-sample-start]")) {
