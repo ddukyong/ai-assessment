@@ -1626,6 +1626,10 @@ function drawItem(){
   if (!it.q && !it.data.length && !it.cond.length) { box.innerHTML = `<p class="hint">위 칸에 AI 답을 붙여 넣으면 발문, 자료, 조건을 차례로 점검할 수 있어요.</p>`; return; }
   S.s2.judge = S.s2.judge || {};
   const L = partList(it), J = S.s2.judge, n = L.length;
+  /* 판단은 부분 이름(q, d0, c0…)으로 저장 → AI 초안을 새로 붙여 넣어 그 부분 글이 바뀌면 앞 판단과 연결표를 지움 */
+  let stale = false;
+  L.forEach(p => { const j = J[p.key]; if (!j) return; if (j.src === undefined) j.src = p.text; else if (j.src !== p.text) { delete J[p.key]; stale = true; } });
+  if (stale) { S.s2.link = {}; ICUR = null; }
   if (ICUR === null || (ICUR && !L.some(p => p.key === ICUR))) ICUR = nextPart(L, "") || L[0].key;
   const cnt = { keep:0, bad:0, mid:0 }; L.forEach(p => { const v = (J[p.key] || {}).pick; if (v) cnt[v === "keep" ? "keep" : v === "mid" ? "mid" : "bad"]++; });
   const bar = `<div class="ipro"><div class="bar"><i style="width:${cnt.keep / n * 100}%;background:var(--ok)"></i><i style="width:${cnt.bad / n * 100}%;background:var(--pen)"></i><i style="width:${cnt.mid / n * 100}%;background:var(--warn)"></i></div><b>${n}곳 중 ${cnt.keep + cnt.bad + cnt.mid}곳 봤어요</b></div>
@@ -1640,7 +1644,7 @@ function drawItem(){
 function itemClick(e){
   const b = e.target.closest("[data-iopen],[data-iv],[data-iiss],[data-iown],[data-iact],[data-inext],[data-ikeep],[data-ilink]"); if (!b) return false;
   const d = b.dataset, L = partList(parseItem(S.s2.ai)), J = S.s2.judge ||= {};
-  const get = k => (J[k] ||= {}), kindOf = k => ({ q:"q", d:"d", c:"c" })[k[0]];
+  const get = k => (J[k] ||= { src:(L.find(p => p.key === k) || {}).text }), kindOf = k => ({ q:"q", d:"d", c:"c" })[k[0]];
   /* 다음 부분으로 넘어가면 그 부분을 화면 위쪽(방금 본 부분 한 줄이 보이게)으로 올려 줌 → 스크롤 안 해도 됨 */
   const focus = () => { const o = document.querySelector(".ipart.open") || $("iLink"); if (!o) return;
     const head = (document.querySelector(".top") || {}).offsetHeight || 0;
