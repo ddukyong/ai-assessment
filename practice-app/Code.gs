@@ -124,6 +124,27 @@ function handle_(p){
       f.setTrashed(true);
       return { ok:true };
     }
+    if (p.action === "noticeImgList") return { ok:true, items:noticeImgs_(code, name) };
+    if (p.action === "noticeImgPost" || p.action === "noticeImgDel") {
+      if (idx < 0) throw new Error("먼저 설계안을 한 번 저장해 주세요.");
+      const sh3 = noticeSheet_(), rs = sh3.getDataRange().getValues();
+      let at = -1; for (let i = 1; i < rs.length; i++) if (String(rs[i][1]) === code && String(rs[i][2]) === name) { at = i; break; }
+      const old = at >= 0 ? String(rs[at][4] || "") : "";
+      const trash = id => { if (!id) return; try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} };
+      if (p.action === "noticeImgDel") { if (at >= 0) sh3.deleteRow(at + 1); trash(old); return { ok:true, items:noticeImgs_(code, name) }; }
+      const mime = String(p.mime || "");
+      if (["image/png", "image/jpeg", "image/webp"].indexOf(mime) < 0) throw new Error("PNG, JPG, WEBP 이미지만 올릴 수 있어요.");
+      const bytes = Utilities.base64Decode(String(p.file || ""));
+      if (!bytes.length) throw new Error("이미지가 비어 있어요.");
+      if (bytes.length > FILE_MAX) throw new Error("이미지가 너무 커요. 12MB 이하로 올려 주세요.");
+      const ext = { "image/png":"png", "image/jpeg":"jpg", "image/webp":"webp" }[mime];
+      const f = userFolder_(code, name).createFile(Utilities.newBlob(bytes, mime, "AI활용안내문_" + name + "." + ext));
+      try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) {}   // 갤러리에서 미리보기가 보이도록
+      const row = [new Date(), code, name, String(p.cap || "").slice(0, 40), f.getId()];
+      if (at >= 0) sh3.getRange(at + 1, 1, 1, row.length).setValues([row]); else sh3.appendRow(row);
+      if (old && old !== f.getId()) trash(old);
+      return { ok:true, items:noticeImgs_(code, name) };
+    }
     throw new Error("알 수 없는 요청이에요.");
   } finally { lock.releaseLock(); }
 }
@@ -190,6 +211,20 @@ function boardCards_(code, me){
   return rs.map(r => { let likes = [], cm = []; try { likes = JSON.parse(r[10] || "[]"); } catch (e) {} try { cm = JSON.parse(r[11] || "[]"); } catch (e) {}
     return { name:String(r[2]), who:String(r[3]), sum:String(r[4]), good:String(r[5]), worry:String(r[6]), notice:String(r[7]), rubric:String(r[8]),
       t:new Date(r[0]).getTime(), likes:likes.length, liked:likes.indexOf(me) >= 0, comments:cm, mine:String(r[2]) === me, kind:KIND_OF_(r[12]) }; });
+}
+
+/* ===== 안내문 이미지 함께 보기 (한 사람당 한 장) ===== */
+const NOTICE_SHEET = "안내문이미지";
+const NOTICE_HEAD = ["올린 시각", "연수 코드", "이름", "한 줄 소개", "파일 ID"];
+function noticeSheet_(){
+  const ss = book_(); let sh = ss.getSheetByName(NOTICE_SHEET);
+  if (!sh) { sh = ss.insertSheet(NOTICE_SHEET); sh.getRange(1, 1, 1, NOTICE_HEAD.length).setValues([NOTICE_HEAD]).setFontWeight("bold"); sh.setFrozenRows(1); }
+  return sh;
+}
+function noticeImgs_(code, me){
+  return noticeSheet_().getDataRange().getValues().slice(1).filter(r => String(r[1]) === code && r[4])
+    .sort((a, b) => new Date(b[0]) - new Date(a[0]))
+    .map(r => ({ name:String(r[2]), cap:String(r[3] || ""), id:String(r[4]), t:new Date(r[0]).getTime(), mine:String(r[2]) === me }));
 }
 
 /* ===== 강사용 진행 현황판 ===== */

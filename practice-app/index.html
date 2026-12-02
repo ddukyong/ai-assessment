@@ -180,6 +180,32 @@ td input[type=text],td select{min-width:110px}
 .toggles{display:flex;flex-direction:column;gap:6px}
 
 .notice{border:1px solid var(--line);border-radius:8px;padding:14px;background:var(--bg);white-space:pre-wrap;font-size:14px}
+/* 안내문: AI 사용 켜고 끄는 스위치 */
+.sw{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:9px;padding:4px 2px;font-size:13.5px;font-weight:600;white-space:nowrap;color:var(--muted)}
+.sw .track{position:relative;width:46px;height:26px;border-radius:999px;background:var(--line);transition:background .18s;flex:none}
+.sw .knob{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.25);transition:transform .18s}
+.sw[aria-checked="true"]{color:var(--ok)}
+.sw[aria-checked="true"] .track{background:var(--ok)}
+.sw[aria-checked="true"] .knob{transform:translateX(20px)}
+.sw:focus-visible .track{outline:2px solid var(--accent);outline-offset:2px}
+.sw-cell{min-width:132px}
+tr.off td input[type=text]{opacity:.55}
+/* 안내문 이미지 함께 보기 */
+.drop{border:2px dashed var(--line);border-radius:var(--r);padding:20px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--bg)}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop b{font-size:15px}
+.drop .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;width:100%}
+.drop .row input{flex:1 1 220px;max-width:360px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.gi{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface);display:flex;flex-direction:column;min-width:0}
+.gi.mine{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.gi a.pic{display:grid;place-items:center;background:var(--bg);aspect-ratio:3/4;color:var(--muted);font-size:13px;text-decoration:none}
+.gi a.pic img{width:100%;height:100%;object-fit:contain;display:block}
+.gi .meta{padding:8px 10px;display:flex;flex-direction:column;gap:2px;font-size:13px}
+.gi .who{font-weight:600;overflow-wrap:anywhere}
+.gi .cap{color:var(--muted);overflow-wrap:anywhere}
+.gi .btn{margin:0 10px 10px;align-self:flex-start;font-size:12.5px;padding:4px 10px}
+.gal-empty{color:var(--muted);font-size:13.5px;padding:8px 2px}
 .warn{background:var(--warn-soft);border-radius:8px;padding:10px 12px;font-size:13.5px}
 .warn b{color:var(--warn)}
 
@@ -1190,11 +1216,24 @@ ${v("s3.final","3단계 확정 채점기준")}
 [출력 형식] 표를 쓰지 말고, 아래 머리표를 그대로 쓰세요.
 [가상 답안 A]
 (답안 본문)`,
-  5: () => `아래는 서·논술형 평가에서 학생에게 줄 'AI 활용 안내문'입니다.
-${v("s0.grade","학년")} 학생이 한눈에 이해하도록 다듬어 주세요.
-- 규칙의 내용(쓸 수 있는 단계와 쓸 수 없는 단계, 표시 방법)은 바꾸지 마세요.
-- 짧은 문장과 목록으로 쓰고, 왜 이런 규칙이 있는지 한두 문장으로 덧붙여 주세요.
+  5: () => `학생에게 나눠 줄 'AI 활용 안내문'을 예쁜 한 장짜리 안내문 이미지로 만들어 PNG 파일로 주세요.
 
+[대상] ${who() || "⟦학교급·학년·과목⟧"} 학생
+
+디자인
+- 세로형(4:5, 1080×1350 정도) 한 장짜리 학교 안내문 인포그래픽. 밝고 깔끔한 파스텔 톤, 여백 넉넉하게
+- 맨 위에 큰 제목 "이번 서·논술형 평가의 AI 활용 약속"과 과목명
+- 쓰기 단계마다 한 줄 카드로 나누고, 카드 오른쪽에 전등 스위치처럼 생긴 켜짐/꺼짐 토글을 그리기
+  · AI를 써도 되는 단계: 초록색 켜진 스위치 + "AI 사용 가능"
+  · 조건을 지키면 쓸 수 있는 단계: 노란색 켜진 스위치 + "조건부" + 조건을 작은 글씨로
+  · 스스로 해야 하는 단계: 회색 꺼진 스위치 + "AI 사용 안 함"
+- 맨 아래에 '꼭 지킬 것'을 체크 표시 목록 상자로
+- 한글은 또렷한 고딕체로, 아래 안내문의 문구를 빠짐없이, 글자를 바꾸거나 지어내지 말고 그대로 넣기
+- 작은 아이콘 정도만 쓰고 과한 장식은 넣지 않기. ${v("s0.grade","학년")} 학생이 10초 안에 읽을 수 있게
+
+마지막에 이미지를 PNG 파일로 내려받을 수 있게 주세요. 글자가 깨지거나 틀린 곳이 있으면 고쳐서 다시 만들어 주세요.
+
+[안내문 내용]
 ${notice()}`,
   6: () => `당신은 ${v("s0.subject","과목")} 교사입니다. 아래 채점기준에 비추어 학생 답안에 대한 피드백 초안을 써 주세요.
 
@@ -1213,12 +1252,15 @@ ${v("s6.ans","익명 처리한 학생 답안")}
 - ${v("s0.grade","학년")} 학생이 이해할 수 있는 말로, ${v("s6.len","분량")} 안팎으로 쓰세요.`
 };
 
-const USE = { no:"사용 안 함", cond:"조건부 사용", ok:"사용 가능" };
+/* 스위치가 켜져 있으면 사용 가능, 켠 단계에 조건·메모가 있으면 조건부, 꺼져 있으면 사용 안 함 */
+const isOn = x => x.use !== "no";
+const useOf = x => !isOn(x) ? "no" : String(x.cond || "").trim() ? "cond" : "ok";
+const swBtn = (r, i) => `<button type="button" class="sw" role="switch" aria-checked="${isOn(r)}" aria-label="${esc(r.stage)} AI 사용" data-sw="${i}"><span class="track"><span class="knob"></span></span><span class="sw-t">${isOn(r) ? "AI 사용 가능" : "AI 사용 안 함"}</span></button>`;
 function notice(st){
   st = st || S;
   const r = st.s5.rows || [];
-  const line = x => `· ${x.stage}${x.cond ? ` (${x.cond})` : ""}`;
-  const grp = k => r.filter(x => x.use === k && x.stage.trim());
+  const line = x => `· ${x.stage}${isOn(x) && String(x.cond || "").trim() ? ` (${x.cond.trim()})` : ""}`;
+  const grp = k => r.filter(x => useOf(x) === k && x.stage.trim());
   let t = `[이번 서·논술형 평가의 AI 활용 약속]\n`;
   const ok = grp("ok"), cond = grp("cond"), no = grp("no");
   if (ok.length) t += `\n✔ AI를 써도 되는 단계\n${ok.map(line).join("\n")}\n`;
@@ -1296,15 +1338,26 @@ const STEPS = [
     card(6, "확정: 예시답안과 채점기준 수정 사항", `${field("확정 예시답안 (수준별)", "s4.final", { ex:true, area:true, rows:8, final:true })}${field("가채점 뒤 채점기준에서 고친 점", "s4.fix", { ex:true, area:true, rows:4, final:true, ph:"예: 2점과 1점 사이 답안이 많아 ‘근거 1개만 제시’ 기준을 추가함" })}`) },
   { t:"최종 설계안 확인하기", short:"최종 설계안", pk:0, zone:"core", fin:true, ai:false, r:() => head("기본 실습 마무리", "최종 설계안 확인하기", "1~4단계에서 확정한 내용을 한곳에 모았어요. 심화 단계를 하면 그 내용도 아래에 더해져요. 내용은 자동으로 저장돼요.") + summaryHTML() },
   { t:"AI 활용 안내문", pk:5, zone:"deep", ai:false, r:() => head("심화 · 과정 평가 설계", "학생용 AI 활용 안내문 만들기", "쓰기 과정의 단계마다 AI를 쓸 수 있는지 정하면 학생용 안내문이 자동으로 만들어져요. 평가하려는 능력은 학생 몫으로 남기는 것이 원칙입니다.") +
-    card(1, "단계별 AI 허용 범위", `<div class="tbl-wrap"><table><thead><tr><th>쓰기 단계</th><th>AI 사용</th><th>조건·메모</th></tr></thead><tbody>${S.s5.rows.map((r, i) =>
-      `<tr><td><input type="text" aria-label="단계 이름" data-bind="s5.rows.${i}.stage" value="${esc(r.stage)}"></td><td><select aria-label="${esc(r.stage)} AI 사용" data-bind="s5.rows.${i}.use">${Object.entries(USE).map(([k, t]) => `<option value="${k}"${r.use === k ? " selected" : ""}>${t}</option>`).join("")}</select></td><td><input type="text" aria-label="${esc(r.stage)} 조건" data-bind="s5.rows.${i}.cond" value="${esc(r.cond)}"></td></tr>`).join("")}</tbody></table></div>
+    card(1, "단계별 AI 허용 범위", `<p class="hint">스위치를 켜면 <b>AI 사용 가능</b>, 끄면 <b>AI 사용 안 함</b>이에요. 켠 단계에 조건·메모를 쓰면 ‘조건을 지키면 쓸 수 있는 단계’로 안내돼요.</p>
+      <div class="tbl-wrap"><table><thead><tr><th>쓰기 단계</th><th>AI 사용</th><th>조건·메모 (켠 단계만)</th></tr></thead><tbody>${S.s5.rows.map((r, i) =>
+      `<tr class="${isOn(r) ? "" : "off"}"><td><input type="text" aria-label="단계 이름" data-bind="s5.rows.${i}.stage" value="${esc(r.stage)}"></td><td class="sw-cell">${swBtn(r, i)}</td><td><input type="text" aria-label="${esc(r.stage)} 조건" data-bind="s5.rows.${i}.cond" value="${esc(r.cond)}" placeholder="${isOn(r) ? "비워 두면 조건 없이 사용 가능" : ""}"></td></tr>`).join("")}</tbody></table></div>
       <div class="toggles">
         <label class="ck"><input type="checkbox" data-bind="s5.mark"${S.s5.mark ? " checked" : ""}><span>AI를 쓴 곳에 <b>AI 활용 표시</b>를 남기게 하기</span></label>
         <label class="ck"><input type="checkbox" data-bind="s5.self"${S.s5.self ? " checked" : ""}><span>제출 전 <b>채점기준표로 자기 점검</b>하게 하기</span></label>
       </div>`) +
-    card(2, "자동으로 만든 안내문", `<div class="notice" id="noticeText"></div><div class="nav"><span class="hint">AI로 학생 눈높이에 맞게 다듬고 싶으면 아래 프롬프트를 쓰세요.</span><button class="btn" type="button" data-copy="notice">안내문 복사</button></div>`) +
-    promptCard(3, 5) +
-    card(5, "확정: 학생에게 줄 안내문", field("안내문", "s5.final", { ex:true, area:true, rows:8, final:true, ph:"비워 두면 위의 자동 안내문이 설계안에 들어가요" })) },
+    card(2, "자동으로 만든 안내문 → 예쁜 이미지로 만들기", `<p class="hint">위에서 고른 대로 안내문이 들어간 프롬프트예요. <b>복사</b>해서 이미지를 만들 수 있는 AI(예: ChatGPT, Gemini)에 붙여 넣으면 한 장짜리 안내문 PNG가 나와요. 한글이 틀리게 나오면 “글자 그대로 다시”라고 한 번 더 요청하세요.</p>
+      <div class="prompt"><div class="bar">이미지 만들기 프롬프트<button class="btn primary" type="button" data-copy="prompt">복사</button></div><pre id="promptText"></pre></div>
+      <div class="nav"><span class="hint">안내문 글만 필요하면</span><button class="btn" type="button" data-copy="notice">안내문 글만 복사</button></div>`) +
+    card(3, "만든 안내문 이미지 붙여 넣고 함께 보기", `<div class="drop" id="drop">
+        <b id="dropT">AI가 만든 이미지를 여기에 붙여 넣으세요</b>
+        <span class="hint" id="dropH">이미지를 복사한 뒤 이 화면에서 Ctrl+V(맥은 ⌘+V), 또는 PNG 파일을 끌어다 놓거나 골라 주세요. 한 사람당 한 장이고, 다시 올리면 바뀌어요.</span>
+        <div class="row" id="dropRow"><input type="text" id="galCap" maxlength="40" placeholder="한 줄 소개 (예: 고1 통합사회)" aria-label="이미지 한 줄 소개"><label class="btn primary" for="galFile">PNG 파일 고르기</label><input type="file" id="galFile" accept="image/png,image/jpeg,image/webp" hidden></div>
+        <span class="hint" id="galMsg" role="status"></span>
+      </div>
+      <div class="card-h"><h2 style="font-size:15px">함께 만든 안내문</h2><span class="count sp" id="galCount"></span><button class="btn" type="button" data-gal-refresh>새로 고침</button></div>
+      <div class="gal" id="gal"></div>
+      <p class="hint">이미지를 누르면 크게 볼 수 있어요. 같은 연수 코드로 들어온 선생님들 모두에게 보여요.</p>`) +
+    card(4, "확정: 학생에게 줄 안내문", field("안내문", "s5.final", { ex:true, area:true, rows:8, final:true, ph:"비워 두면 위의 자동 안내문이 설계안에 들어가요" })), after:() => drawGallery(true) },
   { t:"피드백 초안", pk:6, zone:"deep", ai:true, r:() => head("심화 · AI 활용 ⑤", "채점기준을 넣은 피드백 초안 만들기", "AI에게 피드백 초안을 받고, 효과적인 피드백 점검표로 고칩니다. 점수를 매기는 일은 교사가 합니다.", "채점기준에 맞춰 잘한 점과 고칠 점을 정리한 초안 쓰기", "답안에 없는 내용, 과한 칭찬, 입장을 몰아가는 말 고치고 확정하기") +
     `<div class="warn"><b>개인정보 주의</b> 학생 답안은 이름·학번을 지우고 넣으세요. 학생 답안은 이 브라우저에만 남고 시트에는 저장되지 않아요.</div>` +
     card(1, "학생 답안과 피드백 방식", `${field("익명 처리한 학생 답안", "s6.ans", { area:true, rows:7, ph:"연습할 때는 4단계의 가상 답안을 붙여 넣어도 돼요" })}
@@ -2461,12 +2514,89 @@ document.addEventListener("click", e => {
   if (fd) { const i = +fd.dataset.fileDel, f = S.s7.files[i]; if (!f || !login) return; fd.disabled = true;
     api("deleteFile", { id:f.id }).catch(() => {}).finally(() => { S.s7.files.splice(i, 1); saveLocal(); saveSheet(); drawFiles(); }); return; }
   if (e.target.closest("[data-s7-submit]")) { if (PREVIEW) return; S.s7.done = true; saveLocal(); saveSheet().then(() => { const st = $("s7state"); if (st) { st.textContent = "제출함"; st.classList.add("done"); } }); return; }
+  const sw = e.target.closest("[data-sw]");
+  if (sw) {
+    const r = S.s5.rows[+sw.dataset.sw]; if (!r) return;
+    r.use = isOn(r) ? "no" : "ok";
+    const on = isOn(r), tr = sw.closest("tr"), ci = tr.querySelector("[data-bind$='.cond']");
+    sw.setAttribute("aria-checked", String(on)); sw.querySelector(".sw-t").textContent = on ? "AI 사용 가능" : "AI 사용 안 함";
+    tr.classList.toggle("off", !on); if (ci) ci.placeholder = on ? "비워 두면 조건 없이 사용 가능" : "";
+    touched(); if (PREVIEW) refresh(); return;
+  }
+  if (e.target.closest("[data-gal-refresh]")) { drawGallery(true); return; }
+  if (e.target.closest("[data-gal-del]")) { galDelete(e.target.closest("[data-gal-del]")); return; }
   const cx = e.target.closest("[data-copy-ex]");
   if (cx) { copy(exVal(cx.dataset.copyEx), cx); return; }
   const c = e.target.closest("[data-copy]");
   if (c) { const k = c.dataset.copy;
     copy(plain(k === "sim2" ? simPrompt2() : k === "rubfix" ? rubFixPrompt() : k === "fix" ? itemFixPrompt() : k === "prompt" ? PROMPTS[curPromptKey()]() : k === "notice" ? notice() : k === "summary" ? summaryText() : allPrompts()), c); }
 });
+/* ----- 안내문 이미지 함께 보기 (시트 '안내문이미지' + 드라이브) ----- */
+const GL = { list:null, busy:false, err:"" };
+const IMG_OK = ["image/png", "image/jpeg", "image/webp"];
+const canGal = () => !!(login && SERVER_URL && !PREVIEW);
+const galMsg = t => { const m = $("galMsg"); if (m) m.textContent = t; };
+const thumb = id => "https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w1200";
+async function drawGallery(fetchNew){
+  const box = $("gal"); if (!box) return;
+  const ok = canGal();
+  $("dropRow").hidden = !ok;
+  $("dropT").textContent = ok ? "AI가 만든 이미지를 여기에 붙여 넣으세요" : PREVIEW ? "예시 둘러보기에서는 올릴 수 없어요" : "로그인하면 올리고 함께 볼 수 있어요";
+  $("dropH").hidden = !ok;
+  if (!ok) { box.innerHTML = ""; $("galCount").textContent = ""; return; }
+  if (fetchNew) {
+    if (!GL.list) box.innerHTML = `<p class="gal-empty">함께 만든 안내문을 불러오는 중…</p>`;
+    try { GL.list = (await api("noticeImgList")).items || []; GL.err = ""; }
+    catch(e){ GL.err = e.message; }
+    if (!$("gal")) return;
+  }
+  if (GL.err && !GL.list) { box.innerHTML = `<p class="gal-empty">목록을 불러오지 못했어요: ${esc(GL.err)}</p>`; return; }
+  const items = GL.list || [];
+  $("galCount").textContent = `${items.length}장`;
+  if (!items.length) { box.innerHTML = `<p class="gal-empty">아직 올라온 안내문이 없어요. 첫 번째로 붙여 넣어 보세요!</p>`; return; }
+  box.innerHTML = items.map(it => `<div class="gi${it.mine ? " mine" : ""}">
+      <a class="pic" href="https://drive.google.com/file/d/${encodeURIComponent(it.id)}/view" target="_blank" rel="noopener"><img src="${thumb(it.id)}" alt="${esc(it.name)} 선생님의 AI 활용 안내문" loading="lazy" onerror="this.replaceWith(document.createTextNode('이미지를 볼 수 없어요'))"></a>
+      <div class="meta"><span class="who">${esc(it.name)}${it.mine ? " (나)" : ""}</span>${it.cap ? `<span class="cap">${esc(it.cap)}</span>` : ""}</div>
+      ${it.mine ? `<button class="btn danger" type="button" data-gal-del>내 이미지 내리기</button>` : ""}</div>`).join("");
+}
+/* 너무 큰 그림은 가로·세로 2000px 안으로 줄여서 올림 */
+async function shrink(file){
+  if (file.size <= 4 * 1024 * 1024) return file;
+  const img = await new Promise((ok, no) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { URL.revokeObjectURL(u); ok(im); }; im.onerror = () => no(new Error("이미지를 읽지 못했어요.")); im.src = u; });
+  const k = Math.min(1, 2000 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+  c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return await new Promise(ok => c.toBlob(b => ok(b || file), "image/jpeg", 0.9));
+}
+async function galUpload(file){
+  if (!file || !canGal() || GL.busy) return;
+  if (!IMG_OK.includes(file.type)) { galMsg("PNG, JPG, WEBP 이미지만 올릴 수 있어요."); return; }
+  GL.busy = true; galMsg("올리는 중…");
+  try {
+    if (dirty || !S._t) await saveSheet();   // 서버는 설계안이 한 번 저장된 사람만 받음
+    const b = await shrink(file), b64 = await fileB64(b);
+    const j = await api("noticeImgPost", { file:b64, mime:b.type || file.type, cap:($("galCap")?.value || "").trim().slice(0, 40) });
+    GL.list = j.items || GL.list; galMsg("올렸어요! 아래에서 모두 함께 볼 수 있어요."); drawGallery(false);
+  } catch(e){ galMsg("올리지 못했어요: " + e.message); }
+  GL.busy = false;
+}
+function galDelete(btn){
+  if (!canGal()) return;
+  if (!btn.classList.contains("armed")) { btn.classList.add("armed"); btn.textContent = "한 번 더 누르면 내려가요"; setTimeout(() => { btn.classList.remove("armed"); btn.textContent = "내 이미지 내리기"; }, 3500); return; }
+  btn.disabled = true;
+  api("noticeImgDel").then(j => { GL.list = j.items || []; galMsg("내 이미지를 내렸어요."); drawGallery(false); }).catch(e => { galMsg("내리지 못했어요: " + e.message); btn.disabled = false; });
+}
+const onGalStep = () => (STEPS[S.step] || {}).pk === 5 && !!$("drop");
+document.addEventListener("paste", e => {
+  if (!onGalStep() || !canGal()) return;
+  const f = [...(e.clipboardData?.files || [])].find(x => IMG_OK.includes(x.type)); if (!f) return;
+  e.preventDefault(); galUpload(f);
+});
+document.addEventListener("change", e => { if (e.target.id === "galFile") { galUpload(e.target.files[0]); e.target.value = ""; } });
+document.addEventListener("dragover", e => { const d = e.target.closest?.("#drop"); if (d && canGal()) { e.preventDefault(); d.classList.add("over"); } });
+document.addEventListener("dragleave", e => { const d = e.target.closest?.("#drop"); if (d) d.classList.remove("over"); });
+document.addEventListener("drop", e => { const d = e.target.closest?.("#drop"); if (!d || !canGal()) return; e.preventDefault(); d.classList.remove("over");
+  const fs = [...(e.dataTransfer?.files || [])]; galUpload(fs.find(x => IMG_OK.includes(x.type)) || fs[0]); });
+
 let armed = null;
 $("btnReset").onclick = () => {
   const b = $("btnReset");
