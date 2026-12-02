@@ -335,7 +335,7 @@ details.att .btn{margin-bottom:8px}
 .ip-b input[type=text]{width:100%}
 .ip-note{font-size:12.5px;color:var(--muted)}
 .ip-nav{display:flex;justify-content:flex-end}
-.ilink{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:6px}
+.ilink{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:4px}
 .ilink h4{margin:0 0 2px;font-size:15px}
 .ilink .tw{overflow-x:auto}
 .ilink table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:8px}
@@ -1605,7 +1605,7 @@ function partHtml(p, L, q){
     ${j.pick === "edit" ? `<textarea class="final" rows="${p.kind === "d" ? 4 : 2}" aria-label="${esc(p.label)} 고친 문장" data-itext="${p.key}"${PREVIEW ? " readonly" : ""}>${esc(j.text ?? p.text)}</textarea>` : `<span class="ip-note">이 ${p.kind === "d" ? "자료" : "조건"}은 문항에서 빼요.</span>`}</div>`;
   if (j.pick === "mid") h += `<input type="text" data-imemo="${p.key}" value="${esc(j.memo || "")}" placeholder="어디가 애매한지 한 줄 (모둠에서 함께 이야기해요)"${PREVIEW ? " readonly" : ""}>`;
   if (j.pick && j.pick !== "keep" || PREVIEW) { const nx = L[L.indexOf(p) + 1];
-    h += `<div class="ip-nav"><button type="button" class="btn primary" data-inext="${p.key}">${nx ? "다음: " + esc(nx.label) + " →" : "평가 요소 연결로 →"}</button></div>`; }
+    h += `<div class="ip-nav"><button type="button" class="btn primary" data-inext="${p.key}">${nx ? "다음: " + esc(nx.label) + " →" : "다 봤어요"}</button></div>`; }
   return h + `</div></div>`;
 }
 /* AI가 '※ 평가 요소 반영' 줄에 적은 연결을 읽음: ① 발문, 조건 1 / ② 조건 2·3 → { 0:{q:true,c0:true}, 1:{c1:true,c2:true} } */
@@ -1629,7 +1629,7 @@ function linkHtml(L){
       return `<td><button type="button" class="${v ? "on" : ""}" data-ilink="${r}|${c.key}" aria-label="${esc(e.line)} - ${esc(c.label)}"${ro}>${v ? "✓" : ""}</button></td>`; }).join("")}
       <td class="st">${cond ? '<span class="ok">✔ 채점 가능</span>' : on.length ? '<span class="w">⚠ 조건 없음</span>' : '<span class="ip-note">—</span>'}</td></tr>`; }).join("");
   const warn = elems.some((e, r) => cols.some(c => (LK[r] || {})[c.key]) && !cols.some(c => c.kind === "c" && (LK[r] || {})[c.key]));
-  return `<div class="ilink" id="iLink"><h4>마지막: 평가 요소 연결</h4><p class="hint">${S.s2.linkAI ? `<b>✓는 AI가 '이 부분에 담았다'고 표시한 연결이에요.</b> 정말 그런지 확인하고, 틀린 칸은 눌러서 고치세요.` : `평가 요소마다 그것을 요구하는 <b>발문·조건 칸</b>을 누르세요.`} 자료는 연결하지 않아요. 뺀 조건은 표에서 빠져요.</p>
+  return `<div class="ilink" id="iLink"><h4>평가 요소가 문항 어디에 담겼나요?</h4><p class="hint">${S.s2.linkAI ? `✓는 <b>AI가 담았다고 표시한 곳</b>이에요. 아래에서 발문·조건을 볼 때 정말 그런지 확인하고, 틀린 칸만 눌러 고치세요.` : `평가 요소마다 그것을 요구하는 <b>발문·조건 칸</b>을 누르세요.`} 뺀 조건은 표에서 빠져요.</p>
     <div class="tw"><table><tr><th>평가 요소</th>${cols.map(c => `<th>${esc(c.label)}</th>`).join("")}<th></th></tr>${rows}</table></div>
     ${warn ? `<p class="hint" style="margin-top:8px;color:var(--pen)">⚠ 조건 없음: 그 평가 요소로 채점할 조건이 없어요. 조건을 고치거나 더해요.</p>` : ""}</div>`;
 }
@@ -1652,11 +1652,11 @@ function drawItem(){
   const bar = `<div class="ipro"><div class="bar"><i style="width:${cnt.keep / n * 100}%;background:var(--ok)"></i><i style="width:${cnt.bad / n * 100}%;background:var(--pen)"></i><i style="width:${cnt.mid / n * 100}%;background:var(--warn)"></i></div><b>${n}곳 중 ${cnt.keep + cnt.bad + cnt.mid}곳 봤어요</b></div>
     <p class="look"><span style="color:var(--ok)">초록</span> 문제없음 · <span style="color:var(--pen)">빨강</span> 고침·뺌 · <span style="color:var(--warn)">노랑</span> 애매함</p>`;
   const memo = it.notes.filter(l => !/평가\s*요소\s*반영/.test(l));
-  box.innerHTML = (memo.length ? `<div class="aimemo"><b>AI가 단 메모</b>${memo.map(l => `<p>${esc(l)}</p>`).join("")}</div>` : "") + bar +
+  box.innerHTML = linkHtml(L) + (memo.length ? `<div class="aimemo"><b>AI가 단 메모</b>${memo.map(l => `<p>${esc(l)}</p>`).join("")}</div>` : "") + bar +
     (it.cond.length > 5 ? `<div class="flags">${FW("조건이 많아요. 3~5개 내외가 좋아요")}</div>` : "") +
     `<div style="display:flex;flex-direction:column;gap:8px">` +
     L.map((p, i) => (!i || L[i - 1].kind !== p.kind ? `<div class="igrp">${{ q:"발문", d:"자료", c:"조건" }[p.kind]}</div>` : "") + partHtml(p, L, it.q || "") +
-      (p.kind === "q" && it.noData ? `<div class="igrp">자료</div><p class="hint">자료 없음 · 학생이 조사한 자료를 쓰는 과제라면 그대로 넘어가요.</p>` : "")).join("") + `</div>` + linkHtml(L);
+      (p.kind === "q" && it.noData ? `<div class="igrp">자료</div><p class="hint">자료 없음 · 학생이 조사한 자료를 쓰는 과제라면 그대로 넘어가요.</p>` : "")).join("") + `</div>`;
 }
 /* 2단계 클릭 처리 */
 function itemClick(e){
