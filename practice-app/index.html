@@ -375,6 +375,11 @@ details.att .btn{margin-bottom:8px}
 .vf img{display:block;width:100%;height:auto;max-height:260px;object-fit:contain;border-radius:4px;cursor:zoom-in;background:#fff}
 .vf figcaption{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 ul.files li.vwrap{display:block}
+.clsbar{display:flex;flex-direction:column;gap:8px} .clsbar p{margin:0}
+.lrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line)} .lrow:last-child{border-bottom:0} .lrow .sp{flex:1}
+.lrow select,.lrow input[type=text]{width:auto;min-width:160px} .clsl{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600} .clsl select,.clsl input{width:auto}
+.card.attn{border-color:var(--warn)}
+.anames{display:inline-flex;gap:4px;flex-wrap:wrap;vertical-align:middle} .aname{all:unset;cursor:pointer;font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
 .vnav{display:inline-flex;gap:6px;margin-left:4px;vertical-align:middle}
  .ph small{font-weight:400}
 .nodata{background:var(--bg);border-radius:8px;padding:8px 12px}
@@ -2815,31 +2820,44 @@ $("loginForm").addEventListener("submit", async e => {
 });
 $("btnSave").onclick = saveSheet;
 /* ----- 강사용 진행 현황판 ----- */
-const ADM = { key:"", data:null, only:false, tab:"status", order:[], files:{} };
+const ADM = { key:"", data:null, only:false, tab:"status", order:[], files:{}, code:"", addOpen:false };
 async function adminCall(action, extra){
-  const r = await fetch(SERVER_URL, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(Object.assign({ action, adminKey:ADM.key, code:$("lgCode").value.trim() || COURSE_CODE_HINT }, extra || {})) });
+  const r = await fetch(SERVER_URL, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(Object.assign({ action, adminKey:ADM.key, code:ADM.code || $("lgCode").value.trim() || COURSE_CODE_HINT }, extra || {})) });
   const j = await r.json(); if (!j.ok) throw new Error(j.error || "불러오지 못했어요."); return j;
 }
 const fmtT = t => t ? new Date(t).toLocaleString("ko-KR", { month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit" }) : "-";
 const stepNo = st => { const m = String(st || "").match(/^(\d+)/); return m ? +m[1] : -1; };
 function renderAdmin(){
   const d = ADM.data, v = $("adminView"); if (!d) return;
-  const roster = d.roster.split(/\n|,/).map(x => x.trim()).filter(Boolean);
-  const map = {}; d.people.forEach(p => map[p.name] = p);
-  roster.forEach(n => { if (!map[n]) map[n] = { name:n, absent:true }; });
-  let rows = Object.values(map).map(p => Object.assign({ lv:/^중학교/.test(p.who || "") ? "중" : /^고등학교/.test(p.who || "") ? "고" : "" }, p));
+  /* 명단 짝짓기: 괄호 앞 이름으로 자동, 안 되면 강사가 직접 연결(d.map). 화면에서만 묶고 시트는 그대로 */
+  const roster = [...new Set(d.roster.split(/\n|,|\t/).map(x => x.trim()).filter(Boolean))], links = d.map || {};
+  const units = {}, check = [], out = [];
+  roster.forEach(n => units[n] = []);
+  d.people.forEach(a => {
+    const m = links[a.name];
+    if (m === "__out__") { out.push(a); return; }
+    if (m && units[m]) { units[m].push(a); return; }
+    const c = roster.filter(r => baseName(r) === baseName(a.name));
+    if (c.length === 1) units[c[0]].push(a);
+    else { if (roster.length) check.push({ a, why:c.length > 1 ? "명단에 같은 이름이 여럿" : "명단에 없는 이름" }); units["\u0000" + a.name] = [a]; }
+  });
+  let rows = Object.entries(units).map(([k, l]) => { const u = mergeAccts(k[0] === "\u0000" ? k.slice(1) : k, l); if (k[0] === "\u0000" && roster.length) u.check = true;
+    return Object.assign(u, { lv:/^중학교/.test(u.who || "") ? "중" : /^고등학교/.test(u.who || "") ? "고" : "" }); });
   const all = rows.slice().sort((a, b) => a.name.localeCompare(b.name)), here = all.filter(p => !p.absent);
-  ADM.order = here.map(p => p.name);
-  const total = rows.length, joined = here.length, fin = rows.filter(p => stepNo(p.step) >= 5).length;
+  ADM.order = here.map(p => p.app);
+  const inR = rows.filter(p => !p.check), absentL = inR.filter(p => p.absent);
+  const total = inR.length, joined = inR.length - absentL.length, fin = rows.filter(p => stepNo(p.step) >= 5).length;
   const sub = rows.filter(p => p.practice === "제출함").length, posted = rows.filter(p => p.board).length;
   const pres = rows.filter(p => p.present), presM = pres.filter(p => p.lv === "중"), presH = pres.filter(p => p.lv === "고");
   const refP = rows.filter(p => p.refPresent).sort((a, b) => a.name.localeCompare(b.name));   // 연수 소감에서 체크한 발표 의사
   const noteN = rows.reduce((n, p) => n + (p.notes || 0), 0);
   if (ADM.only) rows = rows.filter(p => p.practice !== "제출함");
   rows.sort((a, b) => (a.practice === "제출함") - (b.practice === "제출함") || (a.absent ? 1 : 0) - (b.absent ? 1 : 0) || a.name.localeCompare(b.name));
-  const pill = p => p.absent ? '<span class="pill gray">아직 안 들어옴</span>' : p.practice === "제출함" ? `<span class="pill ok">제출함</span>` : p.practice ? `<span class="pill warn">작성 중</span>` : '<span class="pill red">아직</span>';
+  const pill = p => p.absent ? '<span class="pill gray">불참 · 아직 안 들어옴</span>' : p.practice === "제출함" ? `<span class="pill ok">제출함</span>` : p.practice ? `<span class="pill warn">작성 중</span>` : '<span class="pill red">아직</span>';
   const bar = p => { const n = stepNo(p.step); return n < 0 ? "-" : `<span class="sbar"><i style="width:${Math.min(100, Math.round((n + 1) / 10 * 100))}%"></i></span> ${esc(String(p.step).replace(/^\d+\.\s*/, ""))}`; };
-  const pname = p => p.absent ? `<b>${esc(p.name)}</b>` : `<button type="button" class="pname" data-person="${esc(p.name)}" title="이 선생님의 실습 과정 보기">${esc(p.name)}</button>`;
+  const pname = p => p.absent ? `<b>${esc(p.name)}</b>` : `<button type="button" class="pname" data-person="${esc(p.app)}" title="이 선생님의 실습 과정 보기">${esc(p.name)}</button>`
+    + (p.accts.length > 1 || p.app !== p.name ? ` <span class="anames">${p.accts.map(a => `<button type="button" class="aname" data-person="${esc(a.name)}" title="앱에 넣은 이름 · 눌러서 보기">${esc(a.name)}</button>`).join("")}${p.accts.length > 1 ? ` <span class="pill warn">접속 ${p.accts.length}개</span>` : ""}</span>` : "")
+    + (p.check ? ' <span class="pill red">명단 확인 필요</span>' : "");
   const goBtn = (p, step, t) => `<button class="btn" type="button" data-person="${esc(p.name)}"${step != null ? ` data-pstep="${step}"` : ""}>${t || "과정 하나하나 보기"} →</button>`;
   const none = (l, t) => l.length ? `<p class="hint">${t}: ${l.map(p => esc(p.name)).join(", ")}</p>` : "";
   const mt = (t, body) => body ? `<p class="mt">${t}</p><p class="mb">${esc(body)}</p>` : "";
@@ -2865,20 +2883,29 @@ function renderAdmin(){
         <div class="nav"><span></span>${goBtn(p, 8, "실천 기록 화면으로 보기")}</div></article>`).join("") || '<p class="hint">아직 실천 기록이 없어요.</p>'}</div>
       ${none(all.filter(p => !p.pr), "아직 실천 기록이 없는 선생님")}</div>`;
   } else {
-    body = `${pres.length ? `<div class="card"><div class="card-h"><h2>나눔회 발표해도 좋다고 한 선생님</h2></div><div class="presl">${[["중학교", presM], ["고등학교", presH]].map(([t, l]) => `<div><b>${t}</b>${l.length ? l.sort((a, b) => (b.likes || 0) - (a.likes || 0)).map(p => `<p>${pname(p)} · ${esc(p.who || "")} · ♥ ${p.likes || 0}<br><span class="hint">${esc(p.sum || "")}</span></p>`).join("") : '<p class="hint">아직 없어요</p>'}</div>`).join("")}</div></div>` : ""}
+    const ropt = roster.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join("") + '<option value="__out__">명단 밖으로 두기 (시험용 등)</option>';
+    const manual = Object.entries(links);
+    body = `${d.pending && d.pending.length ? `<div class="card attn"><div class="card-h"><h2>승인을 기다리는 새 접속</h2><span class="hint">명단에 없는 이름으로 처음 들어오려 한 사람이에요. 승인하면 같은 이름·비밀번호로 다시 들어올 수 있어요.</span></div>
+      ${d.pending.slice().sort((a, b) => a.t - b.t).map(x => `<div class="lrow"><b>${esc(x.name)}</b><span class="hint">${fmtT(x.t)}</span><span class="sp"></span><button class="btn primary" type="button" data-approve="${esc(x.name)}" data-ok="1">승인</button><button class="btn" type="button" data-approve="${esc(x.name)}" data-ok="0">거절</button></div>`).join("")}</div>` : ""}
+    ${check.length || manual.length ? `<div class="card${check.length ? " attn" : ""}"><div class="card-h"><h2>명단과 맞춰 볼 접속</h2><span class="hint">자동으로 맞추지 못한 이름이에요. 명단의 누구인지 고르면 다음부터 자동으로 맞아요. 시트에 저장된 기록은 바뀌지 않아요.</span></div>
+      ${check.map(({ a, why }) => `<div class="lrow"><b>${esc(a.name)}</b><span class="hint">${esc(a.who || "")} · ${esc(why)}</span><span class="sp"></span><select data-linksel="${esc(a.name)}" aria-label="${esc(a.name)} 명단 연결"><option value="">명단의 누구인가요?</option>${ropt}</select><button class="btn" type="button" data-linkgo="${esc(a.name)}">연결</button></div>`).join("") || '<p class="hint">맞춰 볼 접속이 없어요.</p>'}
+      ${manual.length ? `<details><summary>직접 연결한 것 ${manual.length}개</summary>${manual.map(([k, t]) => `<div class="lrow"><span>${esc(k)} → <b>${t === "__out__" ? "명단 밖" : esc(t)}</b></span><span class="sp"></span><button class="btn" type="button" data-unlink="${esc(k)}">연결 풀기</button></div>`).join("")}</details>` : ""}</div>` : ""}
+    ${pres.length ? `<div class="card"><div class="card-h"><h2>나눔회 발표해도 좋다고 한 선생님</h2></div><div class="presl">${[["중학교", presM], ["고등학교", presH]].map(([t, l]) => `<div><b>${t}</b>${l.length ? l.sort((a, b) => (b.likes || 0) - (a.likes || 0)).map(p => `<p>${pname(p)} · ${esc(p.who || "")} · ♥ ${p.likes || 0}<br><span class="hint">${esc(p.sum || "")}</span></p>`).join("") : '<p class="hint">아직 없어요</p>'}</div>`).join("")}</div></div>` : ""}
     ${refP.length ? `<div class="card"><div class="card-h"><h2>발표할 의사가 있는 선생님</h2><span class="hint">연수 소감에서 체크</span></div><div class="presl">${refP.map(p => `<p>${pname(p)}${p.who ? " · " + esc(p.who) : ""}<br><span class="hint">수업 실천 기록: ${p.practice === "제출함" ? "제출함" : p.practice ? "작성 중" : "아직"}</span></p>`).join("")}</div></div>` : ""}
     <div class="card"><div class="card-h"><h2>선생님별 현황</h2><span class="hint">이름을 누르면 그 선생님의 실습 과정을 볼 수 있어요</span><label class="ck sp" style="margin-left:auto"><input type="checkbox" id="admOnly"${ADM.only ? " checked" : ""}><span>실천 기록 <b>아직 안 낸 분만</b> 보기</span></label></div>
       <div class="tbl-wrap"><table class="admt"><thead><tr><th>이름</th><th>학교급·과목</th><th>설계안 진행</th><th>점검</th><th>마지막 저장</th><th>연수 소감</th><th>실천 기록</th><th>갈래</th><th>파일</th><th>게시판</th><th>발표</th></tr></thead><tbody>
       ${rows.map(p => `<tr class="${p.practice === "제출함" ? "" : "todo"}"><td>${pname(p)}</td><td>${esc(p.who || "-")}</td><td>${p.absent ? "-" : bar(p)}</td><td>${esc(p.checks || "-")}</td><td>${fmtT(p.saved)}</td><td>${p.reflection ? '<details><summary>제출함' + (p.notes > 1 ? ' · ' + p.notes + '장' : '') + (p.refPresent ? ' · <b>발표 의사</b>' : '') + '</summary><p style="white-space:pre-wrap">' + esc(p.reflection) + "</p></details>" : "미제출"}</td><td>${pill(p)}${p.practiceAt ? `<br><span class="hint">${fmtT(p.practiceAt)}</span>` : ""}</td><td>${KIND_NAME[p.kind] || "-"}</td><td>${p.files || 0}</td><td>${p.board ? `올림 · ♥ ${p.likes || 0}` : "-"}</td><td>${p.present ? "✓" : ""}</td></tr>`).join("") || '<tr><td colspan="11" class="hint">아직 아무도 없어요.</td></tr>'}
       </tbody></table></div></div>
-    <div class="card"><div class="card-h"><h2>연수생 명단</h2></div><p class="hint">명단을 넣어 두면 아직 들어오지 않은 선생님도 표에 '아직 안 들어옴'으로 보여요. 한 줄에 한 명, 앱에 쓰는 이름 그대로 넣어 주세요.</p>
+    <div class="card"><div class="card-h"><h2>연수생 명단</h2></div><p class="hint">한 줄에 한 명, 이름만 넣어 주세요(엑셀에서 이름 칸을 그대로 복사해도 돼요). 앱에 '홍길동(○○고)'처럼 들어와도 괄호 앞 이름으로 맞춰요. 명단에 있는 이름은 처음 들어올 때 바로 들어오고, 없는 이름은 강사 승인이 필요해요.</p>
       <textarea id="admRoster" rows="5">${esc(d.roster)}</textarea><div class="nav"><span class="hint" id="admMsg"></span><button class="btn primary" type="button" id="admSave">명단 저장</button></div></div>`;
   }
   const keepRoster = $("admRoster") && document.activeElement === $("admRoster") ? $("admRoster").value : null;   // 명단을 쓰는 중에 자동 새로 고침이 지우지 않게
   v.innerHTML = `<div class="adm-h"><div><span class="eyebrow">강사용</span><h1>진행 현황판</h1><p class="lead">설계안 진행, 연수 소감, 수업 실천 기록을 한눈에 볼 수 있어요. 마지막으로 불러온 시각: ${fmtT(Date.now())}</p></div>
       <div class="nav"><button class="btn" type="button" id="admRefresh">새로 고침</button><button class="btn" type="button" id="admOut">현황판 닫기</button></div></div>
+    ${clsBar(d)}
     <div class="tiles">
-      <div class="tile"><b>${joined}<small>/${total}</small></b>들어온 선생님</div>
+      <div class="tile"><b>${joined}<small>/${total}</small></b>들어온 선생님${roster.length ? "" : '<br><span class="hint">명단을 넣으면 명단 기준으로 세요</span>'}</div>
+      ${roster.length ? `<div class="tile ${absentL.length ? "warn" : "ok"}"><b>${absentL.length}</b>불참 (명단 중 안 들어옴)${absentL.length ? `<br><span class="hint">${absentL.map(p => esc(p.name)).join(", ")}</span>` : ""}</div>` : ""}
       <div class="tile"><b>${fin}</b>최종 설계안까지</div>
       <div class="tile"><b>${noteN}</b>연수 소감 포스트잇</div>
       <div class="tile ${sub === total && total ? "ok" : "warn"}"><b>${sub}<small>/${total}</small></b>수업 실천 기록 제출</div>
@@ -2894,9 +2921,51 @@ function renderAdmin(){
   if ($("admSave")) $("admSave").onclick = async () => { $("admMsg").textContent = "저장하는 중…"; try { ADM.data = await adminCall("setRoster", { roster:$("admRoster").value }); renderAdmin(); } catch (e) { $("admMsg").textContent = e.message; } };
   v.onclick = e => {
     const t = e.target.closest("[data-admtab]"); if (t) { ADM.tab = t.dataset.admtab; renderAdmin(); return; }
-    const p = e.target.closest("[data-person]"); if (p) openPerson(p.dataset.person, p.dataset.pstep != null ? +p.dataset.pstep : null);
+    const p = e.target.closest("[data-person]"); if (p) { openPerson(p.dataset.person, p.dataset.pstep != null ? +p.dataset.pstep : null); return; }
+    const ap = e.target.closest("[data-approve]"); if (ap) { admAct("approve", { who:ap.dataset.approve, ok:ap.dataset.ok === "1" }, ap); return; }
+    const lg = e.target.closest("[data-linkgo]"); if (lg) { const sel = v.querySelector(`[data-linksel="${CSS.escape(lg.dataset.linkgo)}"]`); if (sel && sel.value) admAct("link", { app:lg.dataset.linkgo, to:sel.value }, lg); return; }
+    const ul = e.target.closest("[data-unlink]"); if (ul) { admAct("link", { app:ul.dataset.unlink, to:"" }, ul); return; }
+    if (e.target.closest("#admClsSave")) { admAct("classSet", { open:$("admOpen").checked, until:$("admUntil").value }, e.target); return; }
+    if (e.target.closest("#admAdd")) { const c = $("newCode").value.trim(); if (!c) { $("clsMsg").textContent = "반 코드를 써 주세요."; return; }
+      admAct("addClass", { newCode:c, title:$("newTitle").value.trim(), code:c }, e.target).then(ok => { if (ok) { ADM.code = c; ADM.addOpen = false; renderAdmin(); $("clsMsg").textContent = `'${c}' 반을 만들었어요. 선생님들은 로그인 창의 연수 코드에 ${c}를 넣고 들어와요.`; } }); return; }
   };
+  $("admCls").onchange = async e => { ADM.code = e.target.value; $("clsMsg").textContent = "불러오는 중…"; try { ADM.data = await adminCall("admin"); renderAdmin(); } catch (err) { $("clsMsg").textContent = err.message; } };
+  $("admAddBox").ontoggle = e => { ADM.addOpen = e.target.open; };
   hydrateFiles(v);
+}
+const baseName = n => String(n || "").replace(/[(（\[].*$/, "").replace(/\s+/g, "");
+/* 한 명단 이름에 묶인 접속(계정)들을 화면용으로 합침. 진행이 많은 계정이 앞(app) */
+function mergeAccts(name, accts){
+  if (!accts.length) return { name, absent:true, accts:[] };
+  const s = accts.slice().sort((x, y) => stepNo(y.step) - stepNo(x.step) || (y.saved || 0) - (x.saved || 0));
+  const u = Object.assign({}, ...s.slice().reverse(), { name, accts:s, app:s[0].name });
+  const pick = f => s.find(f);
+  const ds = pick(a => a.elems || a.q); if (ds) { u.elems = ds.elems; u.q = ds.q; }
+  const pr = pick(a => a.practice === "제출함") || pick(a => a.practice); if (pr) Object.assign(u, { practice:pr.practice, pr:pr.pr, practiceAt:pr.practiceAt, files:pr.files, kind:pr.kind || u.kind });
+  const bd = pick(a => a.board); if (bd) Object.assign(u, { board:true, likes:bd.likes, sum:bd.sum });
+  u.present = s.some(a => a.present); u.refPresent = s.some(a => a.refPresent);
+  u.noteList = s.flatMap(a => a.noteList || []); u.notes = u.noteList.length || s.reduce((n, a) => n + (a.notes || 0), 0);
+  u.reflection = s.map(a => a.reflection).filter(Boolean).join("\n\n───\n\n");
+  return u;
+}
+/* 반 고르기·반 추가·새 가입 마감 */
+function clsBar(d){
+  const c = d.cls || {}, today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), past = c.until && today > c.until;
+  const st = c.open === false ? '<span class="pill red">새 가입 마감</span>' : past ? '<span class="pill red">마감 날짜 지남</span>' : '<span class="pill ok">새 가입 받는 중</span>';
+  return `<div class="card clsbar"><div class="lrow"><label class="clsl">반 <select id="admCls">${(d.classes || []).map(x => `<option value="${esc(x.code)}"${x.code === d.code ? " selected" : ""}>${esc(x.code)}${x.title ? " · " + esc(x.title) : ""}</option>`).join("")}</select></label>
+      ${st}<span class="sp"></span>
+      <label class="ck"><input type="checkbox" id="admOpen"${c.open === false ? "" : " checked"}><span>새 가입 받기</span></label>
+      <label class="clsl">마감 날짜 <input type="date" id="admUntil" value="${esc(c.until || "")}"></label>
+      <button class="btn" type="button" id="admClsSave">저장</button></div>
+    <p class="hint">이미 들어온 선생님은 마감과 상관없이 계속 쓸 수 있어요. 새로 들어오는 사람만 막혀요.${String(d.roster || "").trim() ? "" : " <b>명단이 비어 있어서 지금은 새로 들어오는 사람 모두 승인이 필요해요.</b>"}</p>
+    <details id="admAddBox"${ADM.addOpen ? " open" : ""}><summary>+ 반 추가</summary><div class="lrow"><input type="text" id="newCode" placeholder="반 코드 (예: ai2027-1)" maxlength="30"><input type="text" id="newTitle" placeholder="반 이름 (예: 2027 심화 1반)" maxlength="40"><button class="btn primary" type="button" id="admAdd">반 만들기</button></div>
+      <p class="hint">선생님들은 로그인 창의 '연수 코드'에 이 반 코드를 넣고 들어와요. 반마다 기록·게시판·명단·현황판이 따로 나뉘어요.</p></details>
+    <span class="hint" id="clsMsg" role="status"></span></div>`;
+}
+async function admAct(action, extra, btn){
+  if (btn) btn.disabled = true;
+  try { ADM.data = await adminCall(action, extra); renderAdmin(); return true; }
+  catch (e) { const m = $("clsMsg"); if (m) m.textContent = e.message; else alert(e.message); if (btn) btn.disabled = false; return false; }
 }
 /* 모아 보기의 포스트잇 (연수 소감 단계와 같은 모양) */
 function noteHtml(n){
@@ -2957,9 +3026,9 @@ async function openAdmin(){
   const msg = $("lgMsg"); if (!ADM.key) ADM.key = $("admKey").value.trim();
   if (!ADM.key) { msg.textContent = "강사 비밀번호를 넣어 주세요."; return; }
   msg.textContent = "현황판을 여는 중…";
-  try { ADM.data = await adminCall("admin"); try { sessionStorage.setItem(KEY + "-adm", ADM.key); } catch(e){}
+  try { ADM.data = await adminCall("admin"); ADM.code = ADM.data.code || ADM.code; try { sessionStorage.setItem(KEY + "-adm", ADM.key); } catch(e){}
     $("loginModal").hidden = true; $("appWrap").hidden = true; $("adminWrap").hidden = false; $("btnSave").hidden = true; $("btnReset").hidden = true; setStatus("강사 · 진행 현황판"); msg.textContent = ""; renderAdmin();
-    clearInterval(ADM.timer); ADM.timer = setInterval(() => { if (!$("adminWrap").hidden) adminCall("admin").then(j => { ADM.data = j; renderAdmin(); }).catch(() => {}); }, 60000);
+    clearInterval(ADM.timer); ADM.timer = setInterval(() => { const ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && ae.closest("#adminView")) return; if (!$("adminWrap").hidden) adminCall("admin").then(j => { ADM.data = j; renderAdmin(); }).catch(() => {}); }, 60000);
   } catch (e) { ADM.key = ""; msg.textContent = e.message; }
 }
 function closeAdmin(){ clearInterval(ADM.timer); ADM.key = ""; try { sessionStorage.removeItem(KEY + "-adm"); } catch(e){} $("adminWrap").hidden = true; $("appWrap").hidden = false; $("btnReset").hidden = false; syncUI(); }

@@ -8,6 +8,7 @@
  * - 연수 소감은 '연수소감' 시트에 포스트잇 한 장당 한 줄 (한 사람이 여러 장, 자기 것만 삭제). '발표 의사' 칸은 강사 현황판에만 보임
  * - 강사용 진행 현황판: 스크립트 속성(프로젝트 설정 > 스크립트 속성)에 ADMIN_KEY를 넣으면 그 비밀번호로 들어감
  * - 현황판에서 이름을 누르면 그 선생님의 실습 과정을 보기 전용으로 열고(adminPerson), 실천 기록에 올린 파일도 강사 비밀번호로 봄(adminFile)
+ * - 새 가입: 명단에 있는 이름은 바로, 없으면 강사 승인. 반별 새 가입 마감·반 추가는 현황판에서 (이미 있는 계정과 시트 데이터는 그대로)
  * - 코드를 바꾼 뒤에는 [배포 > 배포 관리 > 연필 > 버전: 새 버전 > 배포] (주소는 그대로)
  */
 
@@ -38,11 +39,11 @@ function doPost(e){
 }
 
 function handle_(p){
-  if (p.action === "admin" || p.action === "setRoster" || p.action === "adminPerson" || p.action === "adminFile") return admin_(p);
+  if (ADMIN_ACTIONS.indexOf(p.action) >= 0) return admin_(p);
   const code = String(p.code || "").trim();
   const name = String(p.name || "").trim().slice(0, 20);
   const pin = String(p.pin || "").trim();
-  if (COURSE_CODES.indexOf(code) < 0) throw new Error("연수 코드를 다시 확인해 주세요.");
+  if (!validCode_(code)) throw new Error("연수 코드를 다시 확인해 주세요.");
   if (!name) throw new Error("이름을 써 주세요.");
   if (!/^\d{4}$/.test(pin)) throw new Error("비밀번호는 숫자 4자리로 써 주세요.");
 
@@ -58,6 +59,7 @@ function handle_(p){
     const key = hash_(code + "|" + name + "|" + pin);
     if (idx >= 0 && String(rows[idx][KEY_COL]) !== key)
       throw new Error("이미 있는 이름인데 비밀번호가 달라요. 내 이름이 맞다면 비밀번호를 확인하고, 다른 분과 이름이 같다면 이름 뒤에 학교를 붙여 주세요.");
+    if (idx < 0) joinCheck_(code, name, key);   // 새 계정만 확인 (이미 있는 계정은 그대로 들어옴)
 
     if (p.action === "readReflection" || p.action === "submitReflection" || p.action === "deleteReflection") {
       // 연수소감: 포스트잇 한 장이 한 줄. 한 사람이 여러 장 붙일 수 있고, 자기 것만 뗄 수 있음
@@ -268,6 +270,33 @@ function noticeImgs_(code, me){
     .map(r => ({ name:String(r[2]), cap:String(r[3] || ""), id:String(r[4]), t:new Date(r[0]).getTime(), mine:String(r[2]) === me }));
 }
 
+/* ===== 반(연수 코드)과 새 가입 =====
+ * - 반은 COURSE_CODES(기본 반) + 현황판에서 추가한 반(스크립트 속성 CLASSES)
+ * - 이미 계정이 있는 사람은 확인 없이 들어옴. 새 계정만:
+ *   반의 새 가입이 마감이면 막고, 괄호 앞 이름이 그 반 명단(ROSTER_코드)에 있으면 바로 가입,
+ *   없으면 승인 대기(PENDING_코드) → 강사가 승인하면(APPROVED_코드) 같은 이름·비밀번호로 가입
+ */
+const ADMIN_ACTIONS = ["admin", "setRoster", "adminPerson", "adminFile", "addClass", "classSet", "approve", "link"];
+function jget_(k, d){ try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(k) || "") || d; } catch (e) { return d; } }
+function classes_(){ const l = jget_("CLASSES", []); return Array.isArray(l) ? l : []; }
+function allCodes_(){ const out = COURSE_CODES.slice(); classes_().forEach(c => { if (out.indexOf(c.code) < 0) out.push(c.code); }); return out; }
+function validCode_(code){ return !!code && allCodes_().indexOf(code) >= 0; }
+function classOf_(code){ return classes_().filter(c => c.code === code)[0] || { code:code, title:"", open:true, until:"" }; }
+const baseName_ = n => String(n || "").replace(/[(（\[].*$/, "").replace(/\s+/g, "");
+function joinCheck_(code, name, key){
+  const c = classOf_(code), today = Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd");
+  if (c.open === false || (c.until && today > c.until)) throw new Error("이 반은 새로 들어오기가 마감되었어요. 전에 쓰던 이름·비밀번호가 맞는지 확인하거나 강사에게 문의해 주세요.");
+  const roster = String(PropertiesService.getScriptProperties().getProperty("ROSTER_" + code) || "").split(/\n|,|\t/).map(baseName_).filter(Boolean);
+  if (roster.indexOf(baseName_(name)) >= 0) return;
+  const ap = jget_("APPROVED_" + code, {});
+  if (ap[name] === key) return;
+  const pend = jget_("PENDING_" + code, {});
+  if (Object.keys(pend).length >= 200 && !pend[name]) throw new Error("승인 대기가 너무 많아요. 강사에게 문의해 주세요.");
+  pend[name] = { key:key, t:new Date().getTime() };
+  PropertiesService.getScriptProperties().setProperty("PENDING_" + code, JSON.stringify(pend));
+  throw new Error("연수생 명단에 없는 이름이라 강사 승인을 기다리고 있어요. 승인되면 같은 이름·비밀번호로 다시 들어오세요. (이름은 명단과 같게, 학교는 괄호에 써 주세요. 예: 홍길동(○○고))");
+}
+
 /* ===== 강사용 진행 현황판 ===== */
 function admin_(p){
   const real = PropertiesService.getScriptProperties().getProperty("ADMIN_KEY");
@@ -275,6 +304,30 @@ function admin_(p){
   if (String(p.adminKey || "") !== real) throw new Error("강사 비밀번호가 맞지 않아요.");
   const code = String(p.code || COURSE_CODES[0]).trim(), props = PropertiesService.getScriptProperties();
   if (p.action === "adminFile") return adminFile_(String(p.id || ""));
+  if (p.action === "addClass") {
+    const nc = String(p.newCode || "").trim(), title = String(p.title || "").trim().slice(0, 40);
+    if (!/^[0-9A-Za-z가-힣_-]{2,30}$/.test(nc)) throw new Error("반 코드는 2~30자 한글·영문·숫자로 써 주세요. (띄어쓰기 없이)");
+    if (validCode_(nc)) throw new Error("이미 있는 반 코드예요.");
+    const list = classes_(); list.push({ code:nc, title:title, open:true, until:"" }); props.setProperty("CLASSES", JSON.stringify(list));
+  }
+  if (!validCode_(code) && p.action !== "addClass") throw new Error("없는 반 코드예요.");
+  if (p.action === "classSet") {
+    const list = classes_(), c = list.filter(x => x.code === code)[0];
+    if (c) { c.open = p.open !== false; c.until = /^\d{4}-\d{2}-\d{2}$/.test(String(p.until || "")) ? String(p.until) : ""; if (p.title != null) c.title = String(p.title).slice(0, 40); }
+    else list.push({ code:code, title:"", open:p.open !== false, until:/^\d{4}-\d{2}-\d{2}$/.test(String(p.until || "")) ? String(p.until) : "" });   // 기본 반(COURSE_CODES)도 설정은 여기에 저장
+    props.setProperty("CLASSES", JSON.stringify(list));
+  }
+  if (p.action === "approve") {
+    const pend = jget_("PENDING_" + code, {}), who = String(p.who || ""), ap = jget_("APPROVED_" + code, {});
+    if (pend[who] && p.ok !== false) ap[who] = pend[who].key;   // 승인: 그 비밀번호로 들어올 때 가입됨
+    delete pend[who];
+    props.setProperty("PENDING_" + code, JSON.stringify(pend)); props.setProperty("APPROVED_" + code, JSON.stringify(ap));
+  }
+  if (p.action === "link") {   // 명단 짝짓기를 강사가 직접 정함 (시트는 건드리지 않음)
+    const map = jget_("MAP_" + code, {}), app = String(p.app || ""), to = String(p.to || "");
+    if (to) map[app] = to.slice(0, 40); else delete map[app];
+    props.setProperty("MAP_" + code, JSON.stringify(map));
+  }
   const ss = book_(), get = n => { const sh = ss.getSheetByName(n); return sh ? sh.getDataRange().getValues().slice(1).filter(r => String(r[1]) === code) : []; };
   if (p.action === "adminPerson") return adminPerson_(code, String(p.name || ""), get);
   if (p.action === "setRoster") { props.setProperty("ROSTER_" + code, String(p.roster || "").slice(0, 5000)); }
@@ -294,7 +347,10 @@ function admin_(p){
     o.pr = { when:String(r[5] || ""), what:String(r[6] || ""), self:String(r[7] || ""), fb:String(r[8] || ""), next:String(r[9] || ""), files:filesOf_(r[10]) }; });
   get(BOARD_SHEET).forEach(r => { const o = people[r[2]] || (people[r[2]] = { name:String(r[2]), who:String(r[3]) }); let likes = []; try { likes = JSON.parse(r[10] || "[]"); } catch (e) {}
     o.board = true; o.present = String(r[9]) === "예"; o.likes = likes.length; o.sum = String(r[4]); if (!o.kind) o.kind = KIND_OF_(r[12]); });
-  return { ok:true, people:Object.keys(people).map(k => people[k]), roster:props.getProperty("ROSTER_" + code) || "" };
+  const pend = jget_("PENDING_" + code, {});
+  return { ok:true, code:code, people:Object.keys(people).map(k => people[k]), roster:props.getProperty("ROSTER_" + code) || "",
+    map:jget_("MAP_" + code, {}), pending:Object.keys(pend).map(n => ({ name:n, t:pend[n].t })), cls:classOf_(code),
+    classes:allCodes_().map(c => ({ code:c, title:(classOf_(c).title || "") })) };
 }
 
 /* 실천기록 '올린 파일' 칸("파일이름 주소" 한 줄씩)을 이름·ID로 */
