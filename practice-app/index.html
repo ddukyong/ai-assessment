@@ -360,6 +360,16 @@ details.att .btn{margin-bottom:8px}
 .pdata{border:1px solid #d9d0bd;padding:8px 14px;margin:10px 0 14px;font-size:14.5px}
 .pdata .cap{font-weight:600;font-size:13px}
 .pcondh{font-weight:700;margin-top:8px}
+/* 자료 속 표 (시험지·설계안·문항지 공통) */
+.dtbl{border-collapse:collapse;margin:6px 0;font-size:13.5px;max-width:100%;white-space:normal}
+.dtbl th,.dtbl td{border:1px solid #9aa0a8;padding:3px 10px;text-align:center;vertical-align:middle}
+.dtbl th{background:#f1efe9;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ttext{white-space:pre-wrap}
+.ptview{overflow-x:auto}
+.ptedit{margin-top:4px;font-size:13px}
+.ptedit summary{cursor:pointer;color:#5a6575;font-size:12.5px}
+.ptedit summary small{color:#8a93a0;margin-left:4px}
+.ptedit .body{display:block;white-space:pre-wrap;margin-top:4px;padding:4px 6px;border:1px dashed #c9cfd8;border-radius:4px;font-size:13px}
 .pno{font-weight:700;margin-right:6px}
 /* 최종 설계안: 평가 계획서 / 학생용 문항지 (종이는 늘 밝게, 인쇄와 같은 모양) */
 #docWrap .card-h{flex-wrap:wrap;gap:8px}
@@ -1483,6 +1493,26 @@ const ddot = i => `<span class="edot" style="${ECOL(i)}">${ELN(i)}</span>`;
 const dEmpty = st => `<p class="dempty">아직 비어 있어요. ${st}단계에서 확정하면 여기에 들어가요.</p>`;
 const docElems = () => String(S.s1.final || "").split("\n").map(l => l.trim()).filter(Boolean).map(l => l.replace(/^\s*[①-⑳]\s*|^\s*\d+[.)]\s*/, ""));
 const docConds = () => { const c = String(S.s2.c || "").trim(); return !c || /^없음$/.test(c) ? [] : c.split("\n").map(l => l.trim()).filter(Boolean).map(l => l.replace(/^[·•\-]\s*/, "")); };
+/* 자료 속 표: AI가 준 '| 구분 | 양성 |' 줄(마크다운 표)이나 탭으로 나뉜 줄(화면의 표를 복사한 것)이 두 줄 이상 이어지면 진짜 표로 그림.
+   첫 줄은 머리글, '|---|---|' 구분 줄은 건너뜀. 표가 아닌 줄은 글 그대로 */
+const tRow = l => { const s = String(l).trim(); if (!s) return null;
+  if (/^\|.*\|$/.test(s)) { const c = s.slice(1, -1).split("|").map(x => x.trim()); return c.length >= 2 ? c : null; }
+  if (s.includes("\t")) { const c = s.split("\t").map(x => x.trim()); return c.filter(Boolean).length >= 2 ? c : null; }
+  return null; };
+const tSep = c => c.every(x => /^:?-{2,}:?$/.test(x));
+const hasTable = t => { const ls = String(t || "").split("\n"); return ls.some((l, i) => tRow(l) && tRow(ls[i + 1] || "")); };
+function tblHtml(text){
+  const out = []; let txt = [], rows = [];
+  const flushT = () => { if (txt.length) out.push(`<div class="ttext">${esc(txt.join("\n"))}</div>`); txt = []; };
+  const flushR = () => { const rs = rows.filter(r => !tSep(r.c));
+    if (rs.length >= 2) { flushT(); const n = Math.max(...rs.map(r => r.c.length)), cell = (x, tag) => `<${tag}>${esc(x || "")}</${tag}>`, pad = c => c.concat(Array(n - c.length).fill(""));
+      out.push(`<table class="dtbl"><thead><tr>${pad(rs[0].c).map(x => cell(x, "th")).join("")}</tr></thead><tbody>${rs.slice(1).map(r => `<tr>${pad(r.c).map(x => cell(x, "td")).join("")}</tr>`).join("")}</tbody></table>`); }
+    else txt.push(...rows.map(r => r.l));
+    rows = []; };
+  String(text || "").split("\n").forEach(l => { const c = tRow(l); if (c) rows.push({ c, l }); else { if (rows.length) flushR(); txt.push(l); } });
+  if (rows.length) flushR(); flushT();
+  return out.join("");
+}
 const docData = () => { const d = String(S.s2.d || "").trim(); if (!d || /^자료를 따로/.test(d)) return [];
   return d.split(/\n\s*\n(?=\([가-하]\))/).map(x => { const m = x.trim().match(/^(\([가-하]\))\s*([\s\S]*)$/); return m ? { cap:m[1], text:m[2] } : { cap:"", text:x.trim() }; }); };
 /* 2단계 시험지에서 칠한 평가 요소 동그라미를 확정한 발문·조건에 옮김. 확정 칸을 손으로 고쳐 서로 달라지면 그 줄은 동그라미 없이 */
@@ -1503,7 +1533,7 @@ function itemBlock(links){
   const q = String(S.s2.q || "").trim(), ds = docData(), cs = docConds();
   if (!q) return dEmpty(2);
   return `<div class="dq"><span class="pno">1.</span><span class="t">${esc(q)}</span>${dtags(links && links.q)}</div>` +
-    ds.map(d => `<div class="pdata">${d.cap ? `<div class="cap">${esc(d.cap)}</div>` : ""}<div class="t">${esc(d.text)}</div></div>`).join("") +
+    ds.map(d => `<div class="pdata">${d.cap ? `<div class="cap">${esc(d.cap)}</div>` : ""}<div class="t">${hasTable(d.text) ? tblHtml(d.text) : esc(d.text)}</div></div>`).join("") +
     (cs.length ? `<div class="dcond"><div class="pcondh">&lt;조건&gt;</div>${cs.map((c, i) => `<div class="dc"><span class="t">· ${esc(c)}</span>${dtags(links && links.c[i])}</div>`).join("")}</div>` : "");
 }
 function teacherDoc(){
@@ -1957,6 +1987,8 @@ function addedParts(it){
   return A.map(a => a.kind === "d" ? { key:a.id, kind:"d", added:true, dl:"(" + "가나다라마바사아"[nd + di] + ")", label:"자료 (" + "가나다라마바사아"[nd + di++] + ")", text:a.text || "" }
     : { key:a.id, kind:"c", added:true, label:"조건 " + (nc + ++ci), text:a.text || "" });
 }
+const TEDIT = new Set();   // '표·글 고치기'를 펼쳐 둔 자료 (다시 그려도 펼친 채로)
+document.addEventListener("toggle", e => { const k = e.target.dataset && e.target.dataset.tedit; if (k) e.target.open ? TEDIT.add(k) : TEDIT.delete(k); }, true);
 function pline(p, wrap){
   const j = p.added ? {} : S.s2.judge[p.key] || {}, t = curText(p), edited = !p.added && t !== p.text && !j.drop, ro = PREVIEW ? " disabled" : "";
   const tags = p.kind === "d" ? "" : `<span class="ptags">${elemStems().map((e, i) => { const on = ((S.s2.link || {})[i] || {})[p.key];
@@ -1964,7 +1996,10 @@ function pline(p, wrap){
   const tools = PREVIEW ? "" : p.added ? `<button type="button" class="x" data-pdel="${p.key}">지우기</button>` : `${edited ? `<button type="button" data-pundo="${p.key}">원래대로</button>` : ""}${p.kind === "q" ? "" : j.drop ? `<button type="button" data-pdrop="${p.key}">되살리기</button>` : `<button type="button" class="x" data-pdrop="${p.key}">빼기</button>`}`;
   const ph = p.added ? ` data-ph="${p.kind === "d" ? "자료 내용을 쓰거나, 필요한 자료를 말로 적어요 (예: 순자의 성악설을 보여 주는 원문)" : "조건을 쓰거나, 필요한 조건을 말로 적어요"}"` : "";
   const grip = p.kind === "q" || PREVIEW ? "" : `<span class="pgrip" data-grip="${p.key}" title="위아래로 끌어서 순서 바꾸기" aria-hidden="true">⇅</span>`;
-  return `<div class="pline${j.drop ? " dropped" : ""}${edited ? " edited" : ""}${p.added ? " added" : ""}"${p.kind === "c" ? ` data-unit="${p.key}" data-kind="c"` : ""}>${grip}<div class="pb">${wrap(`<span class="body" contenteditable="${!j.drop && !PREVIEW}" spellcheck="false" data-pedit="${p.key}"${ph} aria-label="${esc(p.label)}">${esc(t)}</span>`)}${edited ? `<span class="orig">${esc(p.text)}</span>` : ""}</div>${tags}<span class="ptools">${tools}</span></div>`;
+  // 표가 든 자료는 표로 보여 주고, 글자 고치기는 '표·글 고치기'를 펼쳐서 (표 칸은 '|'로 나뉜 원문으로 고침)
+  const ed = `<span class="body" contenteditable="${!j.drop && !PREVIEW}" spellcheck="false" data-pedit="${p.key}"${ph} aria-label="${esc(p.label)}">${esc(t)}</span>`;
+  const body = p.kind === "d" && !j.drop && hasTable(t) ? `<div class="ptview">${tblHtml(t)}</div>${PREVIEW ? "" : `<details class="ptedit"${TEDIT.has(p.key) ? " open" : ""} data-tedit="${p.key}"><summary>표·글 고치기 <small>표 칸은 | 로 나뉘어 있어요</small></summary>${ed}</details>`}` : ed;
+  return `<div class="pline${j.drop ? " dropped" : ""}${edited ? " edited" : ""}${p.added ? " added" : ""}"${p.kind === "c" ? ` data-unit="${p.key}" data-kind="c"` : ""}>${grip}<div class="pb">${wrap(body)}${edited ? `<span class="orig">${esc(p.text)}</span>` : ""}</div>${tags}<span class="ptools">${tools}</span></div>`;
 }
 /* 교사가 시험지에서 고친 것·뺀 것·더한 것을 모아 문항 수정 프롬프트로 */
 function itemFixPrompt(){
