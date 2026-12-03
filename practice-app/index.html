@@ -1770,7 +1770,9 @@ function parseCands(t){
   lines.forEach(line => {
     const numbered = useBullets ? line.replace(/^•\s+/, (out.length + 1) + ". ") : line;
     const m = numbered.trim().match(/^(?:([①-⑩])|(\d{1,2})[.)])\s*(.+)$/); if (!m) return;
-    const n = m[1] ? CIRC.indexOf(m[1]) + 1 : +m[2], parts = m[3].split(/\s+[—–-]\s+/);
+    let n = m[1] ? CIRC.indexOf(m[1]) + 1 : +m[2]; const parts = m[3].split(/\s+[—–-]\s+/);
+    /* 같은 번호가 두 번 나오면(AI가 ③을 두 번 쓰는 등) 판단이 서로 지워져 안 눌리는 것처럼 보임 → 비어 있는 번호로 */
+    if (out.some(c => +c.n === n)) { n = 1; while (out.some(c => +c.n === n)) n++; }
     const meta = parts.slice(1).join(" — ");
     out.push({ n:String(n), text:parts[0].trim(), level:(meta.match(/사고 수준\s*[:：]\s*([^—–-]+)/) || [])[1]?.trim() || "", rote:(meta.match(/암기[^:：]*[:：]\s*(예|아니오)/) || [])[1] || "" });
   });
