@@ -158,6 +158,11 @@ textarea.final{background:var(--surface);border-color:color-mix(in srgb,var(--pe
 .sim-g{display:flex;flex-direction:column;gap:8px}
 .sim-e{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px}
 .sim-e select{min-width:84px}
+.sim-eb{padding-bottom:8px;border-bottom:1px dashed var(--line);margin-bottom:8px}
+.sim-lv{list-style:none;margin:6px 0 0;padding:0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.sim-lv li{padding:2px 6px;border-radius:6px}
+.sim-lv li b{color:var(--ink);font-weight:600;margin-right:2px}
+.sim-lv li.on{background:var(--accent-soft);color:var(--ink)}
 .sim-sum{font-size:13.5px;text-align:right;color:var(--muted)}
 .sim-g input{width:100%}
 .simtbl td,.simtbl th{text-align:center;white-space:nowrap}
@@ -2190,7 +2195,7 @@ const simHide = t => t.replace(/^\[이번 학생\][^\n]*\n/m, "").replace("위 �
 function simPick(){ if (PREVIEW) return; const old = S.s4.type; let n; do { n = Math.floor(Math.random() * SIM_TYPES.length); } while (n === old && SIM_TYPES.length > 1); S.s4.type = n; saveLocal(); }
 function simElems(){
   const r = parseRub(S.s3.final);
-  if (r.elems.length) return r.elems.map(e => ({ name:e.name, pts:e.pts, scores:[...new Set(e.levels.map(v => v.sc).concat(0))].sort((a, b) => b - a) }));
+  if (r.elems.length) return r.elems.map(e => ({ name:e.name, pts:e.pts, levels:e.levels, scores:[...new Set(e.levels.map(v => v.sc).concat(0))].sort((a, b) => b - a) }));
   const tot = parseInt(S.s2.points, 10);
   return tot ? [{ name:"총점", pts:tot, scores:[] }] : [];
 }
@@ -2287,7 +2292,11 @@ function drawSim(){
     const g = simGrade(L);
     const sel = es.map((e, i) => {
       const v = String(g["e" + i] ?? ""), opts = e.scores.length ? e.scores : Array.from({ length:e.pts + 1 }, (_, k) => e.pts - k);
-      return `<label class="sim-e"><span>${esc(e.name)} <small>(${e.pts}점)</small></span><select data-sg="${L}|${i}" aria-label="${L} ${esc(e.name)} 점수"${ro}><option value="">고르기</option>${opts.map(o => `<option value="${o}"${v === String(o) ? " selected" : ""}>${o}점</option>`).join("")}</select></label>`;
+      // 점수별 세부 기준을 요소 바로 아래에 보여 줌 (고른 점수는 강조)
+      const lvs = (e.levels || []).filter(x => x.text);
+      const lab = o => { const x = lvs.find(x => x.sc === o); return x && x.lab ? " " + x.lab.replace(/^[(（\[]|[)）\]]$/g, "") : ""; };
+      const lvl = lvs.length ? `<ul class="sim-lv">${lvs.map(x => `<li${v === String(x.sc) ? ' class="on"' : ""}><b>${x.sc}점${x.lab ? " " + esc(x.lab) : ""}</b> ${esc(x.text)}</li>`).join("")}</ul>` : "";
+      return `<div class="sim-eb"><label class="sim-e"><span>${esc(e.name)} <small>(${e.pts}점)</small></span><select data-sg="${L}|${i}" aria-label="${L} ${esc(e.name)} 점수"${ro}><option value="">고르기</option>${opts.map(o => `<option value="${o}"${v === String(o) ? " selected" : ""}>${o}점${esc(lab(o))}</option>`).join("")}</select></label>${lvl}</div>`;
     }).join("");
     return `<div class="sim${simDone(L, es) ? " done" : ""}"><div class="sim-a"><b class="sim-l">${L}</b><div class="sim-t">${esc(p.ans[L])}</div></div>
       <div class="sim-g">${sel}<div class="sim-sum">합계 <b>${simSum(L, es)}</b> / ${total}점</div>
