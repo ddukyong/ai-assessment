@@ -1520,7 +1520,7 @@ const STEPS = [
       <p class="hint">이미지를 누르면 크게 볼 수 있어요. 같은 연수 코드로 들어온 선생님들 모두에게 보여요.</p>`) +
     card(4, "확정: 학생에게 줄 안내문", field("안내문", "s5.final", { ex:true, area:true, rows:8, final:true, ph:"비워 두면 위의 자동 안내문이 설계안에 들어가요" })), after:() => drawGallery(true) },
   { t:"연수 소감 남기기", pk:0, zone:"deep", r:() => head("연수 마무리", "연수 소감 남기기", "포스트잇을 붙이면 같은 연수에 참여한 선생님들에게 이름과 소감이 공개돼요. 여러 장 붙일 수 있고, 내가 붙인 것은 언제든 뗄 수 있어요.") +
-    card(1, "오늘 연수는 어땠나요?", '<label for="reflectionText">오늘 연수에서 기억에 남은 점이나 내 수업에 적용해 보고 싶은 점을 자유롭게 적어 주세요. 궁금한 점이나 아쉬웠던 점도 좋아요.</label><textarea id="reflectionText" rows="5" maxlength="3000" disabled></textarea><label class="ck"><input type="checkbox" id="reflectionPresent" disabled><span><b>이 소감을 연수 마무리 때 발표해도 좋아요</b> <span class="hint">(체크한 것은 강사만 볼 수 있어요)</span></span></label><div class="nav"><span class="hint" role="status" id="reflectionMsg"></span><button class="btn primary" type="button" id="reflectionAction" disabled>포스트잇 붙이기</button></div>') + card(2, "함께 나누는 연수 소감", '<button class="btn" type="button" id="reflectionRefresh">새로 고침</button><div class="reflection-wall" id="reflectionWall"></div>'), after:drawReflection },
+    card(1, "오늘 연수는 어땠나요?", '<label for="reflectionText">오늘 연수에서 기억에 남은 점이나 내 수업에 적용해 보고 싶은 점을 자유롭게 적어 주세요. 궁금한 점이나 아쉬웠던 점도 좋아요.</label><textarea id="reflectionText" rows="5" maxlength="3000" disabled></textarea><label class="ck"><input type="checkbox" id="reflectionPresent" disabled><span><b>발표할 의사가 있어요</b> <span class="hint">(강사만 볼 수 있어요)</span></span></label><div class="nav"><span class="hint" role="status" id="reflectionMsg"></span><button class="btn primary" type="button" id="reflectionAction" disabled>포스트잇 붙이기</button></div>') + card(2, "함께 나누는 연수 소감", '<button class="btn" type="button" id="reflectionRefresh">새로 고침</button><div class="reflection-wall" id="reflectionWall"></div>'), after:drawReflection },
   { t:"수업 실천 기록", pk:0, zone:"act", ai:false, after:drawFiles, r:() => head("수업 실천", "수업 실천 기록 남기기", "연수 다음 주에 내 교실에서 AI를 <b>평가 설계</b>, <b>채점</b>, <b>피드백</b> 가운데 하나에 활용해 실천해 보고, 그 결과를 여기에 남겨 주세요. 오늘 만든 설계안이 아니어도 괜찮아요. 이 기록이 연수 2차시(수업 실천)의 이수 근거가 됩니다. 같은 이름과 비밀번호로 들어오면 언제든 이어서 쓸 수 있어요.") +
     `<div class="warn"><b>기간</b> 12. 4.(금) ~ 12. 11.(금) · 자기평가, 학생 결과물, 자체 피드백을 모두 남겨 주세요.</div>` +
     card(1, "무엇을 실천했나요", `<p class="hint" style="margin:0 0 6px">AI를 어디에 활용했나요?</p>
@@ -2712,7 +2712,7 @@ async function drawReflection(){
       const h = seed(n.id || n.name + n.text), tilt = ((h % 7) - 3) * 0.7;
       const deco = h % 3 === 0 ? "tape" : "pin";
       const del = multi && n.mine && n.id ? `<button class="reflection-del" type="button" data-id="${esc(n.id)}" aria-label="내 포스트잇 떼기" title="내 포스트잇 떼기">×</button>` : "";
-      return `<article class="reflection-note c${h % 6} ${deco}${n.mine ? " mine" : ""}" style="--tilt:${tilt}deg;--pin:${PINS[(h >> 3) % PINS.length]}">${n.mine ? `<span class="reflection-tag">내 글${n.present ? " · 발표 희망" : ""}</span>` : ""}${del}`
+      return `<article class="reflection-note c${h % 6} ${deco}${n.mine ? " mine" : ""}" style="--tilt:${tilt}deg;--pin:${PINS[(h >> 3) % PINS.length]}">${n.mine ? `<span class="reflection-tag">내 글${n.present ? " · 발표 의사" : ""}</span>` : ""}${del}`
         + `<p>${esc(n.text)}</p><footer><b>${esc(n.name)}</b>${n.t ? `<time>${fmtT(n.t)}</time>` : ""}</footer></article>`;
     }).join("") : '<p class="reflection-empty">아직 붙은 포스트잇이 없어요. 첫 장을 붙여 주세요!</p>';
   };
@@ -2745,7 +2745,7 @@ async function drawReflection(){
       try {
         const saved = await api("submitReflection", { reflection:text, publish:true, present:pres.checked });
         multi = saved.multi === true; show(saved.notes);
-        input.value = ""; msg.textContent = (multi ? "붙였어요! 한 장 더 붙여도 좋아요." : "붙였어요.") + (pres.checked ? " 발표 희망은 강사에게만 전해져요." : ""); pres.checked = false;
+        input.value = ""; msg.textContent = (multi ? "붙였어요! 한 장 더 붙여도 좋아요." : "붙였어요.") + (pres.checked ? " 발표 의사는 강사에게만 전해져요." : ""); pres.checked = false;
       } catch(e) { msg.textContent = e.message; }
       finally { action.disabled = false; input.readOnly = false; }
     };
@@ -2813,7 +2813,7 @@ function renderAdmin(){
   const total = rows.length, joined = rows.filter(p => !p.absent).length, fin = rows.filter(p => stepNo(p.step) >= 5).length;
   const sub = rows.filter(p => p.practice === "제출함").length, posted = rows.filter(p => p.board).length;
   const pres = rows.filter(p => p.present), presM = pres.filter(p => p.lv === "중"), presH = pres.filter(p => p.lv === "고");
-  const refP = rows.filter(p => p.refPresent).sort((a, b) => a.name.localeCompare(b.name));   // 연수 소감 발표 희망
+  const refP = rows.filter(p => p.refPresent).sort((a, b) => a.name.localeCompare(b.name));   // 연수 소감에서 체크한 발표 의사
   if (ADM.only) rows = rows.filter(p => p.practice !== "제출함");
   rows.sort((a, b) => (a.practice === "제출함") - (b.practice === "제출함") || (a.absent ? 1 : 0) - (b.absent ? 1 : 0) || a.name.localeCompare(b.name));
   const pill = p => p.absent ? '<span class="pill gray">아직 안 들어옴</span>' : p.practice === "제출함" ? `<span class="pill ok">제출함</span>` : p.practice ? `<span class="pill warn">작성 중</span>` : '<span class="pill red">아직</span>';
@@ -2826,13 +2826,13 @@ function renderAdmin(){
       <div class="tile ${sub === total && total ? "ok" : "warn"}"><b>${sub}<small>/${total}</small></b>수업 실천 기록 제출</div>
       <div class="tile"><b>${posted}</b>게시판에 카드 올림</div>
       <div class="tile"><b>중 ${presM.length} · 고 ${presH.length}</b>나눔회 발표해도 좋아요</div>
-      <div class="tile"><b>${refP.length}</b>연수 소감 발표 희망</div>
+      <div class="tile"><b>${refP.length}</b>발표할 의사가 있어요</div>
     </div>
     ${pres.length ? `<div class="card"><div class="card-h"><h2>나눔회 발표해도 좋다고 한 선생님</h2></div><div class="presl">${[["중학교", presM], ["고등학교", presH]].map(([t, l]) => `<div><b>${t}</b>${l.length ? l.sort((a, b) => (b.likes || 0) - (a.likes || 0)).map(p => `<p>${esc(p.name)} · ${esc(p.who || "")} · ♥ ${p.likes || 0}<br><span class="hint">${esc(p.sum || "")}</span></p>`).join("") : '<p class="hint">아직 없어요</p>'}</div>`).join("")}</div></div>` : ""}
-    ${refP.length ? `<div class="card"><div class="card-h"><h2>연수 소감을 발표해도 좋다고 한 선생님</h2></div><div class="presl">${refP.map(p => `<p><b>${esc(p.name)}</b>${p.who ? " · " + esc(p.who) : ""}${(p.refPresentText || []).map(t => `<br><span class="hint" style="white-space:pre-wrap">${esc(t)}</span>`).join("")}</p>`).join("")}</div></div>` : ""}
+    ${refP.length ? `<div class="card"><div class="card-h"><h2>발표할 의사가 있는 선생님</h2><span class="hint">연수 소감에서 체크</span></div><div class="presl">${refP.map(p => `<p><b>${esc(p.name)}</b>${p.who ? " · " + esc(p.who) : ""}<br><span class="hint">수업 실천 기록: ${p.practice === "제출함" ? "제출함" : p.practice ? "작성 중" : "아직"}</span></p>`).join("")}</div></div>` : ""}
     <div class="card"><div class="card-h"><h2>선생님별 현황</h2><label class="ck sp" style="margin-left:auto"><input type="checkbox" id="admOnly"${ADM.only ? " checked" : ""}><span>실천 기록 <b>아직 안 낸 분만</b> 보기</span></label></div>
       <div class="tbl-wrap"><table class="admt"><thead><tr><th>이름</th><th>학교급·과목</th><th>설계안 진행</th><th>점검</th><th>마지막 저장</th><th>연수 소감</th><th>실천 기록</th><th>갈래</th><th>파일</th><th>게시판</th><th>발표</th></tr></thead><tbody>
-      ${rows.map(p => `<tr class="${p.practice === "제출함" ? "" : "todo"}"><td><b>${esc(p.name)}</b></td><td>${esc(p.who || "-")}</td><td>${p.absent ? "-" : bar(p)}</td><td>${esc(p.checks || "-")}</td><td>${fmtT(p.saved)}</td><td>${p.reflection ? '<details><summary>제출함' + (p.notes > 1 ? ' · ' + p.notes + '장' : '') + (p.refPresent ? ' · <b>발표 희망</b>' : '') + '</summary><p style="white-space:pre-wrap">' + esc(p.reflection) + "</p></details>" : "미제출"}</td><td>${pill(p)}${p.practiceAt ? `<br><span class="hint">${fmtT(p.practiceAt)}</span>` : ""}</td><td>${KIND_NAME[p.kind] || "-"}</td><td>${p.files || 0}</td><td>${p.board ? `올림 · ♥ ${p.likes || 0}` : "-"}</td><td>${p.present ? "✓" : ""}</td></tr>`).join("") || '<tr><td colspan="11" class="hint">아직 아무도 없어요.</td></tr>'}
+      ${rows.map(p => `<tr class="${p.practice === "제출함" ? "" : "todo"}"><td><b>${esc(p.name)}</b></td><td>${esc(p.who || "-")}</td><td>${p.absent ? "-" : bar(p)}</td><td>${esc(p.checks || "-")}</td><td>${fmtT(p.saved)}</td><td>${p.reflection ? '<details><summary>제출함' + (p.notes > 1 ? ' · ' + p.notes + '장' : '') + (p.refPresent ? ' · <b>발표 의사</b>' : '') + '</summary><p style="white-space:pre-wrap">' + esc(p.reflection) + "</p></details>" : "미제출"}</td><td>${pill(p)}${p.practiceAt ? `<br><span class="hint">${fmtT(p.practiceAt)}</span>` : ""}</td><td>${KIND_NAME[p.kind] || "-"}</td><td>${p.files || 0}</td><td>${p.board ? `올림 · ♥ ${p.likes || 0}` : "-"}</td><td>${p.present ? "✓" : ""}</td></tr>`).join("") || '<tr><td colspan="11" class="hint">아직 아무도 없어요.</td></tr>'}
       </tbody></table></div></div>
     <div class="card"><div class="card-h"><h2>연수생 명단</h2></div><p class="hint">명단을 넣어 두면 아직 들어오지 않은 선생님도 표에 '아직 안 들어옴'으로 보여요. 한 줄에 한 명, 앱에 쓰는 이름 그대로 넣어 주세요.</p>
       <textarea id="admRoster" rows="5">${esc(d.roster)}</textarea><div class="nav"><span class="hint" id="admMsg"></span><button class="btn primary" type="button" id="admSave">명단 저장</button></div></div>`;

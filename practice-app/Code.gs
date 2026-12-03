@@ -5,7 +5,7 @@
  * - 수업 실천 기록은 '실천기록' 시트에 한 사람당 한 줄, 올린 파일은 구글 드라이브 '서논술형 실습 실천 기록' 폴더에 저장
  * - 스프레드시트의 [확장 프로그램 > Apps Script]에 이 파일 전체를 붙여 넣고 웹 앱으로 배포
  * - 수업 실천 공유 게시판은 '공유게시판' 시트에 한 사람당 카드 한 장
- * - 연수 소감은 '연수소감' 시트에 포스트잇 한 장당 한 줄 (한 사람이 여러 장, 자기 것만 삭제). '발표 희망' 칸은 강사 현황판에만 보임
+ * - 연수 소감은 '연수소감' 시트에 포스트잇 한 장당 한 줄 (한 사람이 여러 장, 자기 것만 삭제). '발표 의사' 칸은 강사 현황판에만 보임
  * - 강사용 진행 현황판: 스크립트 속성(프로젝트 설정 > 스크립트 속성)에 ADMIN_KEY를 넣으면 그 비밀번호로 들어감
  * - 코드를 바꾼 뒤에는 [배포 > 배포 관리 > 연필 > 버전: 새 버전 > 배포] (주소는 그대로)
  */
@@ -19,7 +19,7 @@ const SHEET_NAME = "설계안";
 const HEAD = ["저장 시각", "연수 코드", "이름", "학교급·학년·과목", "진행 단계", "점검 완료", "평가 요소", "발문", "자료", "조건",
   "채점기준", "예시답안", "채점기준 수정", "AI 활용 안내문", "피드백(교사 확정)", "확인값", "데이터1", "데이터2", "데이터3", "데이터4"];
 const KEY_COL = 15, DATA_COL = 16, CHUNK = 45000, CELL_MAX = 45000;
-const REF_HEAD = ["제출일", "연수 코드", "이름", "인증 키", "소감", "공개 여부", "글 번호", "발표 희망"];
+const REF_HEAD = ["제출일", "연수 코드", "이름", "인증 키", "소감", "공개 여부", "글 번호", "발표 의사"];
 const PRACTICE_SHEET = "실천기록";
 const PRACTICE_HEAD = ["저장 시각", "연수 코드", "이름", "학교급·학년·과목", "제출", "실천한 날짜·학급", "실천한 내용", "자기평가", "학생 결과물에 대한 자체 피드백", "다음에 바꿀 점", "올린 파일", "실천 갈래"];
 const FOLDER_NAME = "서논술형 실습 실천 기록";
@@ -68,7 +68,7 @@ function handle_(p){
       if (owner && owner[3] !== key) throw new Error("비밀번호를 확인해 주세요.");
       const publicNotes = rows => rows.map((r, i) => ({ r, i })).filter(o => o.i > 0 && String(o.r[1]) === code && o.r[5] === "공개")
         .map(o => { const mine = String(o.r[2]) === name && o.r[3] === key, n = { id:noteId(o.r), name:String(o.r[2]), text:JSON.parse(o.r[4]), t:new Date(o.r[0]).getTime(), mine:mine };
-          if (mine && String(o.r[7]) === "예") n.present = true;   // 발표 희망은 내 글에만 알려 줌 (다른 선생님에게는 보내지 않음)
+          if (mine && String(o.r[7]) === "예") n.present = true;   // 발표 의사는 내 글에만 알려 줌 (다른 선생님에게는 보내지 않음)
           return n; });
       if (p.action === "readReflection") return { ok:true, multi:true, notes:publicNotes(records) };
       if (p.action === "deleteReflection") {
@@ -282,7 +282,7 @@ function admin_(p){
     const text = JSON.parse(r[4]);
     person.reflection = person.reflection ? person.reflection + "\n\n───\n\n" + text : text;
     person.notes = (person.notes || 0) + 1;
-    if (String(r[7]) === "예") { person.refPresent = true; (person.refPresentText = person.refPresentText || []).push(text); }   // 연수 소감 발표 희망 (강사만 봄)
+    if (String(r[7]) === "예") person.refPresent = true;   // 연수 소감에서 체크한 발표 의사 (강사만 봄)
   });
   get(PRACTICE_SHEET).forEach(r => { const o = people[r[2]] || (people[r[2]] = { name:String(r[2]), who:String(r[3]) });
     o.practice = String(r[4]); o.practiceAt = new Date(r[0]).getTime(); o.files = String(r[10] || "").split("\n").filter(Boolean).length; o.kind = KIND_OF_(r[11]); });
