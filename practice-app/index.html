@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@400;700&family=Gaegu:wght@400;700&display=swap">
 <style>
 /* 레이아웃: 왼쪽에 단계 목록, 오른쪽에 한 단계씩 '입력 → 프롬프트 → AI 결과 → 교사 점검 → 확정' 순서로 쓰는 작업지 */
 :root{
@@ -545,39 +545,66 @@ details.more>.card{border:0}
     .rail::-webkit-scrollbar-thumb:hover{border-width:2px}
   }
 }
-.reflection-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(0,min(100%,200px)));gap:16px;margin-top:12px}
+.reflection-wall{
+  --cork:#c99d6b;position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:26px 22px;
+  margin-top:14px;padding:34px 26px 30px;min-height:220px;border-radius:10px;
+  border:12px solid transparent;
+  background:
+    radial-gradient(circle at 18% 22%,#fff4dc55 0 1px,transparent 1.6px) 0 0/11px 13px padding-box,
+    radial-gradient(circle at 70% 60%,#7a4d2433 0 1.1px,transparent 1.8px) 0 0/9px 8px padding-box,
+    radial-gradient(circle at 40% 80%,#5e391a26 0 .8px,transparent 1.4px) 0 0/14px 10px padding-box,
+    radial-gradient(ellipse at 30% 20%,#e2bd8a,transparent 60%) padding-box,
+    radial-gradient(ellipse at 80% 90%,#b4844f,transparent 65%) padding-box,
+    linear-gradient(var(--cork),var(--cork)) padding-box,
+    linear-gradient(135deg,#8a5a33,#b07a48 30%,#7a4c29 55%,#a06c3d 80%,#6f4423) border-box;
+  box-shadow:inset 0 0 0 1px #5a361a55,inset 0 6px 18px #4a2c1255,0 10px 24px -10px #3b25144d,0 2px 0 #fff8 ;
+}
+.reflection-empty{grid-column:1 / -1;align-self:center;justify-self:center;margin:0;padding:14px 22px;
+  font:600 15px/1.5 "Gaegu","IBM Plex Sans KR",sans-serif;color:#5b3b1f;background:#fff8e6d9;border-radius:6px;transform:rotate(-1deg);box-shadow:0 3px 8px -3px #4a2c1266}
 .reflection-note{
-  aspect-ratio:1 / 1;min-width:0;min-height:0;overflow:hidden;box-sizing:border-box;
-  display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px;
-  padding:16px;color:#34333a;background:#fff0b9;border-radius:3px 3px 8px 3px;
-  box-shadow:0 2px 4px #20253318;overflow-wrap:anywhere;
+  --paper:#fff3a8;--edge:#f2dc6e;--tilt:-1.6deg;
+  position:relative;aspect-ratio:1 / 1;min-width:0;box-sizing:border-box;
+  display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;padding:30px 18px 14px;
+  color:#3a3226;overflow-wrap:anywhere;border-radius:2px 2px 3px 22px / 2px 2px 3px 14px;
+  background:linear-gradient(176deg,#ffffff59,transparent 30%),linear-gradient(180deg,var(--paper) 70%,var(--edge));
+  transform:rotate(var(--tilt));transform-origin:50% 10%;
+  box-shadow:0 1px 1px #0000001a,0 10px 14px -10px #3b2412b3,inset 0 -14px 18px -16px #6b4a1a40;
+  transition:transform .18s ease,box-shadow .18s ease;
+  animation:noteIn .35s ease both;
 }
-.reflection-note p{white-space:pre-wrap;overflow:auto;scrollbar-width:thin;margin:0}
-.reflection-note small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.reflection-note:nth-child(6n+2){background:#ffe1d1}
-.reflection-note:nth-child(6n+3){background:#e3dcf8}
-.reflection-note:nth-child(6n+4){background:#d8eddf}
-.reflection-note:nth-child(6n+5){background:#d9eafa}
-.reflection-note:nth-child(6n){background:#f8dce7}
-.reflection-wall:has(.reflection-note){
-  padding:24px 20px;gap:20px;border:6px solid #bb966d;border-radius:7px;
-  background-color:#d6b78b;
-  background-image:radial-gradient(ellipse at 2px 4px,#8e63322e .7px,transparent 1.2px),radial-gradient(ellipse at 5px 2px,#fff2ce70 .6px,transparent 1.2px),radial-gradient(ellipse at 7px 1px,#a3754930 .8px,transparent 1.4px);
-  background-size:9px 11px,7px 9px,13px 7px;
-  box-shadow:inset 0 1px 5px #6948264d;
-}
-.reflection-note{
-  position:relative;padding-top:25px;transform:rotate(-1.5deg);border-radius:1px 2px 7px 2px;
-  box-shadow:1px 4px 5px -2px #573e2d66;--pin:#b96569;
-}
-.reflection-note:nth-child(3n+2){transform:rotate(1.6deg);--pin:#548ba1}
-.reflection-note:nth-child(3n){transform:rotate(-.6deg);--pin:#739351}
-.reflection-note::before{
-  content:"";position:absolute;top:7px;left:calc(50% - 4px);width:8px;height:8px;border-radius:50%;
-  background:radial-gradient(circle at 32% 26%,#ffffffd6,transparent 40%),var(--pin);
-  box-shadow:1px 2px 2px #41332d66;pointer-events:none;
-}
-@media(max-width:560px){.reflection-wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.reflection-note{padding:22px 12px 12px}.reflection-wall:has(.reflection-note){padding:17px 12px;gap:12px}}
+.reflection-note:hover,.reflection-note:focus-within{transform:rotate(0deg) translateY(-4px) scale(1.03);z-index:2;
+  box-shadow:0 2px 2px #0000001a,0 22px 26px -14px #3b2412bf}
+.reflection-note::after{content:"";position:absolute;right:0;bottom:0;width:26px;height:20px;border-radius:0 0 3px 22px / 0 0 3px 14px;
+  background:linear-gradient(315deg,transparent 45%,#00000014 50%,#ffffff70 60%,transparent 75%);pointer-events:none}
+.reflection-note p{margin:0;white-space:pre-wrap;overflow:auto;scrollbar-width:thin;
+  font:400 17px/1.45 "Gaegu","IBM Plex Sans KR",sans-serif;letter-spacing:-.1px}
+.reflection-note footer{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0;
+  border-top:1px dashed #6b552f40;padding-top:6px;font-size:12.5px;color:#5c4b33}
+.reflection-note footer b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.reflection-note footer time{flex:none;font-size:11px;opacity:.75}
+.reflection-note.pin::before{content:"";position:absolute;top:9px;left:calc(50% - 7px);width:14px;height:14px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#ffffffe0 0 2px,transparent 4px),radial-gradient(circle at 50% 50%,var(--pin) 55%,color-mix(in srgb,var(--pin),#000 30%));
+  box-shadow:2px 4px 3px -1px #2c1a0c80;pointer-events:none}
+.reflection-note.tape::before{content:"";position:absolute;top:-10px;left:calc(50% - 38px);width:76px;height:24px;transform:rotate(-3deg);
+  background:repeating-linear-gradient(90deg,#ffffff1f 0 4px,transparent 4px 8px),#f5f0e2b3;
+  border-left:2px dotted #ffffff80;border-right:2px dotted #ffffff80;box-shadow:0 1px 3px #4a2c1233;pointer-events:none}
+.reflection-note.c1{--paper:#ffd9c7;--edge:#f6bfa5}
+.reflection-note.c2{--paper:#e6dcfb;--edge:#cfc0f1}
+.reflection-note.c3{--paper:#d4f0dc;--edge:#b5dfc1}
+.reflection-note.c4{--paper:#d3e8fb;--edge:#b2d3f1}
+.reflection-note.c5{--paper:#fbd6e6;--edge:#f2b8d0}
+.reflection-note.mine{outline:2px dashed #ffffffb3;outline-offset:-6px}
+.reflection-del{position:absolute;top:6px;right:6px;width:28px;height:28px;padding:0;border:0;border-radius:50%;cursor:pointer;
+  font-size:17px;line-height:28px;color:#6d3b2b;background:#ffffffb3;box-shadow:0 1px 3px #0000002e;opacity:.55;transition:opacity .15s,background .15s;z-index:1}
+.reflection-note:hover .reflection-del,.reflection-del:focus-visible{opacity:1}
+.reflection-del:hover{background:#fff;color:#b3261e}
+.reflection-del:disabled{cursor:wait;opacity:.4}
+.reflection-tag{position:absolute;top:9px;left:10px;font-size:10.5px;font-weight:600;color:#6b552f;background:#ffffff8c;border-radius:9px;padding:1px 7px}
+@keyframes noteIn{from{opacity:0;transform:rotate(var(--tilt)) translateY(-10px) scale(.96)}}
+@media (hover:none){.reflection-del{opacity:.9}}
+@media (prefers-reduced-motion:reduce){.reflection-note{animation:none;transition:none}}
+@media(max-width:560px){.reflection-wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;padding:24px 12px 18px;border-width:8px}
+  .reflection-note{padding:26px 11px 10px}.reflection-note p{font-size:15px}.reflection-note footer time{display:none}}
 @media (max-width:880px){
   .layout{grid-template-columns:minmax(0,1fr)}
   .rail{position:static;flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:4px}
@@ -1492,7 +1519,7 @@ const STEPS = [
       <div class="gal" id="gal"></div>
       <p class="hint">이미지를 누르면 크게 볼 수 있어요. 같은 연수 코드로 들어온 선생님들 모두에게 보여요.</p>`) +
     card(4, "확정: 학생에게 줄 안내문", field("안내문", "s5.final", { ex:true, area:true, rows:8, final:true, ph:"비워 두면 위의 자동 안내문이 설계안에 들어가요" })), after:() => drawGallery(true) },
-  { t:"연수 소감 남기기", pk:0, zone:"deep", r:() => head("연수 마무리", "연수 소감 남기기", "포스트잇을 붙이면 같은 연수에 참여한 선생님들에게 이름과 소감이 공개돼요.") +
+  { t:"연수 소감 남기기", pk:0, zone:"deep", r:() => head("연수 마무리", "연수 소감 남기기", "포스트잇을 붙이면 같은 연수에 참여한 선생님들에게 이름과 소감이 공개돼요. 여러 장 붙일 수 있고, 내가 붙인 것은 언제든 뗄 수 있어요.") +
     card(1, "오늘 연수는 어땠나요?", '<label for="reflectionText">오늘 연수에서 기억에 남은 점이나 내 수업에 적용해 보고 싶은 점을 자유롭게 적어 주세요. 궁금한 점이나 아쉬웠던 점도 좋아요.</label><textarea id="reflectionText" rows="5" maxlength="3000" disabled></textarea><div class="nav"><span class="hint" role="status" id="reflectionMsg"></span><button class="btn primary" type="button" id="reflectionAction" disabled>포스트잇 붙이기</button></div>') + card(2, "함께 나누는 연수 소감", '<button class="btn" type="button" id="reflectionRefresh">새로 고침</button><div class="reflection-wall" id="reflectionWall"></div>'), after:drawReflection },
   { t:"수업 실천 기록", pk:0, zone:"act", ai:false, after:drawFiles, r:() => head("수업 실천", "수업 실천 기록 남기기", "연수 다음 주에 내 교실에서 AI를 <b>평가 설계</b>, <b>채점</b>, <b>피드백</b> 가운데 하나에 활용해 실천해 보고, 그 결과를 여기에 남겨 주세요. 오늘 만든 설계안이 아니어도 괜찮아요. 이 기록이 연수 2차시(수업 실천)의 이수 근거가 됩니다. 같은 이름과 비밀번호로 들어오면 언제든 이어서 쓸 수 있어요.") +
     `<div class="warn"><b>기간</b> 12. 4.(금) ~ 12. 11.(금) · 자기평가, 학생 결과물, 자체 피드백을 모두 남겨 주세요.</div>` +
@@ -2671,38 +2698,51 @@ async function api(action, extra = {}){
 async function drawReflection(){
   const input = $("reflectionText"), action = $("reflectionAction"), msg = $("reflectionMsg");
   const wall = $("reflectionWall"), refresh = $("reflectionRefresh");
+  const seed = id => { let h = 7; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+  const PINS = ["#c8545a", "#3f84a6", "#5f8f3e", "#d69a2d", "#8a5fb5"];
+  let multi = false;
   const show = notes => {
-    wall.innerHTML = notes.length ? notes.map(n => '<article class="reflection-note"><p>' + esc(n.text) + '</p><small>' + esc(n.name) + '</small></article>').join("") : '<p class="hint">아직 붙은 포스트잇이 없어요.</p>';
+    const list = (notes || []).slice().sort((x, y) => (y.t || 0) - (x.t || 0));   // 새로 붙인 것이 앞에
+    wall.innerHTML = list.length ? list.map(n => {
+      const h = seed(n.id || n.name + n.text), tilt = ((h % 7) - 3) * 0.7;
+      const deco = h % 3 === 0 ? "tape" : "pin";
+      const del = multi && n.mine && n.id ? `<button class="reflection-del" type="button" data-id="${esc(n.id)}" aria-label="내 포스트잇 떼기" title="내 포스트잇 떼기">×</button>` : "";
+      return `<article class="reflection-note c${h % 6} ${deco}${n.mine ? " mine" : ""}" style="--tilt:${tilt}deg;--pin:${PINS[(h >> 3) % PINS.length]}">${n.mine ? '<span class="reflection-tag">내 글</span>' : ""}${del}`
+        + `<p>${esc(n.text)}</p><footer><b>${esc(n.name)}</b>${n.t ? `<time>${fmtT(n.t)}</time>` : ""}</footer></article>`;
+    }).join("") : '<p class="reflection-empty">아직 붙은 포스트잇이 없어요. 첫 장을 붙여 주세요!</p>';
+  };
+  wall.onclick = async e => {
+    const btn = e.target.closest(".reflection-del"); if (!btn) return;
+    if (!confirm("이 포스트잇을 뗄까요?\n떼면 되돌릴 수 없어요.")) return;
+    btn.disabled = true; msg.textContent = "떼는 중…";
+    try { show((await api("deleteReflection", { id:btn.dataset.id })).notes); msg.textContent = "포스트잇을 뗐어요."; }
+    catch(err) { msg.textContent = err.message; btn.disabled = false; }
   };
   refresh.onclick = async () => {
     refresh.disabled = true;
-    try { show((await api("readReflection")).notes); }
+    try { const r = await api("readReflection"); multi = r.multi === true; show(r.notes); }
     catch(e) { wall.textContent = "소감을 불러오지 못했어요. 다시 시도해 주세요."; }
     finally { refresh.disabled = false; }
   };
-  if (PREVIEW || !login) { msg.textContent = "로그인하면 소감을 보고 붙일 수 있어요."; refresh.disabled = true; return; }
-  msg.textContent = "제출 여부를 확인하고 있어요.";
+  if (PREVIEW || !login) { msg.textContent = "로그인하면 소감을 보고 붙일 수 있어요."; refresh.disabled = true; show([]); return; }
+  msg.textContent = "포스트잇을 불러오고 있어요.";
   try {
     const result = await api("readReflection");
-    if (typeof result.reflection !== "string") throw new Error("소감을 불러오지 못했어요.");
+    if (!Array.isArray(result.notes)) throw new Error("소감을 불러오지 못했어요.");
+    multi = result.multi === true;
     show(result.notes);
-    let editing = !result.reflection;
-    input.value = result.reflection; input.disabled = false; input.readOnly = !editing;
-    action.disabled = false; action.textContent = editing ? "포스트잇 붙이기" : "다시 수정하기";
-    msg.textContent = editing ? "" : "제출했어요.";
+    input.disabled = false; input.readOnly = false; action.disabled = false; action.textContent = "포스트잇 붙이기";
+    msg.textContent = multi ? "여러 장 붙일 수 있어요. 내가 붙인 포스트잇은 ×로 뗄 수 있어요." : "";
     action.onclick = async () => {
-      if (!editing) {
-        editing = true; input.readOnly = false; action.textContent = "수정한 포스트잇 붙이기";
-        msg.textContent = ""; input.focus(); return;
-      }
       const text = input.value.trim();
       if (!text) { msg.textContent = "소감을 입력해 주세요."; input.focus(); return; }
-      action.disabled = true; input.readOnly = true; msg.textContent = "제출 중…";
+      action.disabled = true; input.readOnly = true; msg.textContent = "붙이는 중…";
       try {
-        const saved = await api("submitReflection", { reflection:text, publish:true }); show(saved.notes);
-        editing = false; input.value = text; msg.textContent = "제출했어요."; action.textContent = "다시 수정하기";
-      } catch(e) { msg.textContent = e.message; input.readOnly = false; }
-      finally { action.disabled = false; }
+        const saved = await api("submitReflection", { reflection:text, publish:true });
+        multi = saved.multi === true; show(saved.notes);
+        input.value = ""; msg.textContent = multi ? "붙였어요! 한 장 더 붙여도 좋아요." : "붙였어요.";
+      } catch(e) { msg.textContent = e.message; }
+      finally { action.disabled = false; input.readOnly = false; }
     };
   } catch(e) {
     msg.textContent = e.message; action.disabled = false; action.textContent = "다시 불러오기";
@@ -2784,7 +2824,7 @@ function renderAdmin(){
     ${pres.length ? `<div class="card"><div class="card-h"><h2>나눔회 발표해도 좋다고 한 선생님</h2></div><div class="presl">${[["중학교", presM], ["고등학교", presH]].map(([t, l]) => `<div><b>${t}</b>${l.length ? l.sort((a, b) => (b.likes || 0) - (a.likes || 0)).map(p => `<p>${esc(p.name)} · ${esc(p.who || "")} · ♥ ${p.likes || 0}<br><span class="hint">${esc(p.sum || "")}</span></p>`).join("") : '<p class="hint">아직 없어요</p>'}</div>`).join("")}</div></div>` : ""}
     <div class="card"><div class="card-h"><h2>선생님별 현황</h2><label class="ck sp" style="margin-left:auto"><input type="checkbox" id="admOnly"${ADM.only ? " checked" : ""}><span>실천 기록 <b>아직 안 낸 분만</b> 보기</span></label></div>
       <div class="tbl-wrap"><table class="admt"><thead><tr><th>이름</th><th>학교급·과목</th><th>설계안 진행</th><th>점검</th><th>마지막 저장</th><th>연수 소감</th><th>실천 기록</th><th>갈래</th><th>파일</th><th>게시판</th><th>발표</th></tr></thead><tbody>
-      ${rows.map(p => `<tr class="${p.practice === "제출함" ? "" : "todo"}"><td><b>${esc(p.name)}</b></td><td>${esc(p.who || "-")}</td><td>${p.absent ? "-" : bar(p)}</td><td>${esc(p.checks || "-")}</td><td>${fmtT(p.saved)}</td><td>${p.reflection ? '<details><summary>제출함</summary><p style="white-space:pre-wrap">' + esc(p.reflection) + "</p></details>" : "미제출"}</td><td>${pill(p)}${p.practiceAt ? `<br><span class="hint">${fmtT(p.practiceAt)}</span>` : ""}</td><td>${KIND_NAME[p.kind] || "-"}</td><td>${p.files || 0}</td><td>${p.board ? `올림 · ♥ ${p.likes || 0}` : "-"}</td><td>${p.present ? "✓" : ""}</td></tr>`).join("") || '<tr><td colspan="11" class="hint">아직 아무도 없어요.</td></tr>'}
+      ${rows.map(p => `<tr class="${p.practice === "제출함" ? "" : "todo"}"><td><b>${esc(p.name)}</b></td><td>${esc(p.who || "-")}</td><td>${p.absent ? "-" : bar(p)}</td><td>${esc(p.checks || "-")}</td><td>${fmtT(p.saved)}</td><td>${p.reflection ? '<details><summary>제출함' + (p.notes > 1 ? ' · ' + p.notes + '장' : '') + '</summary><p style="white-space:pre-wrap">' + esc(p.reflection) + "</p></details>" : "미제출"}</td><td>${pill(p)}${p.practiceAt ? `<br><span class="hint">${fmtT(p.practiceAt)}</span>` : ""}</td><td>${KIND_NAME[p.kind] || "-"}</td><td>${p.files || 0}</td><td>${p.board ? `올림 · ♥ ${p.likes || 0}` : "-"}</td><td>${p.present ? "✓" : ""}</td></tr>`).join("") || '<tr><td colspan="11" class="hint">아직 아무도 없어요.</td></tr>'}
       </tbody></table></div></div>
     <div class="card"><div class="card-h"><h2>연수생 명단</h2></div><p class="hint">명단을 넣어 두면 아직 들어오지 않은 선생님도 표에 '아직 안 들어옴'으로 보여요. 한 줄에 한 명, 앱에 쓰는 이름 그대로 넣어 주세요.</p>
       <textarea id="admRoster" rows="5">${esc(d.roster)}</textarea><div class="nav"><span class="hint" id="admMsg"></span><button class="btn primary" type="button" id="admSave">명단 저장</button></div></div>`;

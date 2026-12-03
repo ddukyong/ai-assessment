@@ -5,6 +5,7 @@
  * - 수업 실천 기록은 '실천기록' 시트에 한 사람당 한 줄, 올린 파일은 구글 드라이브 '서논술형 실습 실천 기록' 폴더에 저장
  * - 스프레드시트의 [확장 프로그램 > Apps Script]에 이 파일 전체를 붙여 넣고 웹 앱으로 배포
  * - 수업 실천 공유 게시판은 '공유게시판' 시트에 한 사람당 카드 한 장
+ * - 연수 소감은 '연수소감' 시트에 포스트잇 한 장당 한 줄 (한 사람이 여러 장, 자기 것만 삭제)
  * - 강사용 진행 현황판: 스크립트 속성(프로젝트 설정 > 스크립트 속성)에 ADMIN_KEY를 넣으면 그 비밀번호로 들어감
  * - 코드를 바꾼 뒤에는 [배포 > 배포 관리 > 연필 > 버전: 새 버전 > 배포] (주소는 그대로)
  */
@@ -56,16 +57,29 @@ function handle_(p){
     if (idx >= 0 && String(rows[idx][KEY_COL]) !== key)
       throw new Error("이미 있는 이름인데 비밀번호가 달라요. 내 이름이 맞다면 비밀번호를 확인하고, 다른 분과 이름이 같다면 이름 뒤에 학교를 붙여 주세요.");
 
-    if (p.action === "readReflection" || p.action === "submitReflection") {
+    if (p.action === "readReflection" || p.action === "submitReflection" || p.action === "deleteReflection") {
+      // 연수소감: 포스트잇 한 장이 한 줄. 한 사람이 여러 장 붙일 수 있고, 자기 것만 뗄 수 있음
       const ss = book_();
       let sheet = ss.getSheetByName("연수소감");
       const records = sheet ? sheet.getDataRange().getValues() : [];
-      const at = records.findIndex((r, i) => i > 0 && String(r[1]) === code && String(r[2]) === name);
-      if (at >= 0 && records[at][3] !== key) throw new Error("비밀번호를 확인해 주세요.");
-      const publicNotes = rows => rows.slice(1).filter(r => String(r[1]) === code && r[5] === "공개").map(r => ({ name:String(r[2]), text:JSON.parse(r[4]) }));
-      if (p.action === "readReflection") return { ok:true, reflection:at < 0 ? "" : JSON.parse(records[at][4]), notes:publicNotes(records) };
+      const noteId = r => String(r[6] || "") || ("r" + new Date(r[0]).getTime() + "-" + String(r[2]));   // 글 번호가 없는 예전 줄은 제출 시각+이름
+      const owner = records.find((r, i) => i > 0 && String(r[1]) === code && String(r[2]) === name);
+      if (owner && owner[3] !== key) throw new Error("비밀번호를 확인해 주세요.");
+      const publicNotes = rows => rows.map((r, i) => ({ r, i })).filter(o => o.i > 0 && String(o.r[1]) === code && o.r[5] === "공개")
+        .map(o => ({ id:noteId(o.r), name:String(o.r[2]), text:JSON.parse(o.r[4]), t:new Date(o.r[0]).getTime(), mine:String(o.r[2]) === name && o.r[3] === key }));
+      if (p.action === "readReflection") return { ok:true, multi:true, notes:publicNotes(records) };
+      if (p.action === "deleteReflection") {
+        const target = String(p.id || "");
+        const at = records.findIndex((r, i) => i > 0 && noteId(r) === target);
+        if (at < 0) throw new Error("이미 떼어 낸 포스트잇이에요.");
+        if (String(records[at][1]) !== code || String(records[at][2]) !== name || records[at][3] !== key) throw new Error("내가 붙인 포스트잇만 뗄 수 있어요.");
+        sheet.deleteRow(at + 1);
+        return { ok:true, multi:true, notes:publicNotes(sheet.getDataRange().getValues()) };
+      }
       const text = String(p.reflection || "").trim();
       if (!text || text.length > 3000) throw new Error("소감은 1~3000자로 입력해 주세요.");
+      const mineCount = records.filter((r, i) => i > 0 && String(r[1]) === code && String(r[2]) === name).length;
+      if (mineCount >= 30) throw new Error("포스트잇은 한 사람당 30장까지 붙일 수 있어요.");
       if (idx < 0) {
         const account = Array(KEY_COL + 1).fill("");
         account[0] = new Date(); account[1] = code; account[2] = name; account[KEY_COL] = key;
@@ -73,11 +87,11 @@ function handle_(p){
       }
       if (!sheet) {
         sheet = ss.insertSheet("연수소감");
-        sheet.appendRow(["제출일", "연수 코드", "이름", "인증 키", "소감", "공개 여부"]);
+        sheet.appendRow(["제출일", "연수 코드", "이름", "인증 키", "소감", "공개 여부", "글 번호"]);
       }
-      const row = [new Date(), code, name, key, JSON.stringify(text), p.publish === true ? "공개" : "비공개"];
-      if (at >= 0) sheet.getRange(at + 1, 1, 1, row.length).setValues([row]); else sheet.appendRow(row);
-      return { ok:true, notes:publicNotes(sheet.getDataRange().getValues()) };
+      headFix_(sheet, ["제출일", "연수 코드", "이름", "인증 키", "소감", "공개 여부", "글 번호"]);
+      sheet.appendRow([new Date(), code, name, key, JSON.stringify(text), p.publish === true ? "공개" : "비공개", Utilities.getUuid().slice(0, 12)]);
+      return { ok:true, multi:true, notes:publicNotes(sheet.getDataRange().getValues()) };
     }
     if (p.action === "load") {
       if (idx < 0) return { ok:true, data:null };
@@ -262,7 +276,9 @@ function admin_(p){
   get(SHEET_NAME).forEach(r => { people[r[2]] = { name:String(r[2]), who:String(r[3]), step:String(r[4]), checks:String(r[5]), saved:new Date(r[0]).getTime() }; });
   get("연수소감").forEach(r => {
     const person = people[r[2]] || (people[r[2]] = { name:String(r[2]) });
-    person.reflection = JSON.parse(r[4]);
+    const text = JSON.parse(r[4]);
+    person.reflection = person.reflection ? person.reflection + "\n\n───\n\n" + text : text;
+    person.notes = (person.notes || 0) + 1;
   });
   get(PRACTICE_SHEET).forEach(r => { const o = people[r[2]] || (people[r[2]] = { name:String(r[2]), who:String(r[3]) });
     o.practice = String(r[4]); o.practiceAt = new Date(r[0]).getTime(); o.files = String(r[10] || "").split("\n").filter(Boolean).length; o.kind = KIND_OF_(r[11]); });
