@@ -2054,8 +2054,11 @@ function orderedParts(it){
   const sort = kind => { const ks = O[kind] || [], list = all.filter(p => p.kind === kind);
     return list.map((p, n) => [ks.includes(p.key) ? ks.indexOf(p.key) : 1000 + n, p]).sort((a, b) => a[0] - b[0]).map(x => x[1]); };
   const ds = sort("d"), cs = sort("c");
-  ds.forEach((p, i) => { p.show = "자료 (" + "가나다라마바사아자차"[i] + ")"; p.cap = "(" + "가나다라마바사아자차"[i] + ")"; });
-  cs.forEach((p, i) => { p.show = "조건 " + (i + 1); });
+  // 뺀 자료·조건은 번호에서 빼고, 남은 것만 차례로 (조건 1~5 중 2·4를 빼면 1·2·3)
+  const J = S.s2.judge || {}, out = p => !p.added && (J[p.key] || {}).drop;
+  let di = 0, ci = 0;
+  ds.forEach(p => { if (out(p)) { p.show = p.label; p.cap = "(뺌)"; return; } const k = "가나다라마바사아자차"[di++]; p.show = "자료 (" + k + ")"; p.cap = "(" + k + ")"; });
+  cs.forEach(p => { p.show = out(p) ? p.label : "조건 " + ++ci; });
   all[0].show = "발문";
   return { q:all[0], ds, cs, moved:{ d:ds.some((p, i) => p !== all.filter(x => x.kind === "d")[i]), c:cs.some((p, i) => p !== all.filter(x => x.kind === "c")[i]) } };
 }
