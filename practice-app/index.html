@@ -2229,13 +2229,31 @@ function simElems(){
   return tot ? [{ name:"총점", pts:tot, scores:[] }] : [];
 }
 /* [해당 부분] 한 줄에서 따옴표 안 글을 뽑음. 따옴표가 없으면 '요소명:' 뒤를 " / "로 나눔 */
-function spanQuotes(t){
-  const q = [...t.matchAll(/["“”「『]([^"“”「」『』]{2,})["“”」』]/g)].map(m => m[1].trim());
-  if (q.length) return q;
+function spanQuotes(t, strict){
+  let q = [...t.matchAll(/["“”「『]([^"“”「」『』]{2,})["“”」』]/g)].map(m => m[1].trim());
+  if (!q.length) q = [...t.matchAll(/(?:^|[\s:：(])['‘]([^'‘’\n]{4,}?)['’](?=$|[\s,.)/·]|$)/g)].map(m => m[1].trim());
+  if (q.length || strict) return q;
   if (/^\s*\(?\s*없음/.test(t.replace(/^[^:：]*[:：]\s*/, ""))) return [];
   return t.replace(/^[^"“:：]*[:：]\s*/, "").split(/\s+\/\s+/).map(x => x.trim()).filter(x => x.length > 1 && !/^없음/.test(x));
 }
 /* 답안에서 인용 위치 찾기: 글자·숫자만 비교해 띄어쓰기·문장부호 차이는 무시. '…'로 줄인 인용은 조각마다 찾음 */
+/* [해당 부분] 줄들을 요소별로 묶음. '1)', '1.', '요소 1:', '- ' 등 머리표, 한 줄에 몰아 쓴 것, 요소 이름 다음 줄에 인용이 온 것도 받음 */
+function spanItems(lines){
+  const out = {}; let cur = -1, ord = -1;
+  const txt = lines.join("\n").replace(/\s(?=(?:요소\s*)?\d+\s*[.)]\s*["“「'‘])/g, "\n");
+  const head = /^(?:[-+*•·]\s*)?(?:\(?\s*(?:채점\s*)?요소\s*)?(\d+)\s*(?:[.)):：]|번)\s*(.*)$/;
+  txt.split("\n").map(x => x.trim()).filter(Boolean).forEach(l => {
+    let m = l.match(head), body;
+    if (m && !/^["“「'‘]/.test(l)) { cur = +m[1] - 1; ord = cur; body = m[2]; }
+    else if (/^[-+*•·]\s+/.test(l) && !/^[-+*•·]\s*["“「'‘]/.test(l)) { cur = ++ord; body = l.replace(/^[-+*•·]\s+/, ""); }
+    else body = l;
+    if (cur < 0) cur = ord = 0;
+    (out[cur] ||= []).push(body);
+  });
+  const res = {};
+  Object.keys(out).forEach(i => { const q = spanQuotes(out[i].join("\n")); if (q.length) res[i] = q; });
+  return res;
+}
 function spanFind(ans, quote){
   const keep = c => /[\p{L}\p{N}]/u.test(c), idx = []; let N = "";
   for (let i = 0; i < ans.length; i++) if (keep(ans[i])) { N += ans[i].toLowerCase(); idx.push(i); }
@@ -2270,7 +2288,7 @@ function spanBar(p, L, es){
 }
 function parseSim(t){
   // memo: 답안을 만든 AI의 설계 의도 { 요소 번호: { sc, why } }, ev: AI 채점의 요소별 근거 { 요소 번호: 글 }
-  const out = { ans:{}, ai:{}, why:{}, model:"", memo:{}, ev:{}, span:{} }; let cur = null;
+  const out = { ans:{}, ai:{}, why:{}, model:"", memo:{}, ev:{}, span:{} }; let cur = null; const spanL = [], memoQ = {};
   const el = l => { const m = l.replace(/^[-+*•·]\s+/, "").match(/^(\d+)[.)]\s*(.*)$/); if (!m) return null;
     const s = m[2].match(/[:：]\s*(\d+(?:\.\d+)?)\s*점/) || m[2].match(/(\d+(?:\.\d+)?)\s*점/);
     return { i:+m[1] - 1, sc:s ? +s[1] : null, text:m[2].replace(/^[^:：—–]*[:：]\s*/, "").replace(/^\d+(?:\.\d+)?\s*점\s*[—–-]?\s*/, "").trim(), why:m[2].split(/\s*[—–]\s*/).slice(1).join(" — ").trim() }; };
@@ -2278,12 +2296,12 @@ function parseSim(t){
     if ((m = l.match(/^\[?\s*가상\s*(?:학생\s*)?답안\s*([A-E])\s*\]?\s*[:：]?\s*(.*)$/))) { cur = "a" + m[1]; out.ans[m[1]] = m[2] || ""; return; }
     if (/^\[?\s*설계\s*메모\s*\]?\s*[:：]?\s*$/.test(l)) { cur = "memo"; return; }
     if (/^\[?\s*채점\s*근거\s*\]?\s*[:：]?\s*$/.test(l)) { cur = "ev"; return; }
-    if (/^\[?\s*해당\s*부분\s*\]?\s*[:：]?\s*$/.test(l)) { cur = "span"; return; }
+    if ((m = l.match(/^\[?\s*(?:채점\s*)?(?:요소별\s*)?해당\s*부분\s*\]?\s*[:：]?\s*(.*)$/))) { cur = "span"; if (m[1]) spanL.push(m[1]); return; }
     if (/^\[?\s*AI\s*채점\s*\]?\s*$/.test(l) || /^\[\s*AI\s*채점\s*\]/.test(l)) { cur = "ai"; return; }
     if (/^\[\s*(수준별\s*)?예시\s*답안\s*\]/.test(l) || /^(수준별\s*)?예시\s*답안\s*$/.test(l)) { cur = "m"; return; }
     if (!cur) return;
-    if (cur === "memo") { const e = el(l); if (e) out.memo[e.i] = { sc:e.sc, why:e.why || e.text }; return; }
-    if (cur === "span") { const m = l.replace(/^[-+*•·]\s+/, "").match(/^(\d+)[.)]\s*(.*)$/); if (m) out.span[+m[1] - 1] = spanQuotes(m[2]); return; }
+    if (cur === "memo") { const e = el(l); if (e) { out.memo[e.i] = { sc:e.sc, why:e.why || e.text }; memoQ[e.i] = l; } return; }
+    if (cur === "span") { if (l) spanL.push(l); return; }
     if (cur === "ev") { const e = el(l); if (e) out.ev[e.i] = e.text; else if (l && Object.keys(out.ev).length) { const k = Math.max(...Object.keys(out.ev).map(Number)); out.ev[k] += " " + l; } return; }
     if (cur === "ai") {
       if ((m = l.replace(/^[-+*•·]\s+/, "").match(/^([A-E])\s*[:：.)]\s*(.+)$/))) {
@@ -2298,6 +2316,9 @@ function parseSim(t){
   });
   Object.keys(out.ans).forEach(L => out.ans[L] = out.ans[L].trim());
   out.model = out.model.trim();
+  out.span = spanItems(spanL);
+  // [해당 부분]이 없으면 설계 메모 속 따옴표 인용으로 대신 (점수는 쓰지 않음)
+  if (!Object.keys(out.span).length) Object.keys(memoQ).forEach(i => { const q = spanQuotes(memoQ[i], true).filter(x => x.length >= 6); if (q.length) out.span[i] = q; });
   return out;
 }
 /* 4단계 2차 프롬프트: 교사가 채점을 마친 뒤에만 보여 줌 → AI 채점을 미리 보지 않게 */
