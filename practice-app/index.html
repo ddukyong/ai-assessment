@@ -181,12 +181,7 @@ textarea.final{background:var(--surface);border-color:color-mix(in srgb,var(--pe
 .simcmp tr.tot th,.simcmp tr.tot td{border-top:2px solid var(--line)}
 .simread{display:grid;gap:4px;font-size:13px;margin:6px 0 10px;padding:8px 12px;border-radius:8px;background:var(--bg)}
 .simguide{font-size:13.5px;padding:10px 12px;border-radius:8px;background:var(--warn-soft);margin-bottom:10px}
-.simtype{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 12px;border:1px dashed var(--line);border-radius:8px;margin:8px 0;font-size:14px}
-.simtype>span{font-size:13.5px}
-.simtype small{flex-basis:100%;color:var(--muted);font-size:12px}
-.simtype small.ok{color:var(--ok)}
 .simreveal{font-size:14px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:4px;margin:10px 0}
-.simtype .btn{padding:3px 10px;font-size:12.5px}
 .rawbox>summary{cursor:pointer;font-size:13.5px;color:var(--muted);padding:4px 0}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
@@ -1434,7 +1429,7 @@ const STEPS = [
     promptCard(2, 3) + aiCard(3, "s3.ai", "AI가 만든 채점기준표를 붙여 넣으세요") + rubCard(4) +
     card(5, "확정: 내가 다듬은 채점기준", field("채점기준표", "s3.final", { ex:true, area:true, rows:12, final:true })) },
   { t:"예시답안·가채점", short:"예시답안으로 가채점하기", pk:4, zone:"core", ai:true, after:drawSim, r:() => head("AI 활용 ④", "예시답안 만들고 가상 답안으로 미리 채점하기", "AI가 쓴 가상 답안을 AI 채점을 보기 전에 내 채점기준으로 직접 채점하고, 그다음 AI 채점과 비교해 채점기준의 빈틈을 찾습니다.", "수준별 예시답안과 판정이 애매한 가상 답안 만들기", "가상 답안을 직접 채점해 보고 채점기준 고치기") + needLine(4) +
-    promptCard(1, 4, `<div class="simtype"><span>가상 학생은 사람마다 무작위로 정해져 프롬프트에 들어가요. 어떤 학생인지는 <b>채점을 마친 뒤</b> 알려 줘요.</span>${PREVIEW ? "" : `<button class="btn" type="button" data-sim-reroll>다른 학생으로 바꾸기</button>`}${SIM_NEW ? `<small class="ok">다른 학생으로 바뀌었어요. 프롬프트를 다시 복사하세요.</small>` : ""}</div>`) +
+    promptCard(1, 4) +
     card(2, "AI 결과 붙여 넣기", `<details class="rawbox" id="simRaw"${String(S.s4.ai || "").trim() ? "" : " open"}><summary>${String(S.s4.ai || "").trim() ? "붙여 넣은 가상 답안 원문 펼치기" : "AI 결과 붙여 넣는 칸"}</summary>${field("AI가 준 답", "s4.ai", { area:true, rows:8, ph:"AI가 만든 가상 답안을 그대로 붙여 넣으세요" })}</details>${texWarn("s4.ai")}<p class="hint">붙여 넣으면 원문은 접히고, 가상 답안만 아래에 카드로 나와요. AI가 함께 쓴 [설계 메모](노린 점수)는 내가 채점을 마칠 때까지 가려져요. 채점을 마치기 전에는 원문을 펼치지 마세요.</p>`) +
     card(3, "가상 답안 직접 채점하기", `<div id="simBox"></div>`) +
     card(4, "AI 채점 받아 비교하기", `<div id="simCmp"></div>`) +
@@ -2185,11 +2180,14 @@ const SIM_TYPES = [
   "생각은 좋은데 글로 정리하는 힘이 약해 문장이 길게 늘어지고 앞뒤가 엉킨다",
   "계산이나 사실 관계에서 작은 실수를 했지만 과정과 생각의 흐름은 대체로 맞다"
 ];
-let SIM_NEW = false;   // 방금 '다른 학생으로 바꾸기'를 눌렀는지 (안내 한 줄만 보이게)
 function simType(){
   if (!SIM_TYPES[S.s4.type]) { S.s4.type = Math.floor(Math.random() * SIM_TYPES.length); saveLocal(); }
   return SIM_TYPES[S.s4.type];
 }
+/* 화면에 보이는 프롬프트에서는 학생 유형 줄을 빼 둠 (연수생이 눈치채지 않게). 복사할 때만 들어감 */
+const simHide = t => t.replace(/^\[이번 학생\][^\n]*\n/m, "").replace("위 학생이 ", "학생이 ");
+/* 4단계 프롬프트를 복사할 때마다 학생 유형을 조용히 새로 뽑음 */
+function simPick(){ if (PREVIEW) return; const old = S.s4.type; let n; do { n = Math.floor(Math.random() * SIM_TYPES.length); } while (n === old && SIM_TYPES.length > 1); S.s4.type = n; saveLocal(); }
 function simElems(){
   const r = parseRub(S.s3.final);
   if (r.elems.length) return r.elems.map(e => ({ name:e.name, pts:e.pts, scores:[...new Set(e.levels.map(v => v.sc).concat(0))].sort((a, b) => b - a) }));
@@ -2534,7 +2532,7 @@ function draw(){
 function refresh(){
   const pt = $("promptText");
   // 4단계: 화면에 보이는 프롬프트에서는 가상 학생 유형을 가림 (복사 단추는 진짜 유형을 넣어 복사) → 채점 전에 답을 짐작하지 않게
-  const ptx = () => { const t = PROMPTS[curPromptKey()](); return curPromptKey() === 4 && SIM_TYPES[S.s4.type] ? t.split(SIM_TYPES[S.s4.type]).join("(무작위로 정해진 학생 유형 · 복사하면 들어가요 · 채점을 마친 뒤 알려 줘요)") : t; };
+  const ptx = () => { const t = PROMPTS[curPromptKey()](); return curPromptKey() === 4 ? simHide(t) : t; };
   if (pt && PROMPTS[curPromptKey()]) pt.innerHTML = esc(ptx()).replace(/⟦([^⟧]*)⟧/g, '<span class="miss">[$1]</span>');
   const nt = $("noticeText"); if (nt) nt.textContent = notice();
   document.querySelectorAll("[data-count]").forEach(el => { const [d, t] = checkCount(el.dataset.count); el.textContent = `${d} / ${t}`; el.classList.toggle("done", d === t); });
@@ -2799,7 +2797,6 @@ document.addEventListener("click", e => {
   }
   const sjb = e.target.closest("[data-sjudge]");
   if (sjb) { if (PREVIEW) return; const [i, v] = sjb.dataset.sjudge.split("|"); simJudge(+i, v); return; }
-  if (e.target.closest("[data-sim-reroll]")) { if (PREVIEW) return; const old = S.s4.type; let n; do { n = Math.floor(Math.random() * SIM_TYPES.length); } while (n === old && SIM_TYPES.length > 1); S.s4.type = n; SIM_NEW = true; touched(); draw(); SIM_NEW = false; return; }
   if (e.target.closest("[data-sim-open]")) { S.s4.open = true; drawSim(); touched(); const c = $("simCmp"); if (c) c.scrollIntoView({ behavior:"smooth", block:"start" }); return; }
   const go = e.target.closest("[data-go]");
   if (go) { S.step = +go.dataset.go; saveLocal(); draw(); window.scrollTo({ top:0 }); if (login && dirty) saveSheet(); return; }
@@ -2860,7 +2857,7 @@ document.addEventListener("click", e => {
   if (cx) { copy(exVal(cx.dataset.copyEx), cx); return; }
   const c = e.target.closest("[data-copy]");
   if (c) { const k = c.dataset.copy;
-    copy(plain(k === "sim2" ? simPrompt2() : k === "rubfix" ? rubFixPrompt() : k === "fix" ? itemFixPrompt() : k === "prompt" ? PROMPTS[curPromptKey()]() : k === "notice" ? notice() : k === "summary" ? summaryText() : allPrompts()), c); }
+    copy(plain(k === "sim2" ? simPrompt2() : k === "rubfix" ? rubFixPrompt() : k === "fix" ? itemFixPrompt() : k === "prompt" ? (curPromptKey() === 4 && simPick(), PROMPTS[curPromptKey()]()) : k === "notice" ? notice() : k === "summary" ? summaryText() : allPrompts()), c); }
 });
 /* ----- 안내문 이미지 함께 보기 (시트 '안내문이미지' + 드라이브) ----- */
 const GL = { list:null, busy:false, err:"" };
