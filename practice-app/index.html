@@ -1602,7 +1602,8 @@ const ECOL = i => `--c:var(--e${i % 6})`;
 const ddot = i => `<span class="edot" style="${ECOL(i)}">${ELN(i)}</span>`;
 const dEmpty = st => `<p class="dempty">아직 비어 있어요. ${st}단계에서 확정하면 여기에 들어가요.</p>`;
 const docElems = () => String(S.s1.final || "").split("\n").map(l => l.trim()).filter(Boolean).map(l => l.replace(/^\s*[①-⑳]\s*|^\s*\d+[.)]\s*/, ""));
-const docConds = () => { const c = String(S.s2.c || "").trim(); return !c || /^없음$/.test(c) ? [] : c.split("\n").map(l => l.trim()).filter(Boolean).map(l => l.replace(/^[·•\-]\s*/, "")); };
+const COND_NO = /(?<![·•\-])\s+(?=(?:[·•\-]\s*)?조건\s*\d+\s*[.)．:：])/g;   // '조건 1. … 조건 2. …'처럼 한 줄에 붙은 조건을 나눔
+const docConds = () => { const c = String(S.s2.c || "").trim(); return !c || /^없음$/.test(c) ? [] : c.replace(COND_NO, "\n").split("\n").map(l => l.trim()).filter(Boolean).map(l => l.replace(/^[·•\-]\s*/, "")); };
 /* 자료 속 표: AI가 준 '| 구분 | 양성 |' 줄(마크다운 표)이나 탭으로 나뉜 줄(화면의 표를 복사한 것)이 두 줄 이상 이어지면 진짜 표로 그림.
    첫 줄은 머리글, '|---|---|' 구분 줄은 건너뜀. 표가 아닌 줄은 글 그대로 */
 const tRow = l => { const s = String(l).trim(); if (!s) return null;
@@ -2020,7 +2021,7 @@ function parseItem(t){
       out.data.push({ label:m[1] || "", text:body }); cur = "d"; return; }
     if (/^\[조건\](?=\s|[:：]|$)/.test(l)) { cur = "c"; const rest = l.replace(/^\[조건\]\s*[:：]?\s*/, ""); if (rest && !/^없음/.test(rest)) out.cond.push(rest.replace(/^[·•\-]\s*/, "")); return; }
     // 조건을 글머리(·, -, 1.)로 썼으면 글머리 없는 줄은 앞 조건이 줄바꿈된 것으로 보고 이어 붙임
-    if (cur === "c") { const bul = /^(?:[·•*\-]|\d+[.)]|[①-⑩])\s*/.test(l), x = l.replace(/^[·•*\-]\s*|^\d+[.)]\s*|^[①-⑩]\s*/, "");
+    if (cur === "c") { const bul = /^(?:[·•*\-]|\d+[.)]|[①-⑩]|조건\s*\d+\s*[.)．:：])\s*/.test(l), x = l.replace(/^[·•*\-]\s*|^\d+[.)]\s*|^[①-⑩]\s*/, "");
       if (!bul && condBul && out.cond.length) out.cond[out.cond.length - 1] += " " + x; else { out.cond.push(x); if (bul) condBul = true; } return; }
     if (cur === "d") { const d = out.data[out.data.length - 1]; d.text += (d.text ? "\n" : "") + l; return; }
     if (cur === "q") { out.q += (out.q ? " " : "") + l; return; }
