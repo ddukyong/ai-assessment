@@ -140,21 +140,7 @@ function handle_(p){
       return adminFile_(id, code);
     }
     if (p.action === "boardLike" || p.action === "boardComment" || p.action === "boardDelComment") {
-      const sh2 = boardSheet_(), rs = sh2.getDataRange().getValues(), target = String(p.to || "");
-      let at = -1; for (let i = 1; i < rs.length; i++) if (String(rs[i][1]) === code && String(rs[i][2]) === target) { at = i; break; }
-      if (at < 0) throw new Error("카드를 찾을 수 없어요.");
-      if (p.action === "boardLike") {
-        let likes = []; try { likes = JSON.parse(rs[at][10] || "[]"); } catch (e) {}
-        likes = likes.indexOf(name) >= 0 ? likes.filter(x => x !== name) : likes.concat([name]);
-        sh2.getRange(at + 1, 11).setValue(JSON.stringify(likes));
-      } else {
-        let cm = []; try { cm = JSON.parse(rs[at][11] || "[]"); } catch (e) {}
-        if (p.action === "boardComment") {
-          const text = String(p.text || "").trim().slice(0, 500); if (!text) throw new Error("댓글을 써 주세요.");
-          cm.push({ id:Utilities.getUuid().slice(0, 8), name:name, type:p.type === "me" ? "me" : "q", text:text, t:new Date().getTime() });
-        } else cm = cm.filter(x => !(x.id === p.id && x.name === name));
-        sh2.getRange(at + 1, 12).setValue(JSON.stringify(cm));
-      }
+      boardAct_(code, p.action.slice(5), p, name, false);
       return { ok:true, cards:boardCards_(code, name) };
     }
     if (p.action === "upload") {
@@ -334,11 +320,36 @@ function practicePhotos_(code){
     .forEach(r => { out[String(r[2])] = filesOf_(r[10]).filter(f => f.id && IMG_RE_.test(f.name)).slice(0, 4).map(f => f.id); });
   return out;
 }
-function boardCards_(code, me){
+function boardCards_(code, me, staff){
   const rs = boardSheet_().getDataRange().getValues().slice(1).filter(r => String(r[1]) === code), ph = practicePhotos_(code);
   return rs.map(r => { let likes = [], cm = []; try { likes = JSON.parse(r[10] || "[]"); } catch (e) {} try { cm = JSON.parse(r[11] || "[]"); } catch (e) {}
-    return { name:String(r[2]), who:String(r[3]), sum:String(r[4]), good:String(r[5]), worry:String(r[6]), notice:String(r[7]), rubric:String(r[8]),
-      t:new Date(r[0]).getTime(), likes:likes.length, liked:likes.indexOf(me) >= 0, comments:cm, mine:String(r[2]) === me, kind:KIND_OF_(r[12]), photos:ph[String(r[2])] || [] }; });
+    const c = { name:String(r[2]), who:String(r[3]), sum:String(r[4]), good:String(r[5]), worry:String(r[6]), notice:String(r[7]), rubric:String(r[8]),
+      t:new Date(r[0]).getTime(), likes:likes.length, liked:likes.indexOf(me) >= 0, comments:cm, mine:!staff && String(r[2]) === me, kind:KIND_OF_(r[12]), photos:ph[String(r[2])] || [] };
+    if (staff) c.present = String(r[9]) === "예";   // 발표해도 좋아요: 현황판에만
+    return c; });
+}
+/* 좋아요·댓글 (연수생과 현황판 공용). 현황판 사람은 정한 이름 앞에 ★를 붙여 좋아요를 따로 세고, 댓글에는 staff 표시 */
+const CMT_TYPES_ = ["q", "me", "a"];
+function boardAct_(code, act, p, who, staff){
+  const lock = LockService.getScriptLock(); if (staff) lock.waitLock(15000);
+  try {
+    const sh2 = boardSheet_(), rs = sh2.getDataRange().getValues(), target = String(p.to || "");
+    let at = -1; for (let i = 1; i < rs.length; i++) if (String(rs[i][1]) === code && String(rs[i][2]) === target) { at = i; break; }
+    if (at < 0) throw new Error("카드를 찾을 수 없어요.");
+    if (act === "Like") {
+      const me = staff ? "★" + who : who; let likes = []; try { likes = JSON.parse(rs[at][10] || "[]"); } catch (e) {}
+      likes = likes.indexOf(me) >= 0 ? likes.filter(x => x !== me) : likes.concat([me]);
+      sh2.getRange(at + 1, 11).setValue(JSON.stringify(likes));
+    } else {
+      let cm = []; try { cm = JSON.parse(rs[at][11] || "[]"); } catch (e) {}
+      if (act === "Comment") {
+        const text = String(p.text || "").trim().slice(0, 500); if (!text) throw new Error("댓글을 써 주세요.");
+        const c = { id:Utilities.getUuid().slice(0, 8), name:who, type:CMT_TYPES_.indexOf(p.type) >= 0 ? p.type : "q", text:text, t:new Date().getTime() };
+        if (staff) c.staff = true; cm.push(c);
+      } else cm = cm.filter(x => !(x.id === p.id && x.name === who && !!x.staff === !!staff));
+      sh2.getRange(at + 1, 12).setValue(JSON.stringify(cm));
+    }
+  } finally { if (staff) lock.releaseLock(); }
 }
 
 /* ===== 안내문 이미지 함께 보기 (한 사람당 한 장) ===== */
@@ -361,8 +372,8 @@ function noticeImgs_(code, me){
  *   반의 새 가입이 마감이면 막고, 괄호 앞 이름이 그 반 명단(ROSTER_코드)에 있으면 바로 가입,
  *   없으면 승인 대기(PENDING_코드) → 강사가 승인하면(APPROVED_코드) 같은 이름·비밀번호로 가입
  */
-const ADMIN_ACTIONS = ["admin", "setRoster", "adminPerson", "adminFile", "addClass", "classSet", "approve", "link", "setKeys"];
-const VIEW_CAN_ = ["admin", "adminPerson", "adminFile"], STAFF_CAN_ = VIEW_CAN_.concat(["setRoster", "approve", "link"]);
+const ADMIN_ACTIONS = ["admin", "setRoster", "adminPerson", "adminFile", "addClass", "classSet", "approve", "link", "setKeys", "adminBoard", "adminLike", "adminComment", "adminDelComment"];
+const VIEW_CAN_ = ["admin", "adminPerson", "adminFile", "adminBoard", "adminLike", "adminComment", "adminDelComment"], STAFF_CAN_ = VIEW_CAN_.concat(["setRoster", "approve", "link"]);
 const ROLE_CAN_ = { view:VIEW_CAN_, staff:STAFF_CAN_, main:ADMIN_ACTIONS };
 function jget_(k, d){ try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(k) || "") || d; } catch (e) { return d; } }
 function classes_(){ const l = jget_("CLASSES", []); return Array.isArray(l) ? l : []; }
@@ -397,6 +408,11 @@ function admin_(p){
   if (!role) throw new Error("현황판 비밀번호가 맞지 않아요. 연수 코드(반 코드)도 맞는지 확인해 주세요.");
   if (ROLE_CAN_[role].indexOf(p.action) < 0) throw new Error(role === "view" ? "장학사 화면은 보기 전용이에요." : "이 일은 주강사만 할 수 있어요.");
   if (p.action === "adminFile") return adminFile_(String(p.id || ""), code);
+  if (/^admin(Board|Like|Comment|DelComment)$/.test(p.action)) {   // 현황판 게시판: 모든 역할이 좋아요·댓글 (이름은 현황판에서 정함)
+    const as = String(p.as || "").trim().slice(0, 20);
+    if (p.action !== "adminBoard") { if (!as) throw new Error("댓글·좋아요에 쓸 이름을 먼저 정해 주세요."); boardAct_(code, p.action.slice(5), p, as, true); }
+    return { ok:true, cards:boardCards_(code, "★" + as, true) };
+  }
   if (p.action === "setKeys") {
     const r = String(p.role || ""), pw = String(p.pw || "").trim();
     if (r !== "staff" && r !== "view") throw new Error("알 수 없는 역할이에요.");
