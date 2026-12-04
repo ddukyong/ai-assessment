@@ -2660,7 +2660,15 @@ function renderBoard(){
   if (BD.kind) cs = cs.filter(c => c.kind === BD.kind);
   cs.sort((a, b) => BD.sort === "like" ? (b.likes - a.likes) || (b.t - a.t) : b.t - a.t);
   box.innerHTML = cs.length ? cs.map(c => boardCardHtml(c, c.i)).join("") : `<p class="hint">아직 올라온 카드가 없어요. 첫 카드를 올려 보세요.</p>`;
-  hydrateFiles(box);
+  hydrateFiles(box); syncPosted();
+}
+/* '올렸어요' 표시를 실제 게시판 카드에 맞춤 (예전 기기 저장으로 표시만 꺼진 경우, 보기 모드) */
+function syncPosted(){
+  const mc = VIEW ? VIEW.card : (BD.cards || []).find(c => c.mine), m = $("postMsg"), b = document.querySelector("[data-board-post]");
+  if (!mc || !m) return;
+  if (!PREVIEW && !S.s8.posted) { S.s8.posted = mc.t || Date.now(); saveLocal(); }
+  m.textContent = `게시판에 올렸어요${mc.t ? " (" + fmtT(mc.t) + ")" : ""}.${PREVIEW ? "" : " 고치면 다시 올리기를 누르세요."}`;
+  if (b) b.textContent = "고친 내용 다시 올리기";
 }
 async function boardAct(action, extra, btn){
   if (btn) btn.disabled = true;
