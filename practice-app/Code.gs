@@ -9,6 +9,7 @@
  * - 강사용 진행 현황판: 스크립트 속성(프로젝트 설정 > 스크립트 속성)에 ADMIN_KEY를 넣으면 그 비밀번호로 들어감
  * - 현황판에서 이름을 누르면 그 선생님의 실습 과정을 보기 전용으로 열고(adminPerson), 실천 기록에 올린 파일도 강사 비밀번호로 봄(adminFile)
  * - 새 가입: 명단에 있는 이름은 바로, 없으면 강사 승인. 반별 새 가입 마감·반 추가는 현황판에서 (이미 있는 계정과 시트 데이터는 그대로)
+ * - 현황판 역할: 주강사(ADMIN_KEY) / 공동 강사(승인·명단·연결) / 장학사(보기만). 공동 강사·장학사 비밀번호는 반마다, 주강사가 현황판에서 정함(KEYS_코드, 해시로 저장)
  * - 코드를 바꾼 뒤에는 [배포 > 배포 관리 > 연필 > 버전: 새 버전 > 배포] (주소는 그대로)
  */
 
@@ -276,7 +277,9 @@ function noticeImgs_(code, me){
  *   반의 새 가입이 마감이면 막고, 괄호 앞 이름이 그 반 명단(ROSTER_코드)에 있으면 바로 가입,
  *   없으면 승인 대기(PENDING_코드) → 강사가 승인하면(APPROVED_코드) 같은 이름·비밀번호로 가입
  */
-const ADMIN_ACTIONS = ["admin", "setRoster", "adminPerson", "adminFile", "addClass", "classSet", "approve", "link"];
+const ADMIN_ACTIONS = ["admin", "setRoster", "adminPerson", "adminFile", "addClass", "classSet", "approve", "link", "setKeys"];
+const VIEW_CAN_ = ["admin", "adminPerson", "adminFile"], STAFF_CAN_ = VIEW_CAN_.concat(["setRoster", "approve", "link"]);
+const ROLE_CAN_ = { view:VIEW_CAN_, staff:STAFF_CAN_, main:ADMIN_ACTIONS };
 function jget_(k, d){ try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(k) || "") || d; } catch (e) { return d; } }
 function classes_(){ const l = jget_("CLASSES", []); return Array.isArray(l) ? l : []; }
 function allCodes_(){ const out = COURSE_CODES.slice(); classes_().forEach(c => { if (out.indexOf(c.code) < 0) out.push(c.code); }); return out; }
@@ -303,9 +306,21 @@ function joinCheck_(code, name, key){
 function admin_(p){
   const real = PropertiesService.getScriptProperties().getProperty("ADMIN_KEY");
   if (!real) throw new Error("스크립트 속성에 ADMIN_KEY가 없어요. Apps Script의 프로젝트 설정 > 스크립트 속성에 ADMIN_KEY를 넣어 주세요.");
-  if (String(p.adminKey || "") !== real) throw new Error("강사 비밀번호가 맞지 않아요.");
   const code = String(p.code || COURSE_CODES[0]).trim(), props = PropertiesService.getScriptProperties();
-  if (p.action === "adminFile") return adminFile_(String(p.id || ""));
+  /* 역할: 주강사(ADMIN_KEY, 모든 반) / 공동 강사·장학사(반마다 따로, 주강사가 현황판에서 정함) */
+  const given = String(p.adminKey || ""), keys = jget_("KEYS_" + code, {});
+  const role = given && given === real ? "main" : given && keys.staff === hash_(code + "|staff|" + given) ? "staff" : given && keys.view === hash_(code + "|view|" + given) ? "view" : "";
+  if (!role) throw new Error("현황판 비밀번호가 맞지 않아요. 연수 코드(반 코드)도 맞는지 확인해 주세요.");
+  if (ROLE_CAN_[role].indexOf(p.action) < 0) throw new Error(role === "view" ? "장학사 화면은 보기 전용이에요." : "이 일은 주강사만 할 수 있어요.");
+  if (p.action === "adminFile") return adminFile_(String(p.id || ""), code);
+  if (p.action === "setKeys") {
+    const r = String(p.role || ""), pw = String(p.pw || "").trim();
+    if (r !== "staff" && r !== "view") throw new Error("알 수 없는 역할이에요.");
+    if (pw && (pw.length < 4 || pw.length > 30)) throw new Error("비밀번호는 4~30자로 정해 주세요.");
+    if (pw && pw === real) throw new Error("주강사 비밀번호와 다르게 정해 주세요.");
+    if (pw) keys[r] = hash_(code + "|" + r + "|" + pw); else delete keys[r];
+    props.setProperty("KEYS_" + code, JSON.stringify(keys));
+  }
   if (p.action === "addClass") {
     const nc = String(p.newCode || "").trim(), title = String(p.title || "").trim().slice(0, 40);
     if (!/^[0-9A-Za-z가-힣_-]{2,30}$/.test(nc)) throw new Error("반 코드는 2~30자 한글·영문·숫자로 써 주세요. (띄어쓰기 없이)");
@@ -350,9 +365,10 @@ function admin_(p){
   get(BOARD_SHEET).forEach(r => { const o = people[r[2]] || (people[r[2]] = { name:String(r[2]), who:String(r[3]) }); let likes = []; try { likes = JSON.parse(r[10] || "[]"); } catch (e) {}
     o.board = true; o.present = String(r[9]) === "예"; o.likes = likes.length; o.sum = String(r[4]); if (!o.kind) o.kind = KIND_OF_(r[12]); });
   const pend = jget_("PENDING_" + code, {});
-  return { ok:true, code:code, people:Object.keys(people).map(k => people[k]), roster:props.getProperty("ROSTER_" + code) || "",
+  const mine = role === "main" ? allCodes_() : [code];
+  return { ok:true, code:code, role:role, keys:role === "main" ? { staff:!!keys.staff, view:!!keys.view } : null, people:Object.keys(people).map(k => people[k]), roster:props.getProperty("ROSTER_" + code) || "",
     map:jget_("MAP_" + code, {}), pending:Object.keys(pend).map(n => ({ name:n, t:pend[n].t })), cls:classOf_(code),
-    classes:allCodes_().map(c => ({ code:c, title:(classOf_(c).title || "") })) };
+    classes:mine.map(c => ({ code:c, title:(classOf_(c).title || "") })) };
 }
 
 /* 실천기록 '올린 파일' 칸("파일이름 주소" 한 줄씩)을 이름·ID로 */
@@ -374,11 +390,12 @@ function adminPerson_(code, name, get){
 }
 
 /* 실천 기록에 올린 파일 내용 (실천 기록 폴더 안의 파일만) */
-function adminFile_(id){
+function adminFile_(id, code){
   const rid = PropertiesService.getScriptProperties().getProperty("PRACTICE_FOLDER_ID");
   let f; try { f = DriveApp.getFileById(id); } catch (e) { throw new Error("파일을 찾을 수 없어요."); }
   let ok = false; const ps = f.getParents();
-  while (ps.hasNext()) { const g = ps.next().getParents(); while (g.hasNext()) if (g.next().getId() === rid) ok = true; }
+  while (ps.hasNext()) { const d = ps.next(); if (d.getName().indexOf(code + "_") !== 0) continue;   // 이 반 선생님 폴더의 파일만
+    const g = d.getParents(); while (g.hasNext()) if (g.next().getId() === rid) ok = true; }
   if (!rid || !ok) throw new Error("실천 기록 파일만 볼 수 있어요.");
   const b = f.getBlob();
   return { ok:true, name:f.getName(), mime:b.getContentType(), file:Utilities.base64Encode(b.getBytes()) };

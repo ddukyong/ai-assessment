@@ -692,7 +692,7 @@ details.more>.card{border:0}
     </div>
     <p class="hint" id="lgMsg"></p>
     <div class="gatefoot"><span>어떻게 쓰는지 먼저 보고 싶다면</span><button class="btn" type="button" id="btnPreview">예시 설계안 먼저 둘러보기</button></div>
-    <div class="gatefoot"><span>강사이신가요?</span><span class="admrow"><input type="password" id="admKey" aria-label="강사 비밀번호" placeholder="강사 비밀번호" autocomplete="off"><button class="btn" type="button" id="btnAdmin">진행 현황판 열기</button></span></div>
+    <div class="gatefoot"><span>강사·장학사이신가요? <span class="hint">위 연수 코드 칸에 반 코드를 넣고</span></span><span class="admrow"><input type="password" id="admKey" aria-label="현황판 비밀번호" placeholder="현황판 비밀번호" autocomplete="off"><button class="btn" type="button" id="btnAdmin">진행 현황판 열기</button></span></div>
     <div class="nav">
       <span></span>
       <button class="btn primary" type="submit" id="lgGo">들어가기</button>
@@ -2857,7 +2857,7 @@ function renderAdmin(){
   const bar = p => { const n = stepNo(p.step); return n < 0 ? "-" : `<span class="sbar"><i style="width:${Math.min(100, Math.round((n + 1) / 10 * 100))}%"></i></span> ${esc(String(p.step).replace(/^\d+\.\s*/, ""))}`; };
   const pname = p => p.absent ? `<b>${esc(p.name)}</b>` : `<button type="button" class="pname" data-person="${esc(p.app)}" title="이 선생님의 실습 과정 보기">${esc(p.name)}</button>`
     + (p.accts.length > 1 || p.app !== p.name ? ` <span class="anames">${p.accts.map(a => `<button type="button" class="aname" data-person="${esc(a.name)}" title="앱에 넣은 이름 · 눌러서 보기">${esc(a.name)}</button>`).join("")}${p.accts.length > 1 ? ` <span class="pill warn">접속 ${p.accts.length}개</span>` : ""}</span>` : "")
-    + (p.check ? ' <span class="pill red">명단 확인 필요</span>' : "");
+    + (p.check && canEdit() ? ' <span class="pill red">명단 확인 필요</span>' : "");
   const goBtn = (p, step, t) => `<button class="btn" type="button" data-person="${esc(p.name)}"${step != null ? ` data-pstep="${step}"` : ""}>${t || "과정 하나하나 보기"} →</button>`;
   const none = (l, t) => l.length ? `<p class="hint">${t}: ${l.map(p => esc(p.name)).join(", ")}</p>` : "";
   const mt = (t, body) => body ? `<p class="mt">${t}</p><p class="mb">${esc(body)}</p>` : "";
@@ -2885,9 +2885,9 @@ function renderAdmin(){
   } else {
     const ropt = roster.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join("") + '<option value="__out__">명단 밖으로 두기 (시험용 등)</option>';
     const manual = Object.entries(links);
-    body = `${d.pending && d.pending.length ? `<div class="card attn"><div class="card-h"><h2>승인을 기다리는 새 접속</h2><span class="hint">명단에 없는 이름으로 처음 들어오려 한 사람이에요. 승인하면 같은 이름·비밀번호로 다시 들어올 수 있어요.</span></div>
+    body = `${canEdit() && d.pending && d.pending.length ? `<div class="card attn"><div class="card-h"><h2>승인을 기다리는 새 접속</h2><span class="hint">명단에 없는 이름으로 처음 들어오려 한 사람이에요. 승인하면 같은 이름·비밀번호로 다시 들어올 수 있어요.</span></div>
       ${d.pending.slice().sort((a, b) => a.t - b.t).map(x => `<div class="lrow"><b>${esc(x.name)}</b><span class="hint">${fmtT(x.t)}</span><span class="sp"></span><button class="btn primary" type="button" data-approve="${esc(x.name)}" data-ok="1">승인</button><button class="btn" type="button" data-approve="${esc(x.name)}" data-ok="0">거절</button></div>`).join("")}</div>` : ""}
-    ${check.length || manual.length ? `<div class="card${check.length ? " attn" : ""}"><div class="card-h"><h2>명단과 맞춰 볼 접속</h2><span class="hint">자동으로 맞추지 못한 이름이에요. 명단의 누구인지 고르면 다음부터 자동으로 맞아요. 시트에 저장된 기록은 바뀌지 않아요.</span></div>
+    ${canEdit() && (check.length || manual.length) ? `<div class="card${check.length ? " attn" : ""}"><div class="card-h"><h2>명단과 맞춰 볼 접속</h2><span class="hint">자동으로 맞추지 못한 이름이에요. 명단의 누구인지 고르면 다음부터 자동으로 맞아요. 시트에 저장된 기록은 바뀌지 않아요.</span></div>
       ${check.map(({ a, why }) => `<div class="lrow"><b>${esc(a.name)}</b><span class="hint">${esc(a.who || "")} · ${esc(why)}</span><span class="sp"></span><select data-linksel="${esc(a.name)}" aria-label="${esc(a.name)} 명단 연결"><option value="">명단의 누구인가요?</option>${ropt}</select><button class="btn" type="button" data-linkgo="${esc(a.name)}">연결</button></div>`).join("") || '<p class="hint">맞춰 볼 접속이 없어요.</p>'}
       ${manual.length ? `<details><summary>직접 연결한 것 ${manual.length}개</summary>${manual.map(([k, t]) => `<div class="lrow"><span>${esc(k)} → <b>${t === "__out__" ? "명단 밖" : esc(t)}</b></span><span class="sp"></span><button class="btn" type="button" data-unlink="${esc(k)}">연결 풀기</button></div>`).join("")}</details>` : ""}</div>` : ""}
     ${pres.length ? `<div class="card"><div class="card-h"><h2>나눔회 발표해도 좋다고 한 선생님</h2></div><div class="presl">${[["중학교", presM], ["고등학교", presH]].map(([t, l]) => `<div><b>${t}</b>${l.length ? l.sort((a, b) => (b.likes || 0) - (a.likes || 0)).map(p => `<p>${pname(p)} · ${esc(p.who || "")} · ♥ ${p.likes || 0}<br><span class="hint">${esc(p.sum || "")}</span></p>`).join("") : '<p class="hint">아직 없어요</p>'}</div>`).join("")}</div></div>` : ""}
@@ -2896,11 +2896,12 @@ function renderAdmin(){
       <div class="tbl-wrap"><table class="admt"><thead><tr><th>이름</th><th>학교급·과목</th><th>설계안 진행</th><th>점검</th><th>마지막 저장</th><th>연수 소감</th><th>실천 기록</th><th>갈래</th><th>파일</th><th>게시판</th><th>발표</th></tr></thead><tbody>
       ${rows.map(p => `<tr class="${p.practice === "제출함" ? "" : "todo"}"><td>${pname(p)}</td><td>${esc(p.who || "-")}</td><td>${p.absent ? "-" : bar(p)}</td><td>${esc(p.checks || "-")}</td><td>${fmtT(p.saved)}</td><td>${p.reflection ? '<details><summary>제출함' + (p.notes > 1 ? ' · ' + p.notes + '장' : '') + (p.refPresent ? ' · <b>발표 의사</b>' : '') + '</summary><p style="white-space:pre-wrap">' + esc(p.reflection) + "</p></details>" : "미제출"}</td><td>${pill(p)}${p.practiceAt ? `<br><span class="hint">${fmtT(p.practiceAt)}</span>` : ""}</td><td>${KIND_NAME[p.kind] || "-"}</td><td>${p.files || 0}</td><td>${p.board ? `올림 · ♥ ${p.likes || 0}` : "-"}</td><td>${p.present ? "✓" : ""}</td></tr>`).join("") || '<tr><td colspan="11" class="hint">아직 아무도 없어요.</td></tr>'}
       </tbody></table></div></div>
-    <div class="card"><div class="card-h"><h2>연수생 명단</h2></div><p class="hint">한 줄에 한 명, 이름만 넣어 주세요(엑셀에서 이름 칸을 그대로 복사해도 돼요). 앱에 '홍길동(○○고)'처럼 들어와도 괄호 앞 이름으로 맞춰요. 명단에 있는 이름은 처음 들어올 때 바로 들어오고, 없는 이름은 강사 승인이 필요해요.</p>
-      <textarea id="admRoster" rows="5">${esc(d.roster)}</textarea><div class="nav"><span class="hint" id="admMsg"></span><button class="btn primary" type="button" id="admSave">명단 저장</button></div></div>`;
+    ${isMain() ? keysCard(d) : ""}
+    ${canEdit() ? `<div class="card"><div class="card-h"><h2>연수생 명단</h2></div><p class="hint">한 줄에 한 명, 이름만 넣어 주세요(엑셀에서 이름 칸을 그대로 복사해도 돼요). 앱에 '홍길동(○○고)'처럼 들어와도 괄호 앞 이름으로 맞춰요. 명단에 있는 이름은 처음 들어올 때 바로 들어오고, 없는 이름은 강사 승인이 필요해요.</p>
+      <textarea id="admRoster" rows="5">${esc(d.roster)}</textarea><div class="nav"><span class="hint" id="admMsg"></span><button class="btn primary" type="button" id="admSave">명단 저장</button></div></div>` : ""}`;
   }
   const keepRoster = $("admRoster") && document.activeElement === $("admRoster") ? $("admRoster").value : null;   // 명단을 쓰는 중에 자동 새로 고침이 지우지 않게
-  v.innerHTML = `<div class="adm-h"><div><span class="eyebrow">강사용</span><h1>진행 현황판</h1><p class="lead">설계안 진행, 연수 소감, 수업 실천 기록을 한눈에 볼 수 있어요. 마지막으로 불러온 시각: ${fmtT(Date.now())}</p></div>
+  v.innerHTML = `<div class="adm-h"><div><span class="eyebrow">${esc(ROLE_NAME[d.role] || "강사용")}</span><h1>진행 현황판</h1><p class="lead">설계안 진행, 연수 소감, 수업 실천 기록을 한눈에 볼 수 있어요. 마지막으로 불러온 시각: ${fmtT(Date.now())}</p></div>
       <div class="nav"><button class="btn" type="button" id="admRefresh">새로 고침</button><button class="btn" type="button" id="admOut">현황판 닫기</button></div></div>
     ${clsBar(d)}
     <div class="tiles">
@@ -2925,12 +2926,15 @@ function renderAdmin(){
     const ap = e.target.closest("[data-approve]"); if (ap) { admAct("approve", { who:ap.dataset.approve, ok:ap.dataset.ok === "1" }, ap); return; }
     const lg = e.target.closest("[data-linkgo]"); if (lg) { const sel = v.querySelector(`[data-linksel="${CSS.escape(lg.dataset.linkgo)}"]`); if (sel && sel.value) admAct("link", { app:lg.dataset.linkgo, to:sel.value }, lg); else rowMsg(lg, "명단의 누구인지 먼저 골라 주세요."); return; }
     const ul = e.target.closest("[data-unlink]"); if (ul) { admAct("link", { app:ul.dataset.unlink, to:"" }, ul); return; }
+    const sk = e.target.closest("[data-setkey]"); if (sk) { const r = sk.dataset.setkey, pw = $("kw_" + r).value.trim(); if (pw.length < 4) { rowMsg(sk, "4자 이상으로 정해 주세요."); return; }
+      admAct("setKeys", { role:r, pw }, sk).then(ok => { if (ok) alert(`${r === "staff" ? "공동 강사" : "장학사"} 비밀번호를 정했어요.\n반 코드: ${ADM.code}\n비밀번호: ${pw}\n\n이 두 가지를 알려 드리면 돼요.`); }); return; }
+    const dk = e.target.closest("[data-delkey]"); if (dk) { if (confirm("이 비밀번호를 없앨까요? 이 비밀번호로는 더 이상 현황판에 못 들어와요.")) admAct("setKeys", { role:dk.dataset.delkey, pw:"" }, dk); return; }
     if (e.target.closest("#admClsSave")) { admAct("classSet", { open:$("admOpen").checked, until:$("admUntil").value }, e.target); return; }
     if (e.target.closest("#admAdd")) { const c = $("newCode").value.trim(); if (!c) { $("clsMsg").textContent = "반 코드를 써 주세요."; return; }
       admAct("addClass", { newCode:c, title:$("newTitle").value.trim(), code:c }, e.target).then(ok => { if (ok) { ADM.code = c; ADM.addOpen = false; renderAdmin(); $("clsMsg").textContent = `'${c}' 반을 만들었어요. 선생님들은 로그인 창의 연수 코드에 ${c}를 넣고 들어와요.`; } }); return; }
   };
-  $("admCls").onchange = async e => { ADM.code = e.target.value; $("clsMsg").textContent = "불러오는 중…"; try { ADM.data = await adminCall("admin"); renderAdmin(); } catch (err) { $("clsMsg").textContent = err.message; } };
-  $("admAddBox").ontoggle = e => { ADM.addOpen = e.target.open; };
+  if ($("admCls")) $("admCls").onchange = async e => { ADM.code = e.target.value; $("clsMsg").textContent = "불러오는 중…"; try { ADM.data = await adminCall("admin"); renderAdmin(); } catch (err) { $("clsMsg").textContent = err.message; } };
+  if ($("admAddBox")) $("admAddBox").ontoggle = e => { ADM.addOpen = e.target.open; };
   hydrateFiles(v);
 }
 const baseName = n => String(n || "").replace(/[(（\[].*$/, "").replace(/\s+/g, "");
@@ -2948,19 +2952,30 @@ function mergeAccts(name, accts){
   u.reflection = s.map(a => a.reflection).filter(Boolean).join("\n\n───\n\n");
   return u;
 }
-/* 반 고르기·반 추가·새 가입 마감 */
+const ROLE_NAME = { main:"주강사", staff:"공동 강사", view:"장학사 · 보기 전용" };
+const canEdit = () => ADM.data && ADM.data.role !== "view", isMain = () => ADM.data && ADM.data.role === "main";
+/* 반 고르기·반 추가·새 가입 마감 (주강사만 바꿈) */
 function clsBar(d){
-  const c = d.cls || {}, today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), past = c.until && today > c.until;
+  const c = d.cls || {}, today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), past = c.until && today > c.until, main = d.role === "main";
   const st = c.open === false ? '<span class="pill red">새 가입 마감</span>' : past ? '<span class="pill red">마감 날짜 지남</span>' : '<span class="pill ok">새 가입 받는 중</span>';
-  return `<div class="card clsbar"><div class="lrow"><label class="clsl">반 <select id="admCls">${(d.classes || []).map(x => `<option value="${esc(x.code)}"${x.code === d.code ? " selected" : ""}>${esc(x.code)}${x.title ? " · " + esc(x.title) : ""}</option>`).join("")}</select></label>
-      ${st}<span class="sp"></span>
-      <label class="ck"><input type="checkbox" id="admOpen"${c.open === false ? "" : " checked"}><span>새 가입 받기</span></label>
+  const cname = x => esc(x.code) + (x.title ? " · " + esc(x.title) : "");
+  const sel = main ? `<select id="admCls">${(d.classes || []).map(x => `<option value="${esc(x.code)}"${x.code === d.code ? " selected" : ""}>${cname(x)}</option>`).join("")}</select>` : `<b>${cname((d.classes || [])[0] || { code:d.code })}</b>`;
+  if (d.role === "view") return `<div class="card clsbar"><div class="lrow"><span class="clsl">반 ${sel}</span><span class="pill gray">보기 전용</span></div></div>`;
+  return `<div class="card clsbar"><div class="lrow"><span class="clsl">반 ${sel}</span>${st}<span class="sp"></span>
+      ${main ? `<label class="ck"><input type="checkbox" id="admOpen"${c.open === false ? "" : " checked"}><span>새 가입 받기</span></label>
       <label class="clsl">마감 날짜 <input type="date" id="admUntil" value="${esc(c.until || "")}"></label>
-      <button class="btn" type="button" id="admClsSave">저장</button></div>
+      <button class="btn" type="button" id="admClsSave">저장</button>` : `<span class="hint">${c.until ? "새 가입 마감 날짜: " + esc(c.until) : ""}</span>`}</div>
     <p class="hint">이미 들어온 선생님은 마감과 상관없이 계속 쓸 수 있어요. 새로 들어오는 사람만 막혀요.${String(d.roster || "").trim() ? "" : " <b>명단이 비어 있어서 지금은 새로 들어오는 사람 모두 승인이 필요해요.</b>"}</p>
-    <details id="admAddBox"${ADM.addOpen ? " open" : ""}><summary>+ 반 추가</summary><div class="lrow"><input type="text" id="newCode" placeholder="반 코드 (예: ai2027-1)" maxlength="30"><input type="text" id="newTitle" placeholder="반 이름 (예: 2027 심화 1반)" maxlength="40"><button class="btn primary" type="button" id="admAdd">반 만들기</button></div>
-      <p class="hint">선생님들은 로그인 창의 '연수 코드'에 이 반 코드를 넣고 들어와요. 반마다 기록·게시판·명단·현황판이 따로 나뉘어요.</p></details>
+    ${main ? `<details id="admAddBox"${ADM.addOpen ? " open" : ""}><summary>+ 반 추가</summary><div class="lrow"><input type="text" id="newCode" placeholder="반 코드 (예: ai2027-1)" maxlength="30"><input type="text" id="newTitle" placeholder="반 이름 (예: 2027 심화 1반)" maxlength="40"><button class="btn primary" type="button" id="admAdd">반 만들기</button></div>
+      <p class="hint">선생님들은 로그인 창의 '연수 코드'에 이 반 코드를 넣고 들어와요. 반마다 기록·게시판·명단·현황판이 따로 나뉘어요.</p></details>` : ""}
     <span class="hint" id="clsMsg" role="status"></span></div>`;
+}
+/* 공동 강사·장학사 비밀번호 (이 반만, 주강사만 정함) */
+function keysCard(d){
+  const k = d.keys || {}, row = (r, t, can) => `<div class="lrow"><b>${t}</b><span class="hint">${can}</span>${k[r] ? '<span class="pill ok">정해 둠</span>' : '<span class="pill gray">없음</span>'}<span class="sp"></span>
+    <input type="text" id="kw_${r}" placeholder="${k[r] ? "새 비밀번호로 바꾸기" : "비밀번호 정하기"} (4~30자)" maxlength="30" autocomplete="off"><button class="btn primary" type="button" data-setkey="${r}">저장</button>${k[r] ? `<button class="btn" type="button" data-delkey="${r}">없애기</button>` : ""}</div>`;
+  return `<div class="card"><div class="card-h"><h2>현황판 비밀번호 (이 반)</h2><span class="hint">반마다 따로예요. 로그인 창 연수 코드에 <b>${esc(d.code)}</b>를 넣고 이 비밀번호로 현황판을 열어요. 바꾸면 예전 비밀번호로는 못 들어와요.</span></div>
+    ${row("staff", "공동 강사", "보기 + 승인·명단·연결")}${row("view", "장학사", "보기만")}</div>`;
 }
 async function admAct(action, extra, btn){
   if (btn) btn.disabled = true;
@@ -3018,26 +3033,26 @@ async function openPerson(name, step){
     S.step = step != null ? step : j.data ? 5 : VIEW.notes.length ? 7 : 8;
     BD.cards = null;
     $("adminWrap").hidden = true; $("appWrap").hidden = false; draw(); window.scrollTo({ top:0 });
-    setStatus(`강사 · ${VIEW.name} 선생님 과정 보기`);
+    setStatus(`${ROLE_NAME[ADM.data.role] || "강사"} · ${VIEW.name} 선생님 과정 보기`);
   } catch (e) { setStatus("열지 못했어요: " + e.message, "err"); }
 }
 function closePerson(){
   const prev = VIEW ? VIEW.prev : null; VIEW = null; PREVIEW = false; BD.cards = null;
   if (prev) S = prev.S;
-  $("appWrap").hidden = true; $("adminWrap").hidden = false; setStatus("강사 · 진행 현황판"); renderAdmin(); window.scrollTo({ top:prev ? prev.y : 0 });
+  $("appWrap").hidden = true; $("adminWrap").hidden = false; setStatus(`${ROLE_NAME[ADM.data.role] || "강사"} · 진행 현황판`); renderAdmin(); window.scrollTo({ top:prev ? prev.y : 0 });
 }
 const viewBanner = () => { const i = ADM.order.indexOf(VIEW.name), nb = (d, t) => { const n = ADM.order[i + d]; return n ? `<button class="btn" type="button" data-vnav="${esc(n)}">${t}</button>` : ""; };
   return `<b>${esc(VIEW.name)} 선생님의 실습 과정</b>${VIEW.who ? ` · ${esc(VIEW.who)}` : ""} · 보기 전용이에요. 왼쪽 단계를 눌러 하나씩 살펴보세요. <span class="vnav">${nb(-1, "← 이전 선생님")}${nb(1, "다음 선생님 →")}</span>`; };
 async function openAdmin(){
-  const msg = $("lgMsg"); if (!ADM.key) ADM.key = $("admKey").value.trim();
-  if (!ADM.key) { msg.textContent = "강사 비밀번호를 넣어 주세요."; return; }
+  const msg = $("lgMsg"); if (!ADM.key) { ADM.key = $("admKey").value.trim(); ADM.code = $("lgCode").value.trim(); }   // 로그인 창에서 열 때는 연수 코드 칸의 반으로
+  if (!ADM.key) { msg.textContent = "현황판 비밀번호를 넣어 주세요."; return; }
   msg.textContent = "현황판을 여는 중…";
-  try { ADM.data = await adminCall("admin"); ADM.code = ADM.data.code || ADM.code; try { sessionStorage.setItem(KEY + "-adm", ADM.key); } catch(e){}
-    $("loginModal").hidden = true; $("appWrap").hidden = true; $("adminWrap").hidden = false; $("btnSave").hidden = true; $("btnReset").hidden = true; setStatus("강사 · 진행 현황판"); msg.textContent = ""; renderAdmin();
+  try { ADM.data = await adminCall("admin"); ADM.code = ADM.data.code || ADM.code; try { sessionStorage.setItem(KEY + "-adm", ADM.key); sessionStorage.setItem(KEY + "-admcode", ADM.code); } catch(e){}
+    $("loginModal").hidden = true; $("appWrap").hidden = true; $("adminWrap").hidden = false; $("btnSave").hidden = true; $("btnReset").hidden = true; setStatus(`${ROLE_NAME[ADM.data.role] || "강사"} · 진행 현황판`); msg.textContent = ""; renderAdmin();
     clearInterval(ADM.timer); ADM.timer = setInterval(() => { const ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && ae.closest("#adminView")) return; if (!$("adminWrap").hidden) adminCall("admin").then(j => { ADM.data = j; renderAdmin(); }).catch(() => {}); }, 60000);
   } catch (e) { ADM.key = ""; msg.textContent = e.message; }
 }
-function closeAdmin(){ clearInterval(ADM.timer); ADM.key = ""; try { sessionStorage.removeItem(KEY + "-adm"); } catch(e){} $("adminWrap").hidden = true; $("appWrap").hidden = false; $("btnReset").hidden = false; syncUI(); }
+function closeAdmin(){ clearInterval(ADM.timer); ADM.key = ""; ADM.code = ""; ADM.data = null; try { sessionStorage.removeItem(KEY + "-adm"); sessionStorage.removeItem(KEY + "-admcode"); } catch(e){} $("adminWrap").hidden = true; $("appWrap").hidden = false; $("btnReset").hidden = false; syncUI(); }
 $("btnAdmin").onclick = openAdmin;
 $("admKey").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); openAdmin(); } });
 document.addEventListener("change", e => { if (e.target.id === "fileIn" && e.target.files[0]) { const f = e.target.files[0]; e.target.value = ""; openFile(f); } });
@@ -3302,7 +3317,7 @@ window.addEventListener("pagehide", () => {
   } catch(e){}
 });
 
-try { const ak = sessionStorage.getItem(KEY + "-adm"); if (ak && SERVER_URL) { ADM.key = ak; } } catch(e){}
+try { const ak = sessionStorage.getItem(KEY + "-adm"); if (ak && SERVER_URL) { ADM.key = ak; ADM.code = sessionStorage.getItem(KEY + "-admcode") || ""; } } catch(e){}
 syncUI(); draw();
 if (ADM.key) openAdmin();
 </script>
