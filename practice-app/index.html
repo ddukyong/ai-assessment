@@ -1603,9 +1603,11 @@ const ddot = i => `<span class="edot" style="${ECOL(i)}">${ELN(i)}</span>`;
 const dEmpty = st => `<p class="dempty">아직 비어 있어요. ${st}단계에서 확정하면 여기에 들어가요.</p>`;
 const docElems = () => String(S.s1.final || "").split("\n").map(l => l.trim()).filter(Boolean).map(l => l.replace(/^\s*[①-⑳]\s*|^\s*\d+[.)]\s*/, ""));
 const COND_NO = /(?<![·•\-])\s+(?=(?:[·•\-]\s*)?조건\s*\d+\s*[.)．:：])/g;   // '조건 1. … 조건 2. …'처럼 한 줄에 붙은 조건을 나눔
-/* 조건이 모두 '조건 N.'으로 시작하면 빨간 펜으로 뺀 뒤 남은 조건 번호를 1부터 다시 매김 (조건 1, 3, 5 → 1, 2, 3) */
+/* 조건 대부분이 '조건 N.'으로 시작하면 빨간 펜으로 빼거나 더한 뒤 번호를 1부터 다시 매김 (조건 1, 3, 5 → 1, 2, 3).
+   새로 더한 조건처럼 번호가 없는 줄에는 '조건 N.'을 붙임 */
 const COND_HEAD = /^(조건\s*)\d+(\s*[.)．:：])/;
-const renumConds = cs => cs.length && cs.every(c => COND_HEAD.test(c)) ? cs.map((c, i) => c.replace(COND_HEAD, (m, a, b) => a + (i + 1) + b)) : cs;
+const renumConds = cs => cs.length && cs.filter(c => COND_HEAD.test(c)).length * 2 >= cs.length
+  ? cs.map((c, i) => COND_HEAD.test(c) ? c.replace(COND_HEAD, (m, a, b) => a + (i + 1) + b) : `조건 ${i + 1}. ${c}`) : cs;
 const docConds = () => { const c = String(S.s2.c || "").trim(); return !c || /^없음$/.test(c) ? [] : renumConds(c.replace(COND_NO, "\n").split("\n").map(l => l.trim()).filter(Boolean).map(l => l.replace(/^[·•\-]\s*/, ""))); };
 /* 자료 속 표: AI가 준 '| 구분 | 양성 |' 줄(마크다운 표)이나 탭으로 나뉜 줄(화면의 표를 복사한 것)이 두 줄 이상 이어지면 진짜 표로 그림.
    첫 줄은 머리글, '|---|---|' 구분 줄은 건너뜀. 표가 아닌 줄은 글 그대로 */
