@@ -130,6 +130,11 @@ function handle_(p){
       return { ok:true };
     }
     if (p.action === "boardList") return { ok:true, cards:boardCards_(code, name) };
+    if (p.action === "boardPhoto") {   // 게시판 카드에 붙은 사진만 (같은 반, 카드를 올린 선생님의 실천 기록 사진)
+      const id = String(p.id || ""), ok = boardCards_(code, name).some(c => c.photos.indexOf(id) >= 0);
+      if (!id || !ok) throw new Error("게시판에 올라간 사진만 볼 수 있어요.");
+      return adminFile_(id, code);
+    }
     if (p.action === "boardLike" || p.action === "boardComment" || p.action === "boardDelComment") {
       const sh2 = boardSheet_(), rs = sh2.getDataRange().getValues(), target = String(p.to || "");
       let at = -1; for (let i = 1; i < rs.length; i++) if (String(rs[i][1]) === code && String(rs[i][2]) === target) { at = i; break; }
@@ -250,11 +255,20 @@ function boardSheet_(){
   if (!sh) { sh = ss.insertSheet(BOARD_SHEET); sh.getRange(1, 1, 1, BOARD_HEAD.length).setValues([BOARD_HEAD]).setFontWeight("bold"); sh.setFrozenRows(1); }
   return sh;
 }
+/* 실천 기록에 올린 사진(이미지 파일) ID: 게시판 카드에 자동으로 보여 줌 */
+const IMG_RE_ = /\.(jpe?g|png|webp|gif|bmp)$/i;
+function practicePhotos_(code){
+  const sh = book_().getSheetByName(PRACTICE_SHEET), out = {};
+  if (!sh) return out;
+  sh.getDataRange().getValues().slice(1).filter(r => String(r[1]) === code)
+    .forEach(r => { out[String(r[2])] = filesOf_(r[10]).filter(f => f.id && IMG_RE_.test(f.name)).slice(0, 4).map(f => f.id); });
+  return out;
+}
 function boardCards_(code, me){
-  const rs = boardSheet_().getDataRange().getValues().slice(1).filter(r => String(r[1]) === code);
+  const rs = boardSheet_().getDataRange().getValues().slice(1).filter(r => String(r[1]) === code), ph = practicePhotos_(code);
   return rs.map(r => { let likes = [], cm = []; try { likes = JSON.parse(r[10] || "[]"); } catch (e) {} try { cm = JSON.parse(r[11] || "[]"); } catch (e) {}
     return { name:String(r[2]), who:String(r[3]), sum:String(r[4]), good:String(r[5]), worry:String(r[6]), notice:String(r[7]), rubric:String(r[8]),
-      t:new Date(r[0]).getTime(), likes:likes.length, liked:likes.indexOf(me) >= 0, comments:cm, mine:String(r[2]) === me, kind:KIND_OF_(r[12]) }; });
+      t:new Date(r[0]).getTime(), likes:likes.length, liked:likes.indexOf(me) >= 0, comments:cm, mine:String(r[2]) === me, kind:KIND_OF_(r[12]), photos:ph[String(r[2])] || [] }; });
 }
 
 /* ===== 안내문 이미지 함께 보기 (한 사람당 한 장) ===== */

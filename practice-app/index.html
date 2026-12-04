@@ -373,6 +373,10 @@ details.att .btn{margin-bottom:8px}
 .vfiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .vf{margin:0;border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--bg);display:flex;flex-direction:column;gap:4px;min-width:0}
 .vf img{display:block;width:100%;height:auto;max-height:260px;object-fit:contain;border-radius:4px;cursor:zoom-in;background:#fff}
+.bphotos{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.bphotos .vf{padding:0;border:0;background:none}
+.bphotos .vf img{aspect-ratio:4/3;max-height:none;object-fit:cover;border-radius:8px}
+.bphotos .vf:only-child{grid-column:1/-1}
 .vf figcaption{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 ul.files li.vwrap{display:block}
 .clsbar{display:flex;flex-direction:column;gap:8px} .clsbar p{margin:0}
@@ -1555,7 +1559,7 @@ const STEPS = [
     card(4, "제출하기", `<p class="hint">다 쓰면 제출을 눌러 주세요. 제출한 뒤에도 고칠 수 있어요.</p>
       <div class="nav"><span id="s7state" class="count${S.s7.done ? " done" : ""}">${S.s7.done ? "제출함" : "아직 제출 전"}</span><button class="btn primary" type="button" data-s7-submit>수업 실천 기록 제출하기</button></div>`) },
   { t:"수업 실천 공유 게시판", short:"공유 게시판", pk:0, zone:"act", after:drawBoard, r:() => head("수업 실천", "수업 실천 공유 게시판", "실천 기록을 짧은 카드 한 장으로 나눠요. 다른 선생님의 카드에 좋아요를 누르고, 묻고 싶은 것은 댓글로 남겨 보세요. 연수 코드로 들어온 사람만 볼 수 있어요.") +
-    card(1, "내 공유 카드", `<p class="hint">실천 기록에서 첫 문장을 가져와 채워 두었어요. 한 줄로 다듬은 뒤 올리세요. 학생 이름 같은 개인정보는 쓰지 마세요.</p>
+    card(1, "내 공유 카드", `<p class="hint">실천 기록에서 첫 문장을 가져와 채워 두었어요. 한 줄로 다듬은 뒤 올리세요. 학생 이름 같은 개인정보는 쓰지 마세요. 실천 기록에 올린 <b>사진</b>은 카드에 자동으로 함께 보여요.</p>
       <div class="grid">${field("한 줄 요약: 무엇을 실천했나요", "s8.sum", { full:true, ph:"예: 정책 제안서 쓰기 전에 채점기준표로 자기 점검하게 함" })}
       ${field("잘 된 점 한 가지", "s8.good", { area:true, rows:2 })}${field("고민 한 가지 (다른 선생님께 묻고 싶은 것)", "s8.worry", { area:true, rows:2 })}</div>
       <div class="toggles">
@@ -2626,6 +2630,7 @@ function boardCardHtml(c, i){
   return `<article class="bcard">
     <div class="bhead"><span class="lvtag">${lv || "·"}</span><b>${esc(c.who) || "과목 미입력"}</b>${KIND_NAME[c.kind] ? `<span class="ktag k-${c.kind}">${KIND_NAME[c.kind]}</span>` : ""}<span class="hint">${esc(c.name)}</span></div>
     <p class="bsum">${esc(c.sum) || '<span class="hint">한 줄 요약 없음</span>'}</p>
+    ${(c.photos || []).length ? `<div class="bphotos">${c.photos.map(id => `<figure class="vf" data-fid="${esc(id)}" data-bp="1"><span class="hint">사진 불러오는 중…</span></figure>`).join("")}</div>` : ""}
     ${c.good ? `<p><span class="bl ok">잘 된 점</span>${esc(c.good)}</p>` : ""}
     ${c.worry ? `<p><span class="bl warn">고민</span>${esc(c.worry)}</p>` : ""}
     ${c.notice ? `<details class="att"><summary>붙인 AI 활용 안내문</summary><pre>${esc(c.notice)}</pre><button class="btn" type="button" data-take="${i}" data-kind="notice">가져가기 (복사)</button></details>` : ""}
@@ -2655,6 +2660,7 @@ function renderBoard(){
   if (BD.kind) cs = cs.filter(c => c.kind === BD.kind);
   cs.sort((a, b) => BD.sort === "like" ? (b.likes - a.likes) || (b.t - a.t) : b.t - a.t);
   box.innerHTML = cs.length ? cs.map(c => boardCardHtml(c, c.i)).join("") : `<p class="hint">아직 올라온 카드가 없어요. 첫 카드를 올려 보세요.</p>`;
+  hydrateFiles(box);
 }
 async function boardAct(action, extra, btn){
   if (btn) btn.disabled = true;
@@ -3005,9 +3011,9 @@ function hydrateFiles(root){
 async function pumpFiles(){
   if (FILE_Q.busy) return; FILE_Q.busy = true;
   while (FILE_Q.list.length) {
-    const el = FILE_Q.list.shift(), id = el.dataset.fid;
+    const el = FILE_Q.list.shift(), id = el.dataset.fid; if (!id) continue;   // 같은 파일이 다른 곳에서 이미 채워짐
     if (!ADM.files[id]) {
-      try { const j = await adminCall("adminFile", { id }), bin = atob(j.file), u8 = new Uint8Array(bin.length);
+      try { const j = await (el.dataset.bp && !VIEW ? api("boardPhoto", { id }) : adminCall("adminFile", { id })), bin = atob(j.file), u8 = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
         ADM.files[id] = { url:URL.createObjectURL(new Blob([u8], { type:j.mime })), mime:j.mime, name:j.name };
       } catch (e) { ADM.files[id] = { err:e.message }; }
