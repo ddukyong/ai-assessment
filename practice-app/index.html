@@ -2844,7 +2844,7 @@ function renderAdmin(){
   let rows = Object.entries(units).map(([k, l]) => { const u = mergeAccts(k[0] === "\u0000" ? k.slice(1) : k, l); if (k[0] === "\u0000" && roster.length) u.check = true;
     return Object.assign(u, { lv:/^중학교/.test(u.who || "") ? "중" : /^고등학교/.test(u.who || "") ? "고" : "" }); });
   const all = rows.slice().sort((a, b) => a.name.localeCompare(b.name)), here = all.filter(p => !p.absent);
-  ADM.order = here.map(p => p.app);
+  ADM.order = here.map(p => p.app); ADM.acc = {}; here.forEach((p, k) => p.accts.forEach(a => ADM.acc[a.name] = k));   // 묶인 계정 어느 것으로 열어도 이전·다음이 맞도록
   const inR = rows.filter(p => !p.check), absentL = inR.filter(p => p.absent);
   const total = inR.length, joined = inR.length - absentL.length, fin = rows.filter(p => stepNo(p.step) >= 5).length;
   const sub = rows.filter(p => p.practice === "제출함").length, posted = rows.filter(p => p.board).length;
@@ -2858,7 +2858,7 @@ function renderAdmin(){
   const pname = p => p.absent ? `<b>${esc(p.name)}</b>` : `<button type="button" class="pname" data-person="${esc(p.app)}" title="이 선생님의 실습 과정 보기">${esc(p.name)}</button>`
     + (p.accts.length > 1 || p.app !== p.name ? ` <span class="anames">${p.accts.map(a => `<button type="button" class="aname" data-person="${esc(a.name)}" title="앱에 넣은 이름 · 눌러서 보기">${esc(a.name)}</button>`).join("")}${p.accts.length > 1 ? ` <span class="pill warn">접속 ${p.accts.length}개</span>` : ""}</span>` : "")
     + (p.check && canEdit() ? ' <span class="pill red">명단 확인 필요</span>' : "");
-  const goBtn = (p, step, t) => `<button class="btn" type="button" data-person="${esc(p.name)}"${step != null ? ` data-pstep="${step}"` : ""}>${t || "과정 하나하나 보기"} →</button>`;
+  const goBtn = (p, step, t, acct) => `<button class="btn" type="button" data-person="${esc(acct || p.app)}"${step != null ? ` data-pstep="${step}"` : ""}>${t || "과정 하나하나 보기"} →</button>`;
   const none = (l, t) => l.length ? `<p class="hint">${t}: ${l.map(p => esc(p.name)).join(", ")}</p>` : "";
   const mt = (t, body) => body ? `<p class="mt">${t}</p><p class="mb">${esc(body)}</p>` : "";
   const TABS = [["status", "진행 현황"], ["design", "설계안 모아 보기"], ["ref", "연수 소감 모아 보기"], ["prac", "수업 실천 모아 보기"]];
@@ -2867,7 +2867,7 @@ function renderAdmin(){
     const has = here.filter(p => p.elems || p.q);
     body = `<div class="card"><div class="card-h"><h2>설계안 모아 보기</h2><span class="hint">확정한 평가 요소와 발문 · 카드를 누르면 그 선생님의 단계별 과정을 볼 수 있어요</span></div>
       <div class="mgrid">${has.map(p => `<article class="mcard"><h3>${pname(p)}</h3><span class="hint">${esc(p.who || "과목 미입력")} · ${bar(p)}</span>
-        ${mt("평가 요소", p.elems)}${mt("발문", p.q)}<div class="nav"><span></span>${goBtn(p, 5, "최종 설계안 보기")}</div></article>`).join("") || '<p class="hint">아직 확정한 설계안이 없어요.</p>'}</div>
+        ${mt("평가 요소", p.elems)}${mt("발문", p.q)}<div class="nav"><span></span>${goBtn(p, 5, "최종 설계안 보기", p.dsApp)}</div></article>`).join("") || '<p class="hint">아직 확정한 설계안이 없어요.</p>'}</div>
       ${none(here.filter(p => !(p.elems || p.q)), "아직 확정한 평가 요소·발문이 없는 선생님")}</div>`;
   } else if (ADM.tab === "ref") {
     const notes = here.flatMap(p => (p.noteList || []).map(n => Object.assign({ name:p.name }, n))).sort((a, b) => (b.t || 0) - (a.t || 0));
@@ -2880,7 +2880,7 @@ function renderAdmin(){
       <div class="mgrid wide">${has.map(p => `<article class="mcard"><h3>${pname(p)} ${pill(p)}${KIND_NAME[p.kind] ? ` <span class="ktag k-${p.kind}">${KIND_NAME[p.kind]}</span>` : ""}</h3><span class="hint">${esc(p.who || "")}${p.pr.when ? " · " + esc(p.pr.when) : ""}</span>
         ${mt("실천한 내용", p.pr.what)}${p.pr.files.length ? `<p class="mt">학생 결과물 (${p.pr.files.length})</p><div class="vfiles">${p.pr.files.map(fileFig).join("")}</div>` : ""}
         ${mt("자기평가", p.pr.self)}${mt("학생 결과물에 대한 자체 피드백", p.pr.fb)}${mt("다음에 바꿀 점", p.pr.next)}
-        <div class="nav"><span></span>${goBtn(p, 8, "실천 기록 화면으로 보기")}</div></article>`).join("") || '<p class="hint">아직 실천 기록이 없어요.</p>'}</div>
+        <div class="nav"><span></span>${goBtn(p, 8, "실천 기록 화면으로 보기", p.prApp)}</div></article>`).join("") || '<p class="hint">아직 실천 기록이 없어요.</p>'}</div>
       ${none(all.filter(p => !p.pr), "아직 실천 기록이 없는 선생님")}</div>`;
   } else {
     const ropt = roster.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join("") + '<option value="__out__">명단 밖으로 두기 (시험용 등)</option>';
@@ -2945,8 +2945,8 @@ function mergeAccts(name, accts){
   const s = accts.slice().sort((x, y) => stepNo(y.step) - stepNo(x.step) || (y.saved || 0) - (x.saved || 0));
   const u = Object.assign({}, ...s.slice().reverse(), { name, accts:s, app:s[0].name });
   const pick = f => s.find(f);
-  const ds = pick(a => a.elems || a.q); if (ds) { u.elems = ds.elems; u.q = ds.q; }
-  const pr = pick(a => a.practice === "제출함") || pick(a => a.practice); if (pr) Object.assign(u, { practice:pr.practice, pr:pr.pr, practiceAt:pr.practiceAt, files:pr.files, kind:pr.kind || u.kind });
+  const ds = pick(a => a.elems || a.q); if (ds) { u.elems = ds.elems; u.q = ds.q; u.dsApp = ds.name; }
+  const pr = pick(a => a.practice === "제출함") || pick(a => a.practice); if (pr) Object.assign(u, { practice:pr.practice, pr:pr.pr, practiceAt:pr.practiceAt, files:pr.files, kind:pr.kind || u.kind, prApp:pr.name });
   const bd = pick(a => a.board); if (bd) Object.assign(u, { board:true, likes:bd.likes, sum:bd.sum });
   u.present = s.some(a => a.present); u.refPresent = s.some(a => a.refPresent);
   u.noteList = s.flatMap(a => a.noteList || []); u.notes = u.noteList.length || s.reduce((n, a) => n + (a.notes || 0), 0);
@@ -3042,7 +3042,7 @@ function closePerson(){
   if (prev) S = prev.S;
   $("appWrap").hidden = true; $("adminWrap").hidden = false; setStatus(`${ROLE_NAME[ADM.data.role] || "강사"} · 진행 현황판`); renderAdmin(); window.scrollTo({ top:prev ? prev.y : 0 });
 }
-const viewBanner = () => { const i = ADM.order.indexOf(VIEW.name), nb = (d, t) => { const n = ADM.order[i + d]; return n ? `<button class="btn" type="button" data-vnav="${esc(n)}">${t}</button>` : ""; };
+const viewBanner = () => { const i = ADM.acc && VIEW.name in ADM.acc ? ADM.acc[VIEW.name] : ADM.order.indexOf(VIEW.name), nb = (d, t) => { const n = ADM.order[i + d]; return n ? `<button class="btn" type="button" data-vnav="${esc(n)}">${t}</button>` : ""; };
   return `<b>${esc(VIEW.name)} 선생님의 실습 과정</b>${VIEW.who ? ` · ${esc(VIEW.who)}` : ""} · 보기 전용이에요. 왼쪽 단계를 눌러 하나씩 살펴보세요. <span class="vnav">${nb(-1, "← 이전 선생님")}${nb(1, "다음 선생님 →")}</span>`; };
 async function openAdmin(){
   const msg = $("lgMsg"); if (!ADM.key) { ADM.key = $("admKey").value.trim(); ADM.code = $("lgCode").value.trim(); }   // 로그인 창에서 열 때는 연수 코드 칸의 반으로
