@@ -378,7 +378,7 @@ ul.files li.vwrap{display:block}
 .clsbar{display:flex;flex-direction:column;gap:8px} .clsbar p{margin:0}
 .lrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line)} .lrow:last-child{border-bottom:0} .lrow .sp{flex:1}
 .lrow select,.lrow input[type=text]{width:auto;min-width:160px} .clsl{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600} .clsl select,.clsl input{width:auto}
-.card.attn{border-color:var(--warn)}
+.card.attn{border-color:var(--warn)} .lmsg{flex-basis:100%;text-align:right;font-size:13px;color:var(--pen)}
 .anames{display:inline-flex;gap:4px;flex-wrap:wrap;vertical-align:middle} .aname{all:unset;cursor:pointer;font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
 .vnav{display:inline-flex;gap:6px;margin-left:4px;vertical-align:middle}
  .ph small{font-weight:400}
@@ -687,7 +687,7 @@ details.more>.card{border:0}
     <p class="disclaim">이 앱의 프롬프트는 연수에서 문항 설계를 연습하기 위한 예시이며, 공식 지침이 아닙니다. AI가 만든 결과물은 교사가 반드시 검토하고 고쳐 쓰세요.</p>
     <div class="login">
       <div class="f"><label for="lgCode">연수 코드</label><input type="text" id="lgCode" autocomplete="off"></div>
-      <div class="f"><label for="lgName">이름(학교)</label><input type="text" id="lgName" maxlength="20" autocomplete="off" placeholder="예: 홍길동(○○고)"></div>
+      <div class="f"><label for="lgName">이름(학교)</label><input type="text" id="lgName" maxlength="20" autocomplete="off" placeholder="예: 홍길동(○○고)"><span class="hint">처음 들어올 때는 <b>이름(학교)</b> 형태로 써 주세요. 예: 홍길동(수도여고)</span></div>
       <div class="f"><label for="lgPin">비밀번호 (숫자 4자리)</label><input type="password" id="lgPin" inputmode="numeric" maxlength="4" autocomplete="off"></div>
     </div>
     <p class="hint" id="lgMsg"></p>
@@ -2923,7 +2923,7 @@ function renderAdmin(){
     const t = e.target.closest("[data-admtab]"); if (t) { ADM.tab = t.dataset.admtab; renderAdmin(); return; }
     const p = e.target.closest("[data-person]"); if (p) { openPerson(p.dataset.person, p.dataset.pstep != null ? +p.dataset.pstep : null); return; }
     const ap = e.target.closest("[data-approve]"); if (ap) { admAct("approve", { who:ap.dataset.approve, ok:ap.dataset.ok === "1" }, ap); return; }
-    const lg = e.target.closest("[data-linkgo]"); if (lg) { const sel = v.querySelector(`[data-linksel="${CSS.escape(lg.dataset.linkgo)}"]`); if (sel && sel.value) admAct("link", { app:lg.dataset.linkgo, to:sel.value }, lg); return; }
+    const lg = e.target.closest("[data-linkgo]"); if (lg) { const sel = v.querySelector(`[data-linksel="${CSS.escape(lg.dataset.linkgo)}"]`); if (sel && sel.value) admAct("link", { app:lg.dataset.linkgo, to:sel.value }, lg); else rowMsg(lg, "명단의 누구인지 먼저 골라 주세요."); return; }
     const ul = e.target.closest("[data-unlink]"); if (ul) { admAct("link", { app:ul.dataset.unlink, to:"" }, ul); return; }
     if (e.target.closest("#admClsSave")) { admAct("classSet", { open:$("admOpen").checked, until:$("admUntil").value }, e.target); return; }
     if (e.target.closest("#admAdd")) { const c = $("newCode").value.trim(); if (!c) { $("clsMsg").textContent = "반 코드를 써 주세요."; return; }
@@ -2965,7 +2965,13 @@ function clsBar(d){
 async function admAct(action, extra, btn){
   if (btn) btn.disabled = true;
   try { ADM.data = await adminCall(action, extra); renderAdmin(); return true; }
-  catch (e) { const m = $("clsMsg"); if (m) m.textContent = e.message; else alert(e.message); if (btn) btn.disabled = false; return false; }
+  catch (e) { if (!rowMsg(btn, "안 됐어요: " + e.message)) { const m = $("clsMsg"); if (m) m.textContent = e.message; else alert(e.message); } if (btn) btn.disabled = false; return false; }
+}
+/* 실패 안내를 누른 단추 바로 옆에 (줄 안의 단추면 그 줄에, 아니면 false) */
+function rowMsg(btn, t){
+  const row = btn && btn.closest(".lrow"); if (!row) return false;
+  let m = row.querySelector(".lmsg"); if (!m) { m = document.createElement("span"); m.className = "lmsg"; m.setAttribute("role", "status"); row.appendChild(m); }
+  m.textContent = t; return true;
 }
 /* 모아 보기의 포스트잇 (연수 소감 단계와 같은 모양) */
 function noteHtml(n){

@@ -283,8 +283,10 @@ function allCodes_(){ const out = COURSE_CODES.slice(); classes_().forEach(c => 
 function validCode_(code){ return !!code && allCodes_().indexOf(code) >= 0; }
 function classOf_(code){ return classes_().filter(c => c.code === code)[0] || { code:code, title:"", open:true, until:"" }; }
 const baseName_ = n => String(n || "").replace(/[(（\[].*$/, "").replace(/\s+/g, "");
+const NAME_RE_ = /^[가-힣]{2,6} ?\(\s*[^()\s][^()]{0,19}\)$/;   // 새 계정 이름: 이름(학교). 이미 있는 계정은 확인하지 않음
 function joinCheck_(code, name, key){
   const c = classOf_(code), today = Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd");
+  if (!NAME_RE_.test(name)) throw new Error("처음 들어올 때는 이름을 '이름(학교)' 형태로 써 주세요. 이름은 한글 2~6자예요. 예: 홍길동(수도여고)");
   if (c.open === false || (c.until && today > c.until)) throw new Error("이 반은 새로 들어오기가 마감되었어요. 전에 쓰던 이름·비밀번호가 맞는지 확인하거나 강사에게 문의해 주세요.");
   const roster = String(PropertiesService.getScriptProperties().getProperty("ROSTER_" + code) || "").split(/\n|,|\t/).map(baseName_).filter(Boolean);
   if (roster.indexOf(baseName_(name)) >= 0) return;
