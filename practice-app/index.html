@@ -373,6 +373,13 @@ details.att .btn{margin-bottom:8px}
 .vfiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .vf{margin:0;border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--bg);display:flex;flex-direction:column;gap:4px;min-width:0}
 .vf img{display:block;width:100%;height:auto;max-height:260px;object-fit:contain;border-radius:4px;cursor:zoom-in;background:#fff}
+.dimgbox{margin:8px 0 12px;padding:10px 12px;border:1.5px dashed #9fb0cc;border-radius:10px;background:#f6f8fc}
+.dimgs{display:flex;gap:10px;flex-wrap:wrap}
+.dimgt{border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff;width:240px;display:flex;flex-direction:column;gap:6px}
+.dimgt .dimg img{max-height:150px}
+.dnone{height:110px;display:grid;place-items:center;color:var(--muted);font-size:13px;background:var(--bg);border-radius:6px}
+.vf.dimg{border:0;background:none;padding:0;margin:8px 0 2px;align-items:center}
+.vf.dimg img{width:auto;max-width:100%;max-height:440px;margin:0 auto;cursor:default}
 .bphotos{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 .bphotos .vf{padding:0;border:0;background:none}
 .bphotos .vf img{aspect-ratio:4/3;max-height:none;object-fit:cover;border-radius:8px}
@@ -763,7 +770,7 @@ const blank = () => ({
   s0:{ level:"고등학교", grade:"", subject:"", subjKey:"", area:"", q:"", picks:[], code:"", std:"", levels:"", context:"" },
   custom:[],
   s1:{ ai:"", final:"", judge:{} },
-  s2:{ type:"논술형", cmode:"AI가 제안", situation:"", data:"", points:"", length:"", ai:"", q:"", d:"", c:"", judge:{}, link:{}, add:[], order:{}, etc:"" },
+  s2:{ type:"논술형", cmode:"AI가 제안", situation:"", data:"", points:"", length:"", ai:"", q:"", d:"", c:"", judge:{}, link:{}, add:[], order:{}, etc:"", dimg:{} },
   s3:{ mode:"분석적", n:"3", ai:"", final:"", judge:{}, add:[], etc:"" },
   s4:{ ai:"", ai2:"", rows:[{},{},{},{},{}], grades:{}, open:false, key:"", final:"", fix:"" },
   s5:{ rows:H5(), mark:true, honest:false, self:true, ai:"", final:"" },
@@ -1135,6 +1142,7 @@ function normalize(st){
   st.s3 = Object.assign(b.s3, st.s3 || {}); if (!st.s3.judge) st.s3.judge = {};
   st.s4 = Object.assign(b.s4, st.s4 || {}); if (!st.s4.grades || typeof st.s4.grades !== "object") st.s4.grades = {};
   st.s8 = Object.assign(b.s8, st.s8 || {});
+  if (!st.s2.dimg || typeof st.s2.dimg !== "object" || Array.isArray(st.s2.dimg)) st.s2.dimg = {};
   st.s7 = Object.assign(b.s7, st.s7 || {}); if (!Array.isArray(st.s7.files)) st.s7.files = [];
   if (st.sample && st.s0.code === "[예시]") { const sm = sample(); st.s0 = sm.s0; }
   return st;
@@ -1506,7 +1514,7 @@ const STEPS = [
     card(1, "문항 설계 정보", `<div class="grid">${radios("문항 유형", "s2.type", ["서술형", "논술형"])}${field("배점", "s2.points", { ph:"예: 10" })}
       ${field("문항에 담고 싶은 것", "s2.situation", { full:true, area:true, rows:3, hint:"<b>구체적으로 쓸수록 문항이 좋아져요.</b> 상황·맥락, 다룰 사례, 자료의 종류·개수, 답안 분량을 적어 보세요. 비워 두면 AI가 방향을 정하고, 다른 방향 아이디어 2개도 함께 줘요", ph:"예: 시청에 낼 제안글 · 우리 지역 도서관 사례 · 제시문 2개(실제 원문 1, 문항용 가상 자료 1) · 900자 내외" })}</div>`) +
     promptCard(2, 2) + aiCard(3, "s2.ai", "AI가 만든 문항 초안을 붙여 넣으세요") + itemCard(4) +
-    card(5, "확정: 내가 고친 문항", `${field("발문", "s2.q", { ex:true, area:true, rows:3, final:true })}${field("자료", "s2.d", { ex:true, area:true, rows:5, final:true })}${field("조건", "s2.c", { ex:true, area:true, rows:4, final:true })}`) },
+    card(5, "확정: 내가 고친 문항", `${field("발문", "s2.q", { ex:true, area:true, rows:3, final:true })}${field("자료", "s2.d", { ex:true, area:true, rows:5, final:true })}<div id="dimgBox">${dimgBox()}</div>${field("조건", "s2.c", { ex:true, area:true, rows:4, final:true })}`) },
   { t:"채점기준 초안", short:"채점기준표 만들기", pk:3, zone:"core", ai:true, after:drawRub, r:() => head("AI 활용 ③", "채점기준표 초안 만들기", "채점 요소, 수준, 배점을 정하고 채점기준 검토 항목으로 다듬습니다.", "채점 요소별 수준 기술문과 부분점수 기준 초안 쓰기", "수준이 겹치거나 빈 곳, 채점자마다 다르게 읽힐 말 고치기") + needLine(3) +
     card(1, "채점 방식", `<div class="grid">${radios("채점 방식", "s3.mode", ["분석적", "총체적"])}${radios("수준 수", "s3.n", ["3", "4", "5"])}</div>
       <p class="hint">분석적 채점은 평가 요소마다 점수를 매겨 합산하고, 총체적 채점은 답안 전체를 한 번에 판단합니다. 구체적인 피드백이 필요하면 분석적 채점이 알맞아요.</p>`) +
@@ -1649,7 +1657,7 @@ function itemBlock(links){
   const q = String(S.s2.q || "").trim(), ds = docData(), cs = docConds();
   if (!q) return dEmpty(2);
   return `<div class="dq"><span class="pno">1.</span><span class="t">${esc(q)}</span>${dtags(links && links.q)}</div>` +
-    ds.map(d => `<div class="pdata">${d.cap ? `<div class="cap">${esc(d.cap)}</div>` : ""}<div class="t">${hasTable(d.text) ? tblHtml(d.text) : esc(d.text)}</div></div>`).join("") +
+    ds.map(d => `<div class="pdata">${d.cap ? `<div class="cap">${esc(d.cap)}</div>` : ""}<div class="t">${hasTable(d.text) ? tblHtml(d.text) : esc(d.text)}</div>${dimgFig(d.cap)}</div>`).join("") +
     (cs.length ? `<div class="dcond"><div class="pcondh">&lt;조건&gt;</div>${cs.map((c, i) => `<div class="dc"><span class="t">· ${esc(c)}</span>${dtags(links && links.c[i])}</div>`).join("")}</div>` : "");
 }
 function teacherDoc(){
@@ -1712,7 +1720,7 @@ function printDoc(){
   setTimeout(() => { if (!matchMedia("print").matches) done(); }, 1000);
 }
 document.addEventListener("change", e => { const v = e.target.dataset && e.target.dataset.docv; if (!v) return;
-  DOCV = v; const d = $("doc"), b = $("btnPrint"); if (d) d.innerHTML = DOCV === "s" ? studentDoc() : teacherDoc(); if (b) b.textContent = DOCV === "s" ? "학생용 문항지 PDF" : "설계안 전체 PDF"; });
+  DOCV = v; const d = $("doc"), b = $("btnPrint"); if (d) { d.innerHTML = DOCV === "s" ? studentDoc() : teacherDoc(); hydrateFiles(d); } if (b) b.textContent = DOCV === "s" ? "학생용 문항지 PDF" : "설계안 전체 PDF"; });
 document.addEventListener("click", e => { if (e.target.closest("[data-print]")) printDoc(); });
 
 /* ----- 그리기 ----- */
@@ -1827,6 +1835,45 @@ function drawJudge(){
       ${j.pick === "edit" ? `<input type="text" class="final" aria-label="${c.n}번 고친 문장" data-jtext="${c.n}" value="${esc(j.text || c.text)}"${PREVIEW ? " readonly" : ""}>` : ""}</div>`;
   }).join("");
 }
+/* ----- 자료 그림: 자료 (가)(나)마다 그림 한 장 (드라이브에 저장, 긴 쪽 1600px로 줄임) ----- */
+const dkey = cap => (String(cap || "").match(/\(([^)]+)\)/) || [])[1] || "_";
+const dimgFig = cap => { const im = (S.s2.dimg || {})[dkey(cap)]; return im && im.id ? `<figure class="vf dimg" data-fid="${esc(im.id)}" data-own="1"><span class="hint">그림 불러오는 중…</span></figure>` : ""; };
+let DIMG_KEY = "";
+function dimgBox(){
+  const ds = docData(), M = S.s2.dimg || {};
+  const tip = `<p class="hint" style="margin:0 0 8px">그래프·지도·사진 자료를 자료 상자 안에 넣어요 (PNG·JPG, 자료마다 한 장). <b>AI는 그림을 볼 수 없어요.</b> 그래프라면 핵심 수치를 위 자료 칸에 글로도 적어 주세요 (예: 강원 58분, 전남 63분). 학생 얼굴·이름이 있는 그림은 올리지 마세요.</p>`;
+  if (!ds.length) return `<div class="dimgbox"><b>자료 그림</b>${tip}<p class="hint" style="margin:0">자료 칸에 (가), (나) 자료를 쓰면 그림을 넣을 수 있어요.</p></div>`;
+  return `<div class="dimgbox"><b>자료 그림</b>${tip}<div class="dimgs">${ds.map(d => { const k = dkey(d.cap), im = M[k];
+    return `<div class="dimgt"><b>${esc(d.cap || "자료")}</b>${im && im.id ? `<figure class="vf dimg" data-fid="${esc(im.id)}" data-own="1"><span class="hint">불러오는 중…</span></figure>` : `<div class="dnone">그림 없음</div>`}
+      ${PREVIEW ? "" : `<div class="lrow">${im && im.id ? `<button class="btn" type="button" data-dimg-add="${esc(k)}">그림 바꾸기</button><button class="btn danger" type="button" data-dimg-del="${esc(k)}">빼기</button>` : `<button class="btn" type="button" data-dimg-add="${esc(k)}">+ 그림 넣기</button>`}</div>`}</div>`; }).join("")}</div>
+    <p class="hint" id="dimgMsg" style="margin:6px 0 0"></p><input type="file" id="dimgIn" accept="image/png,image/jpeg,image/webp" hidden></div>`;
+}
+function drawDimg(){ const b = $("dimgBox"); if (!b) return; b.innerHTML = dimgBox(); hydrateFiles(b); }
+async function dimgUpload(file){
+  const key = DIMG_KEY, msg = t => { const m = $("dimgMsg"); if (m) m.textContent = t; };
+  if (!login || !SERVER_URL) return msg("로그인하면 그림을 넣을 수 있어요.");
+  if (!/^image\/(png|jpeg|webp)$/i.test(file.type)) return msg("PNG, JPG, WEBP 그림만 넣을 수 있어요. 아이폰 사진(HEIC)은 JPG로 바꿔 주세요.");
+  msg("그림을 올리는 중…");
+  try {
+    const url = URL.createObjectURL(file), im = new Image(); im.src = url; await im.decode();
+    const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
+    c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    const png = /png/i.test(file.type), g = c.getContext("2d"); if (!png) { g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); }
+    g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    const mime = png ? "image/png" : "image/jpeg", blob = await new Promise(ok => c.toBlob(ok, mime, 0.9));
+    if (dirty || !S._t) await saveSheet();
+    const j = await api("upload", { file:await fileB64(blob), mime, fname:`자료그림_(${key}).${png ? "png" : "jpg"}` });
+    const old = S.s2.dimg[key]; S.s2.dimg[key] = { id:j.id, name:j.name }; saveLocal(); await saveSheet();
+    if (old && old.id) api("deleteFile", { id:old.id }).catch(() => {});
+    drawDimg(); msg("그림을 넣었어요. 최종 설계안과 PDF에도 보여요.");
+  } catch (e) { msg("그림을 넣지 못했어요: " + e.message); }
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-dimg-add]"); if (a) { if (PREVIEW) return; DIMG_KEY = a.dataset.dimgAdd; const i = $("dimgIn"); if (i) i.click(); return; }
+  const d = e.target.closest("[data-dimg-del]"); if (d) { if (PREVIEW) return; const k = d.dataset.dimgDel, old = S.s2.dimg[k]; delete S.s2.dimg[k];
+    if (old && old.id && login) api("deleteFile", { id:old.id }).catch(() => {}); saveLocal(); saveSheet(); drawDimg(); }
+});
+document.addEventListener("change", e => { if (e.target.id === "dimgIn" && e.target.files[0]) { const f = e.target.files[0]; e.target.value = ""; dimgUpload(f); } });
 /* ----- 수업 실천: 파일 올리기와 자동 가리기 ----- */
 function drawFiles(){
   const ul = $("fileList"); if (!ul) return;
@@ -2701,6 +2748,7 @@ function draw(){
   drawRail();
   $("main").innerHTML = STEPS[S.step].r() + nav();
   if (STEPS[S.step].after) STEPS[S.step].after();
+  if ($("main").querySelector("[data-own]")) hydrateFiles($("main"));
   if (PREVIEW) $("main").querySelectorAll("input:not([data-docv]), textarea, select").forEach(el => { if (el.type === "checkbox" || el.type === "radio" || el.tagName === "SELECT") el.disabled = true; else el.readOnly = true; });
   refresh();
 }
@@ -3037,7 +3085,7 @@ async function pumpFiles(){
   while (FILE_Q.list.length) {
     const el = FILE_Q.list.shift(), id = el.dataset.fid; if (!id) continue;   // 같은 파일이 다른 곳에서 이미 채워짐
     if (!ADM.files[id]) {
-      try { const j = await (el.dataset.bp && !VIEW ? api("boardPhoto", { id }) : adminCall("adminFile", { id })), bin = atob(j.file), u8 = new Uint8Array(bin.length);
+      try { const j = await (VIEW || (!el.dataset.bp && !el.dataset.own) ? adminCall("adminFile", { id }) : el.dataset.bp ? api("boardPhoto", { id }) : api("myFile", { id })), bin = atob(j.file), u8 = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
         ADM.files[id] = { url:URL.createObjectURL(new Blob([u8], { type:j.mime })), mime:j.mime, name:j.name };
       } catch (e) { ADM.files[id] = { err:e.message }; }
@@ -3162,7 +3210,7 @@ document.addEventListener("input", e => {
     t.addEventListener("blur", () => { const d = $("simRaw"); if (d && Object.keys(parseSim(S.s4.ai).ans).length) { d.open = false; d.querySelector("summary").textContent = "붙여 넣은 가상 답안 원문 펼치기"; } }, { once:true });
     touched(); return;
   }
-  if (t.dataset.bind) { set(t.dataset.bind, t.type === "checkbox" ? t.checked : t.value); if (t.dataset.bind === "s1.ai") drawJudge(); if (t.dataset.bind === "s2.ai" || t.dataset.bind === "s1.final") drawItem(); if (t.dataset.bind === "s4.ai2") { S.s4.ai2 = t.value; const pos = t.selectionStart; drawSim(); const next = document.querySelector('[data-bind="s4.ai2"]'); if (next && pos != null) { next.focus({ preventScroll:true }); next.setSelectionRange(pos, pos); } } if (t.dataset.bind === "s3.etc") { const x = $("rubFix"); if (x) x.innerHTML = rubFixBox(rubFixPrompt()); } if (t.dataset.bind === "s2.etc") { const x = $("itemFix"); if (x) x.innerHTML = fixBox(itemFixPrompt()); } if (t.dataset.bind === "s3.ai") drawRub(); }
+  if (t.dataset.bind) { set(t.dataset.bind, t.type === "checkbox" ? t.checked : t.value); if (t.dataset.bind === "s1.ai") drawJudge(); if (t.dataset.bind === "s2.ai" || t.dataset.bind === "s1.final") drawItem(); if (t.dataset.bind === "s4.ai2") { S.s4.ai2 = t.value; const pos = t.selectionStart; drawSim(); const next = document.querySelector('[data-bind="s4.ai2"]'); if (next && pos != null) { next.focus({ preventScroll:true }); next.setSelectionRange(pos, pos); } } if (t.dataset.bind === "s3.etc") { const x = $("rubFix"); if (x) x.innerHTML = rubFixBox(rubFixPrompt()); } if (t.dataset.bind === "s2.etc") { const x = $("itemFix"); if (x) x.innerHTML = fixBox(itemFixPrompt()); } if (t.dataset.bind === "s3.ai") drawRub(); if (t.dataset.bind === "s2.d") drawDimg(); }
   else if (t.dataset.check) S.checks[t.dataset.check] = t.checked;
   else return;
   saveLocal(); refresh();

@@ -167,6 +167,13 @@ function handle_(p){
       const f = userFolder_(code, name).createFile(blob);
       return { ok:true, id:f.getId(), url:f.getUrl(), name:f.getName() };
     }
+    if (p.action === "myFile") {   // 내 폴더에 올린 그림 보기 (자료 그림)
+      let f; try { f = DriveApp.getFileById(String(p.id || "")); } catch (e) { throw new Error("파일을 찾을 수 없어요."); }
+      const mine = userFolder_(code, name).getId(), ps = f.getParents();
+      let ok = false; while (ps.hasNext()) if (ps.next().getId() === mine) ok = true;
+      if (!ok) throw new Error("내가 올린 파일만 볼 수 있어요.");
+      const b = f.getBlob(); return { ok:true, name:f.getName(), mime:b.getContentType(), file:Utilities.base64Encode(b.getBytes()) };
+    }
     if (p.action === "deleteFile") {
       if (idx < 0) throw new Error("저장된 기록이 없어요.");
       let f; try { f = DriveApp.getFileById(String(p.id || "")); } catch (e) { throw new Error("파일을 찾을 수 없어요."); }
@@ -276,7 +283,7 @@ function keepPractice_(old, d){
 
 /* 되살리기 (한 번만, Apps Script 편집기에서 이 함수를 골라 ▷ 실행)
    선생님마다 드라이브 실천 기록 폴더에 남아 있는 파일 가운데 앱 목록에서 빠진 것을 다시 붙임.
-   휴지통의 파일(= 직접 지운 파일), 안내문 이미지, 목록에 이미 있는 것과 이름이 같은 파일은 넣지 않음 */
+   휴지통의 파일(= 직접 지운 파일), 안내문 이미지, 자료 그림, 목록에 이미 있는 것과 이름이 같은 파일은 넣지 않음 */
 function restorePracticeFiles(){
   const rid = PropertiesService.getScriptProperties().getProperty("PRACTICE_FOLDER_ID");
   if (!rid) { Logger.log("실천 기록 폴더가 아직 없어요."); return; }
@@ -295,7 +302,7 @@ function restorePracticeFiles(){
     const ids = {}, names = {}; d.s7.files.forEach(f => { ids[f.id] = 1; names[f.name] = 1; });
     const found = [], fs = it.next().getFiles();
     while (fs.hasNext()) { const f = fs.next(), fn = f.getName();
-      if (f.isTrashed() || ids[f.getId()] || noticeIds[f.getId()] || fn.indexOf("AI활용안내문_") === 0) continue;
+      if (f.isTrashed() || ids[f.getId()] || noticeIds[f.getId()] || fn.indexOf("AI활용안내문_") === 0 || fn.indexOf("자료그림_") === 0) continue;
       found.push({ id:f.getId(), url:f.getUrl(), name:fn, t:f.getDateCreated().getTime() }); }
     found.sort((a, b) => b.t - a.t);   // 같은 이름이 여럿이면 가장 최근 것 하나만
     const add = found.filter(f => !names[f.name] && (names[f.name] = 1)).map(f => ({ id:f.id, url:f.url, name:f.name }));
