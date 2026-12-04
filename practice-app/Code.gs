@@ -106,8 +106,12 @@ function handle_(p){
       return { ok:true, data: json ? JSON.parse(json) : null };
     }
     if (p.action === "save") {
-      const s = p.summary || {};
-      const json = JSON.stringify(p.data || {});
+      const s = p.summary || {}, d = p.data || {};
+      let keep = null;
+      if (idx >= 0) { let old = null; try { const oj = rows[idx].slice(DATA_COL, DATA_COL + 4).join(""); old = oj ? JSON.parse(oj) : null; } catch (e) {}
+        if (old) keep = keepPractice_(old, d); }
+      if (keep) { const n7 = d.s7; if (n7.kind || n7.when || n7.what || n7.self || n7.fb || n7.next || n7.files.length) s.practice = n7; }
+      const json = JSON.stringify(d);
       if (json.length > CHUNK * 4) throw new Error("붙여 넣은 AI 결과가 너무 길어요. AI 결과 칸의 내용을 줄인 뒤 다시 저장해 주세요.");
       const cut = t => String(t || "").slice(0, CELL_MAX);
       const row = [new Date(), code, name, cut(s.who), cut(s.step), cut(s.checks), cut(s.elems), cut(s.q), cut(s.d), cut(s.c),
@@ -116,7 +120,7 @@ function handle_(p){
       if (idx >= 0) sh.getRange(idx + 1, 1, 1, row.length).setValues([row]);
       else sh.appendRow(row);
       if (s.practice) savePractice_(code, name, s.who, s.practice);
-      return { ok:true };
+      return keep ? { ok:true, keep:{ s7:d.s7, posted:(d.s8 && d.s8.posted) || 0 } } : { ok:true };
     }
     if (p.action === "boardPost") {
       if (idx < 0) throw new Error("먼저 설계안을 한 번 저장해 주세요.");
@@ -246,6 +250,65 @@ function userFolder_(code, name){
   if (!root) { root = DriveApp.createFolder(FOLDER_NAME); props.setProperty("PRACTICE_FOLDER_ID", root.getId()); }
   const sub = code + "_" + name, it = root.getFoldersByName(sub);
   return it.hasNext() ? it.next() : root.createFolder(sub);
+}
+
+/* 덮어쓰기 막기: 다른 기기·오래 열어 둔 창이 예전 내용으로 저장해도 서버에만 있는 실천 기록을 지움 없이 합침.
+   - 파일: 서버 목록에 있는데 새 목록에 없으면, 드라이브 휴지통에 없는(= [지우기]로 지우지 않은) 파일은 다시 붙임
+   - 실천 기록 글 칸: 새 내용이 비어 있고 서버에 글이 있으면 서버 글을 남김
+   - 제출함, 게시판에 올렸음 표시: 한 번 켜지면 유지
+   바뀐 것이 있으면 true (화면에 알려 줌) */
+function keepPractice_(old, d){
+  const o7 = old.s7 || {}, n7 = d.s7 = (d.s7 && typeof d.s7 === "object") ? d.s7 : {};
+  if (!Array.isArray(n7.files)) n7.files = [];
+  let changed = false;
+  ["kind", "when", "what", "self", "fb", "next"].forEach(k => { if (!String(n7[k] || "").trim() && String(o7[k] || "").trim()) { n7[k] = o7[k]; changed = true; } });
+  if (o7.done && !n7.done) { n7.done = true; changed = true; }
+  const have = {}; n7.files.forEach(f => { if (f && f.id) have[f.id] = 1; });
+  (Array.isArray(o7.files) ? o7.files : []).forEach(f => {
+    if (!f || !f.id || have[f.id]) return;
+    let alive = false; try { alive = !DriveApp.getFileById(f.id).isTrashed(); } catch (e) {}
+    if (alive) { n7.files.push(f); have[f.id] = 1; changed = true; }
+  });
+  const op = old.s8 && old.s8.posted;
+  if (op && !(d.s8 && d.s8.posted)) { d.s8 = (d.s8 && typeof d.s8 === "object") ? d.s8 : {}; d.s8.posted = op; changed = true; }
+  return changed;
+}
+
+/* 되살리기 (한 번만, Apps Script 편집기에서 이 함수를 골라 ▷ 실행)
+   선생님마다 드라이브 실천 기록 폴더에 남아 있는 파일 가운데 앱 목록에서 빠진 것을 다시 붙임.
+   휴지통의 파일(= 직접 지운 파일), 안내문 이미지, 목록에 이미 있는 것과 이름이 같은 파일은 넣지 않음 */
+function restorePracticeFiles(){
+  const rid = PropertiesService.getScriptProperties().getProperty("PRACTICE_FOLDER_ID");
+  if (!rid) { Logger.log("실천 기록 폴더가 아직 없어요."); return; }
+  const lock = LockService.getScriptLock(); lock.waitLock(30000);   // 선생님들 저장과 겹치지 않게
+  try {
+  const root = DriveApp.getFolderById(rid), sh = sheet_(), rows = sh.getDataRange().getValues();
+  const nsh = book_().getSheetByName(NOTICE_SHEET), noticeIds = {};
+  if (nsh) nsh.getDataRange().getValues().slice(1).forEach(r => noticeIds[String(r[4])] = 1);
+  let total = 0;
+  for (let i = 1; i < rows.length; i++) {
+    const code = String(rows[i][1]), name = String(rows[i][2]), it = root.getFoldersByName(code + "_" + name);
+    if (!it.hasNext()) continue;
+    let d = null; try { const j = rows[i].slice(DATA_COL, DATA_COL + 4).join(""); d = j ? JSON.parse(j) : null; } catch (e) { Logger.log(name + ": 저장 내용을 읽지 못해 건너뜀"); continue; }
+    if (!d) continue;
+    d.s7 = (d.s7 && typeof d.s7 === "object") ? d.s7 : {}; if (!Array.isArray(d.s7.files)) d.s7.files = [];
+    const ids = {}, names = {}; d.s7.files.forEach(f => { ids[f.id] = 1; names[f.name] = 1; });
+    const found = [], fs = it.next().getFiles();
+    while (fs.hasNext()) { const f = fs.next(), fn = f.getName();
+      if (f.isTrashed() || ids[f.getId()] || noticeIds[f.getId()] || fn.indexOf("AI활용안내문_") === 0) continue;
+      found.push({ id:f.getId(), url:f.getUrl(), name:fn, t:f.getDateCreated().getTime() }); }
+    found.sort((a, b) => b.t - a.t);   // 같은 이름이 여럿이면 가장 최근 것 하나만
+    const add = found.filter(f => !names[f.name] && (names[f.name] = 1)).map(f => ({ id:f.id, url:f.url, name:f.name }));
+    if (!add.length) continue;
+    d.s7.files = d.s7.files.concat(add);
+    const json = JSON.stringify(d);
+    if (json.length > CHUNK * 4) { Logger.log(name + ": 저장 내용이 너무 길어 건너뜀"); continue; }
+    sh.getRange(i + 1, DATA_COL + 1, 1, 4).setValues([[0, 1, 2, 3].map(k => json.slice(k * CHUNK, (k + 1) * CHUNK))]);
+    savePractice_(code, name, String(rows[i][3]), d.s7);
+    total += add.length; Logger.log(name + " (" + code + "): " + add.map(f => f.name).join(", ") + " 되살림");
+  }
+  Logger.log(total ? "모두 " + total + "개 되살렸어요." : "되살릴 파일이 없어요.");
+  } finally { lock.releaseLock(); }
 }
 
 /* ===== 수업 실천 공유 게시판 ===== */

@@ -2787,9 +2787,19 @@ async function saveSheet(){
   if (!login || !SERVER_URL) return;
   clearTimeout(saveTimer); setStatus("저장하는 중…");
   const data = JSON.parse(JSON.stringify(S)); data.s6.ans = "";   // 학생 답안은 시트에 보내지 않음
-  try { await api("save", { data, summary:sheetSummary() }); dirty = false;
+  try { const j = await api("save", { data, summary:sheetSummary() }); dirty = false; if (j.keep) keepFromServer(j.keep);
     setStatus(`${login.name} · 저장됨 ${new Date().toLocaleTimeString("ko-KR", { hour:"2-digit", minute:"2-digit" })}`, "ok");
   } catch(e){ setStatus("저장 실패: " + e.message + " (잠시 뒤 다시 저장돼요)", "err"); }
+}
+/* 서버가 지키고 돌려준 실천 기록(다른 기기에서 올린 파일 등)을 이 화면에도 합침. 지금 쓰고 있는 칸은 건드리지 않음 */
+function keepFromServer(k){
+  const k7 = k.s7 || {}, have = new Set(S.s7.files.map(f => f.id));
+  (k7.files || []).forEach(f => { if (f && f.id && !have.has(f.id)) { S.s7.files.push(f); have.add(f.id); } });
+  ["kind", "when", "what", "self", "fb", "next"].forEach(x => { if (!String(S.s7[x] || "").trim() && k7[x]) S.s7[x] = k7[x]; });
+  if (k7.done) S.s7.done = true; if (k.posted && !S.s8.posted) S.s8.posted = k.posted;
+  saveLocal();
+  const ae = document.activeElement, typing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && $("main").contains(ae);
+  if (!PREVIEW && (S.step === 8 || S.step === 9) && !typing) draw();
 }
 function syncUI(){
   $("btnSave").hidden = !login;
