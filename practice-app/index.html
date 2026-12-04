@@ -378,7 +378,7 @@ ul.files li.vwrap{display:block}
 .clsbar{display:flex;flex-direction:column;gap:8px} .clsbar p{margin:0}
 .lrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line)} .lrow:last-child{border-bottom:0} .lrow .sp{flex:1}
 .lrow select,.lrow input[type=text]{width:auto;min-width:160px} .clsl{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600} .clsl select,.clsl input{width:auto}
-.card.attn{border-color:var(--warn)} .lmsg{flex-basis:100%;text-align:right;font-size:13px;color:var(--pen)}
+.card.attn{border-color:var(--warn)} .kpw{font-family:ui-monospace,monospace;font-weight:700;letter-spacing:.5px} .lmsg{flex-basis:100%;text-align:right;font-size:13px;color:var(--pen)}
 .anames{display:inline-flex;gap:4px;flex-wrap:wrap;vertical-align:middle} .aname{all:unset;cursor:pointer;font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
 .vnav{display:inline-flex;gap:6px;margin-left:4px;vertical-align:middle}
  .ph small{font-weight:400}
@@ -2928,6 +2928,7 @@ function renderAdmin(){
     const ul = e.target.closest("[data-unlink]"); if (ul) { admAct("link", { app:ul.dataset.unlink, to:"" }, ul); return; }
     const sk = e.target.closest("[data-setkey]"); if (sk) { const r = sk.dataset.setkey, pw = $("kw_" + r).value.trim(); if (pw.length < 4) { rowMsg(sk, "4자 이상으로 정해 주세요."); return; }
       admAct("setKeys", { role:r, pw }, sk).then(ok => { if (ok) alert(`${r === "staff" ? "공동 강사" : "장학사"} 비밀번호를 정했어요.\n반 코드: ${ADM.code}\n비밀번호: ${pw}\n\n이 두 가지를 알려 드리면 돼요.`); }); return; }
+    const sp = e.target.closest("[data-showpw]"); if (sp) { const w = sp.previousElementSibling, on = sp.textContent === "보기"; w.textContent = on ? w.dataset.pw : "●●●●"; sp.textContent = on ? "가리기" : "보기"; return; }
     const dk = e.target.closest("[data-delkey]"); if (dk) { if (confirm("이 비밀번호를 없앨까요? 이 비밀번호로는 더 이상 현황판에 못 들어와요.")) admAct("setKeys", { role:dk.dataset.delkey, pw:"" }, dk); return; }
     if (e.target.closest("#admClsSave")) { admAct("classSet", { open:$("admOpen").checked, until:$("admUntil").value }, e.target); return; }
     if (e.target.closest("#admAdd")) { const c = $("newCode").value.trim(); if (!c) { $("clsMsg").textContent = "반 코드를 써 주세요."; return; }
@@ -2972,7 +2973,7 @@ function clsBar(d){
 }
 /* 공동 강사·장학사 비밀번호 (이 반만, 주강사만 정함) */
 function keysCard(d){
-  const k = d.keys || {}, row = (r, t, can) => `<div class="lrow"><b>${t}</b><span class="hint">${can}</span>${k[r] ? '<span class="pill ok">정해 둠</span>' : '<span class="pill gray">없음</span>'}<span class="sp"></span>
+  const k = d.keys || {}, row = (r, t, can) => `<div class="lrow"><b>${t}</b><span class="hint">${can}</span>${k[r] ? '<span class="pill ok">정해 둠</span>' : '<span class="pill gray">없음</span>'}${k[r + "Pw"] ? `<span class="kpw" data-pw="${esc(k[r + "Pw"])}">●●●●</span><button class="linkbtn" type="button" data-showpw>보기</button>` : k[r] ? '<span class="hint">예전에 정한 비밀번호라 보여 줄 수 없어요. 다시 정하면 여기 보여요.</span>' : ""}<span class="sp"></span>
     <input type="text" id="kw_${r}" placeholder="${k[r] ? "새 비밀번호로 바꾸기" : "비밀번호 정하기"} (4~30자)" maxlength="30" autocomplete="off"><button class="btn primary" type="button" data-setkey="${r}">저장</button>${k[r] ? `<button class="btn" type="button" data-delkey="${r}">없애기</button>` : ""}</div>`;
   return `<div class="card"><div class="card-h"><h2>현황판 비밀번호 (이 반)</h2><span class="hint">반마다 따로예요. 로그인 창 연수 코드에 <b>${esc(d.code)}</b>를 넣고 이 비밀번호로 현황판을 열어요. 바꾸면 예전 비밀번호로는 못 들어와요.</span></div>
     ${row("staff", "공동 강사", "보기 + 승인·명단·연결")}${row("view", "장학사", "보기만")}</div>`;

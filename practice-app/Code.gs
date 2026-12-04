@@ -9,7 +9,7 @@
  * - 강사용 진행 현황판: 스크립트 속성(프로젝트 설정 > 스크립트 속성)에 ADMIN_KEY를 넣으면 그 비밀번호로 들어감
  * - 현황판에서 이름을 누르면 그 선생님의 실습 과정을 보기 전용으로 열고(adminPerson), 실천 기록에 올린 파일도 강사 비밀번호로 봄(adminFile)
  * - 새 가입: 명단에 있는 이름은 바로, 없으면 강사 승인. 반별 새 가입 마감·반 추가는 현황판에서 (이미 있는 계정과 시트 데이터는 그대로)
- * - 현황판 역할: 주강사(ADMIN_KEY) / 공동 강사(승인·명단·연결) / 장학사(보기만). 공동 강사·장학사 비밀번호는 반마다, 주강사가 현황판에서 정함(KEYS_코드, 해시로 저장)
+ * - 현황판 역할: 주강사(ADMIN_KEY) / 공동 강사(승인·명단·연결) / 장학사(보기만). 공동 강사·장학사 비밀번호는 반마다, 주강사가 현황판에서 정하고 다시 볼 수 있음(KEYS_코드)
  * - 코드를 바꾼 뒤에는 [배포 > 배포 관리 > 연필 > 버전: 새 버전 > 배포] (주소는 그대로)
  */
 
@@ -318,7 +318,7 @@ function admin_(p){
     if (r !== "staff" && r !== "view") throw new Error("알 수 없는 역할이에요.");
     if (pw && (pw.length < 4 || pw.length > 30)) throw new Error("비밀번호는 4~30자로 정해 주세요.");
     if (pw && pw === real) throw new Error("주강사 비밀번호와 다르게 정해 주세요.");
-    if (pw) keys[r] = hash_(code + "|" + r + "|" + pw); else delete keys[r];
+    if (pw) { keys[r] = hash_(code + "|" + r + "|" + pw); keys[r + "Pw"] = pw; } else { delete keys[r]; delete keys[r + "Pw"]; }   // 주강사가 나중에 다시 볼 수 있게 글자도 둠 (주강사에게만 보냄)
     props.setProperty("KEYS_" + code, JSON.stringify(keys));
   }
   if (p.action === "addClass") {
@@ -366,7 +366,7 @@ function admin_(p){
     o.board = true; o.present = String(r[9]) === "예"; o.likes = likes.length; o.sum = String(r[4]); if (!o.kind) o.kind = KIND_OF_(r[12]); });
   const pend = jget_("PENDING_" + code, {});
   const mine = role === "main" ? allCodes_() : [code];
-  return { ok:true, code:code, role:role, keys:role === "main" ? { staff:!!keys.staff, view:!!keys.view } : null, people:Object.keys(people).map(k => people[k]), roster:props.getProperty("ROSTER_" + code) || "",
+  return { ok:true, code:code, role:role, keys:role === "main" ? { staff:!!keys.staff, view:!!keys.view, staffPw:keys.staffPw || "", viewPw:keys.viewPw || "" } : null, people:Object.keys(people).map(k => people[k]), roster:props.getProperty("ROSTER_" + code) || "",
     map:jget_("MAP_" + code, {}), pending:Object.keys(pend).map(n => ({ name:n, t:pend[n].t })), cls:classOf_(code),
     classes:mine.map(c => ({ code:c, title:(classOf_(c).title || "") })) };
 }
