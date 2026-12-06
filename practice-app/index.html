@@ -2194,6 +2194,7 @@ function itemFixPrompt(){
     else if (j.text != null && j.text !== p.text) out.push(`· ${p.label} 고침 → "${j.text}" (교사가 고친 문장을 그대로 쓰세요)`); });
   const etc = String(S.s2.etc || "").trim();
   AP.filter(p => p.text.trim()).forEach(p => out.push(`· ${p.label} 추가: "${p.text.trim()}" (내용이면 다듬어 넣고, 필요한 것을 설명한 말이면 그에 맞게 만들어 넣으세요)`));
+  AP.filter(p => p.kind === "d" && !p.text.trim() && (S.s2.pimg || {})[p.key]).forEach(p => out.push(`· ${p.label} 추가: 교사가 넣은 그림 자료 (글 없음. 이 자리에 '${p.label}' 머리말만 두고 내용은 비워 두세요)`));
   const OP = orderedParts(it);
   if (OP.moved.d) out.push(`· 자료 순서를 ${OP.ds.map(p => p.label.replace("자료 ", "")).join(", ")} 순서로 바꿈 (발문·조건 속 자료 기호도 새 순서에 맞게 고쳐 주세요)`);
   if (OP.moved.c) out.push(`· 조건 순서를 ${OP.cs.map(p => p.label).join(", ")} 순서로 바꿈`);
@@ -2304,11 +2305,12 @@ function itemClick(e){
   drawItem(); touched(); return true;
 }
 function applyItem(){
-  const it = parseItem(S.s2.ai), J = S.s2.judge || {}, OP = orderedParts(it), keep = p => { if (p.added) return p.text.trim() || null; const j = J[p.key] || {}; return j.drop ? null : j.text != null ? j.text : p.text; };
+  // 더한 자료에 글 없이 그림만 넣었으면 빈 자료로 버리지 않고 그림 자료로 남김
+  const it = parseItem(S.s2.ai), J = S.s2.judge || {}, OP = orderedParts(it), keep = p => { if (p.added) return p.text.trim() || ((S.s2.pimg || {})[p.key] ? "" : null); const j = J[p.key] || {}; return j.drop ? null : j.text != null ? j.text : p.text; };
   S.s2.q = keep(OP.q) || it.q;
   const ds = OP.ds.map(keep).filter(x => x != null);
   applyPimg(OP.ds, keep);
-  S.s2.d = ds.length ? ds.map((t, i) => "(" + "가나다라마바사아자차"[i] + ") " + t).join("\n\n") : it.noData ? (S.s2.d || "자료를 따로 제시하지 않음 (학생이 조사한 자료 활용)") : "자료를 따로 제시하지 않음";
+  S.s2.d = ds.length ? ds.map((t, i) => ("(" + "가나다라마바사아자차"[i] + ") " + t).trimEnd()).join("\n\n") : it.noData ? (S.s2.d || "자료를 따로 제시하지 않음 (학생이 조사한 자료 활용)") : "자료를 따로 제시하지 않음";
   const cs = renumConds(OP.cs.map(keep).filter(x => x != null).map(x => x.trim())); S.s2.c = cs.length ? cs.map(x => "· " + x).join("\n") : "없음";
   touched(); draw(); const f = $("f_s2_q"); if (f) f.scrollIntoView({ block:"center" });
 }
