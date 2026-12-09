@@ -1577,9 +1577,7 @@ const STEPS = [
       </div>
       <div class="nav"><span class="hint" id="postMsg">${S.s8.posted ? "게시판에 올렸어요. 고치면 다시 올리기를 누르세요." : "아직 올리지 않았어요."}</span><button class="btn primary" type="button" data-board-post>${S.s8.posted ? "고친 내용 다시 올리기" : "게시판에 올리기"}</button></div>`) +
     `<section class="card"><div class="card-h"><h2>모두의 카드</h2><span class="sp"></span>
-      <div class="seg" role="radiogroup" aria-label="학교급 거르기">${[["", "전체"], ["중", "중학교"], ["고", "고등학교"]].map(([k, t]) => `<label><input type="radio" name="bf" data-bfilter="${k}"${(BD.filter || "") === k ? " checked" : ""}>${t}</label>`).join("")}</div>
-      <div class="seg" role="radiogroup" aria-label="실천 갈래 거르기">${[["", "모든 갈래"], ...KIND_LIST].map(([k, t]) => `<label><input type="radio" name="bk" data-bkind="${k}"${(BD.kind || "") === k ? " checked" : ""}>${t}</label>`).join("")}</div>
-      <div class="seg" role="radiogroup" aria-label="정렬">${[["new", "최신순"], ["like", "좋아요순"]].map(([k, t]) => `<label><input type="radio" name="bs" data-bsort="${k}"${(BD.sort || "new") === k ? " checked" : ""}>${t}</label>`).join("")}</div>
+      ${boardFilters()}
       <button class="btn" type="button" data-board-refresh>새로 고침</button></div>
       <div id="boardList" class="board"></div></section>` }
 ];
@@ -2697,41 +2695,59 @@ const SAMPLE_CARDS = [
   { name:"(예시) 김○○", kind:"design", who:"고등학교 1학년 통합사회2", sum:"정책 제안서 쓰기 전에 채점기준표로 자기 점검하게 함", good:"채점기준을 먼저 보여 주니 학생들이 무엇을 써야 할지 분명히 알았다.", worry:"AI 활용 표시를 빠뜨린 학생이 많았는데, 어떻게 습관을 들이면 좋을까요?", notice:"", rubric:"", likes:5, liked:false, comments:[{ id:"a", name:"(예시) 이○○", type:"q", text:"채점기준표는 몇 차시에 공개하셨어요?" }, { id:"b", name:"(예시) 박○○", type:"me", text:"다음 주 국어 논설문 쓰기에서 저도 해 볼게요!" }], t:2 },
   { name:"(예시) 최○○", kind:"feedback", who:"중학교 2학년 도덕", sum:"AI 허용 범위를 단계별로 안내한 뒤 주장하는 글쓰기", good:"자료 조사 단계에만 AI를 열어 두니 해석 칸은 학생들이 스스로 썼다.", worry:"집중 모드 없이도 다른 기기 사용을 줄일 방법이 있을까요?", notice:"", rubric:"", likes:3, liked:false, comments:[], t:1 }
 ];
+const boardFilters = () => `<div class="seg" role="radiogroup" aria-label="학교급 거르기">${[["", "전체"], ["중", "중학교"], ["고", "고등학교"]].map(([k, t]) => `<label><input type="radio" name="bf" data-bfilter="${k}"${(BD.filter || "") === k ? " checked" : ""}>${t}</label>`).join("")}</div>
+      <div class="seg" role="radiogroup" aria-label="실천 갈래 거르기">${[["", "모든 갈래"], ...KIND_LIST].map(([k, t]) => `<label><input type="radio" name="bk" data-bkind="${k}"${(BD.kind || "") === k ? " checked" : ""}>${t}</label>`).join("")}</div>
+      <div class="seg" role="radiogroup" aria-label="정렬">${[["new", "최신순"], ["like", "좋아요순"]].map(([k, t]) => `<label><input type="radio" name="bs" data-bsort="${k}"${(BD.sort || "new") === k ? " checked" : ""}>${t}</label>`).join("")}</div>`;
+/* 현황판(강사·장학사)에서 보는 중인지: 게시판은 보기 전용, 사진은 현황판 비밀번호로 받음 */
+const inAdmin = () => !!(ADM.data && $("adminWrap") && !$("adminWrap").hidden);
 function boardCardHtml(c, i){
+  const ro = PREVIEW || inAdmin(), adm = VIEW || inAdmin();
   const lv = /^중학교/.test(c.who) ? "중" : /^고등학교/.test(c.who) ? "고" : "";
   return `<article class="bcard">
-    <div class="bhead"><span class="lvtag">${lv || "·"}</span><b>${esc(c.who) || "과목 미입력"}</b>${KIND_NAME[c.kind] ? `<span class="ktag k-${c.kind}">${KIND_NAME[c.kind]}</span>` : ""}<span class="hint">${esc(c.name)}</span></div>
+    <div class="bhead"><span class="lvtag">${lv || "·"}</span><b>${esc(c.who) || "과목 미입력"}</b>${KIND_NAME[c.kind] ? `<span class="ktag k-${c.kind}">${KIND_NAME[c.kind]}</span>` : ""}<span class="hint">${esc(c.name)}</span>${VIEW && c.name === VIEW.name ? '<span class="pill ok">이 선생님 카드</span>' : ""}${adm && c.present ? '<span class="pill warn">나눔회 발표해도 좋아요</span>' : ""}</div>
     <p class="bsum">${esc(c.sum) || '<span class="hint">한 줄 요약 없음</span>'}</p>
     ${(c.photos || []).length ? `<div class="bphotos">${c.photos.map(id => `<figure class="vf" data-fid="${esc(id)}" data-bp="1"><span class="hint">사진 불러오는 중…</span></figure>`).join("")}</div>` : ""}
     ${c.good ? `<p><span class="bl ok">잘 된 점</span>${esc(c.good)}</p>` : ""}
     ${c.worry ? `<p><span class="bl warn">고민</span>${esc(c.worry)}</p>` : ""}
     ${c.notice ? `<details class="att"><summary>붙인 AI 활용 안내문</summary><pre>${esc(c.notice)}</pre><button class="btn" type="button" data-take="${i}" data-kind="notice">가져가기 (복사)</button></details>` : ""}
     ${c.rubric ? `<details class="att"><summary>붙인 채점기준</summary><pre>${esc(c.rubric)}</pre><button class="btn" type="button" data-take="${i}" data-kind="rubric">가져가기 (복사)</button></details>` : ""}
-    <div class="bact"><button class="btn like${c.liked ? " on" : ""}" type="button" data-like="${esc(c.name)}"${c.mine || PREVIEW ? " disabled" : ""} aria-pressed="${c.liked}">♥ 좋아요 ${c.likes || 0}</button><span class="hint">댓글 ${c.comments.length}</span></div>
+    <div class="bact"><button class="btn like${c.liked ? " on" : ""}" type="button" data-like="${esc(c.name)}"${c.mine || ro ? " disabled" : ""} aria-pressed="${c.liked}">♥ 좋아요 ${c.likes || 0}</button><span class="hint">댓글 ${c.comments.length}</span></div>
     <ul class="cmts">${c.comments.map(m => `<li><span class="ctype">${m.type === "me" ? "🙌 나도 해 볼래요" : "💬 질문"}</span> ${esc(m.text)} <span class="hint">— ${esc(m.name)}</span>${login && m.name === login.name ? ` <button class="linkbtn" type="button" data-cdel="${esc(c.name)}" data-cid="${esc(m.id)}">지우기</button>` : ""}</li>`).join("")}</ul>
-    ${PREVIEW ? "" : `<div class="cform"><select aria-label="댓글 종류" data-ctype="${i}"><option value="q">💬 질문</option><option value="me">🙌 나도 해 볼래요</option></select><input type="text" maxlength="500" aria-label="댓글" placeholder="댓글 쓰기" data-ctext="${i}"><button class="btn" type="button" data-csend="${esc(c.name)}" data-ci="${i}">남기기</button></div>`}
+    ${ro ? "" : `<div class="cform"><select aria-label="댓글 종류" data-ctype="${i}"><option value="q">💬 질문</option><option value="me">🙌 나도 해 볼래요</option></select><input type="text" maxlength="500" aria-label="댓글" placeholder="댓글 쓰기" data-ctext="${i}"><button class="btn" type="button" data-csend="${esc(c.name)}" data-ci="${i}">남기기</button></div>`}
   </article>`;
 }
 function drawBoard(force){
   if (!S.s8.sum && !S.s8.good && !S.s8.worry && !PREVIEW) { S.s8.sum = firstSent(S.s7.what); S.s8.good = firstSent(S.s7.self); S.s8.worry = firstSent(S.s7.next || S.s7.fb);
     ["s8.sum", "s8.good", "s8.worry"].forEach(k => { const el = document.querySelector(`[data-bind="${k}"]`); if (el) el.value = get(k); }); }
   const box = $("boardList"); if (!box) return;
-  if (PREVIEW) { BD.cards = VIEW ? (VIEW.card ? [VIEW.card] : []) : SAMPLE_CARDS; }
+  if (VIEW) {   // 현황판에서 연 선생님: 그 반 게시판 전체 (이 선생님 카드를 맨 앞에)
+    if (BD.src !== "admin:" + ADM.code || !BD.cards || force || Date.now() - BD.at > 30000) { loadAdminBoard(); if (!BD.cards || BD.src !== "admin:" + ADM.code) return; }
+  }
+  else if (PREVIEW) { BD.cards = SAMPLE_CARDS; BD.src = "sample"; }
   else if (!login) { box.innerHTML = `<p class="hint">로그인하면 게시판을 볼 수 있어요.</p>`; return; }
-  else if (!BD.cards || force || Date.now() - BD.at > 30000) {
-    if (!BD.cards) box.innerHTML = `<p class="hint">불러오는 중…</p>`;
-    api("boardList").then(j => { BD.cards = j.cards; BD.at = Date.now(); renderBoard(); }).catch(e => { box.innerHTML = `<p class="hint">게시판을 불러오지 못했어요: ${esc(e.message)}</p>`; });
+  else if (!BD.cards || BD.src !== "me" || force || Date.now() - BD.at > 30000) {
+    if (!BD.cards || BD.src !== "me") { BD.cards = null; box.innerHTML = `<p class="hint">불러오는 중…</p>`; }
+    api("boardList").then(j => { BD.cards = j.cards; BD.src = "me"; BD.at = Date.now(); renderBoard(); }).catch(e => { box.innerHTML = `<p class="hint">게시판을 불러오지 못했어요: ${esc(e.message)}</p>`; });
     if (!BD.cards) return;
   }
   renderBoard();
 }
+/* 강사·공동 강사·장학사: 현황판 비밀번호로 그 반 게시판 전체를 받음 */
+function loadAdminBoard(){
+  const src = "admin:" + ADM.code, box = boardBox();
+  if (box && (!BD.cards || BD.src !== src)) { BD.cards = null; box.innerHTML = `<p class="hint">불러오는 중…</p>`; }
+  adminCall("adminBoard").then(j => { BD.cards = j.cards; BD.src = src; BD.at = Date.now(); renderBoard(); })
+    .catch(e => { const b = boardBox(); if (b) b.innerHTML = `<p class="hint">게시판을 불러오지 못했어요: ${esc(e.message)}</p>`; });
+}
+const boardBox = () => (inAdmin() && $("admBoard")) || $("boardList");
 function renderBoard(){
-  const box = $("boardList"); if (!box || !BD.cards) return;
+  const box = boardBox(); if (!box || !BD.cards) return;
   let cs = BD.cards.map((c, i) => Object.assign({ i }, c));
   if (BD.filter) cs = cs.filter(c => (BD.filter === "중" ? /^중학교/ : /^고등학교/).test(c.who));
   if (BD.kind) cs = cs.filter(c => c.kind === BD.kind);
-  cs.sort((a, b) => BD.sort === "like" ? (b.likes - a.likes) || (b.t - a.t) : b.t - a.t);
-  box.innerHTML = cs.length ? cs.map(c => boardCardHtml(c, c.i)).join("") : `<p class="hint">아직 올라온 카드가 없어요. 첫 카드를 올려 보세요.</p>`;
+  cs.sort((a, b) => (VIEW ? (b.name === VIEW.name) - (a.name === VIEW.name) : 0) || (BD.sort === "like" ? (b.likes - a.likes) || (b.t - a.t) : b.t - a.t));
+  box.innerHTML = cs.length ? cs.map(c => boardCardHtml(c, c.i)).join("")
+    : `<p class="hint">${BD.cards.length ? "고른 조건에 맞는 카드가 없어요." : VIEW || inAdmin() ? "아직 이 반 게시판에 올라온 카드가 없어요." : "아직 올라온 카드가 없어요. 첫 카드를 올려 보세요."}</p>`;
   hydrateFiles(box); syncPosted();
 }
 /* '올렸어요' 표시를 실제 게시판 카드에 맞춤 (예전 기기 저장으로 표시만 꺼진 경우, 보기 모드) */
@@ -2768,7 +2784,7 @@ function draw(){
   $("main").innerHTML = STEPS[S.step].r() + nav();
   if (STEPS[S.step].after) STEPS[S.step].after();
   if ($("main").querySelector("[data-own]")) hydrateFiles($("main"));
-  if (PREVIEW) $("main").querySelectorAll("input:not([data-docv]), textarea, select").forEach(el => { if (el.type === "checkbox" || el.type === "radio" || el.tagName === "SELECT") el.disabled = true; else el.readOnly = true; });
+  if (PREVIEW) $("main").querySelectorAll("input:not([data-docv]):not([data-bfilter]):not([data-bkind]):not([data-bsort]), textarea, select").forEach(el => { if (el.type === "checkbox" || el.type === "radio" || el.tagName === "SELECT") el.disabled = true; else el.readOnly = true; });
   refresh();
 }
 function refresh(){
@@ -2958,7 +2974,7 @@ function renderAdmin(){
   const goBtn = (p, step, t, acct) => `<button class="btn" type="button" data-person="${esc(acct || p.app)}"${step != null ? ` data-pstep="${step}"` : ""}>${t || "과정 하나하나 보기"} →</button>`;
   const none = (l, t) => l.length ? `<p class="hint">${t}: ${l.map(p => esc(p.name)).join(", ")}</p>` : "";
   const mt = (t, body) => body ? `<p class="mt">${t}</p><p class="mb">${esc(body)}</p>` : "";
-  const TABS = [["status", "진행 현황"], ["design", "설계안 모아 보기"], ["ref", "연수 소감 모아 보기"], ["prac", "수업 실천 모아 보기"]];
+  const TABS = [["status", "진행 현황"], ["design", "설계안 모아 보기"], ["ref", "연수 소감 모아 보기"], ["prac", "수업 실천 모아 보기"], ["board", "공유 게시판"]];
   let body = "";
   if (ADM.tab === "design") {
     const has = here.filter(p => p.elems || p.q);
@@ -2971,6 +2987,11 @@ function renderAdmin(){
     body = `<div class="card"><div class="card-h"><h2>연수 소감 모아 보기</h2><span class="hint">${notes.length}장 · ${here.filter(p => p.notes).length}명</span></div>
       <div class="reflection-wall">${notes.map(noteHtml).join("") || '<p class="reflection-empty">아직 붙은 포스트잇이 없어요.</p>'}</div>
       ${none(here.filter(p => !p.notes), "아직 소감을 남기지 않은 선생님")}</div>`;
+  } else if (ADM.tab === "board") {
+    body = `<div class="card"><div class="card-h"><h2>수업 실천 공유 게시판</h2><span class="hint">선생님들이 올린 카드 · 보기 전용 ('나눔회 발표해도 좋아요'는 현황판에서만 보여요)</span></div>
+      <div class="card-h">${boardFilters()}<span class="sp"></span><button class="btn" type="button" id="admBoardRefresh">게시판 새로 고침</button></div>
+      <div id="admBoard" class="board"></div>
+      ${none(here.filter(p => !p.board), "아직 카드를 올리지 않은 선생님")}</div>`;
   } else if (ADM.tab === "prac") {
     const has = here.filter(p => p.pr).sort((a, b) => (b.practice === "제출함") - (a.practice === "제출함") || a.name.localeCompare(b.name));
     body = `<div class="card"><div class="card-h"><h2>수업 실천 모아 보기</h2><span class="hint">자기평가, 학생 결과물, 자체 피드백 · 학생 결과물은 강사 비밀번호로만 열려요</span></div>
@@ -3033,6 +3054,8 @@ function renderAdmin(){
   };
   if ($("admCls")) $("admCls").onchange = async e => { ADM.code = e.target.value; $("clsMsg").textContent = "불러오는 중…"; try { ADM.data = await adminCall("admin"); renderAdmin(); } catch (err) { $("clsMsg").textContent = err.message; } };
   if ($("admAddBox")) $("admAddBox").ontoggle = e => { ADM.addOpen = e.target.open; };
+  if (ADM.tab === "board") { if ($("admBoardRefresh")) $("admBoardRefresh").onclick = () => loadAdminBoard();
+    if (BD.cards && BD.src === "admin:" + ADM.code && Date.now() - BD.at < 30000) renderBoard(); else loadAdminBoard(); }
   hydrateFiles(v);
 }
 const baseName = n => String(n || "").replace(/[(（\[].*$/, "").replace(/\s+/g, "");
@@ -3104,7 +3127,7 @@ async function pumpFiles(){
   while (FILE_Q.list.length) {
     const el = FILE_Q.list.shift(), id = el.dataset.fid; if (!id) continue;   // 같은 파일이 다른 곳에서 이미 채워짐
     if (!ADM.files[id]) {
-      try { const j = await (VIEW || (!el.dataset.bp && !el.dataset.own) ? adminCall("adminFile", { id }) : el.dataset.bp ? api("boardPhoto", { id }) : api("myFile", { id })), bin = atob(j.file), u8 = new Uint8Array(bin.length);
+      try { const j = await (VIEW || inAdmin() || (!el.dataset.bp && !el.dataset.own) ? adminCall("adminFile", { id }) : el.dataset.bp ? api("boardPhoto", { id }) : api("myFile", { id })), bin = atob(j.file), u8 = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
         ADM.files[id] = { url:URL.createObjectURL(new Blob([u8], { type:j.mime })), mime:j.mime, name:j.name };
       } catch (e) { ADM.files[id] = { err:e.message }; }

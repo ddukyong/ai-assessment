@@ -334,11 +334,11 @@ function practicePhotos_(code){
     .forEach(r => { out[String(r[2])] = filesOf_(r[10]).filter(f => f.id && IMG_RE_.test(f.name)).slice(0, 4).map(f => f.id); });
   return out;
 }
-function boardCards_(code, me){
+function boardCards_(code, me, staff){
   const rs = boardSheet_().getDataRange().getValues().slice(1).filter(r => String(r[1]) === code), ph = practicePhotos_(code);
   return rs.map(r => { let likes = [], cm = []; try { likes = JSON.parse(r[10] || "[]"); } catch (e) {} try { cm = JSON.parse(r[11] || "[]"); } catch (e) {}
     return { name:String(r[2]), who:String(r[3]), sum:String(r[4]), good:String(r[5]), worry:String(r[6]), notice:String(r[7]), rubric:String(r[8]),
-      t:new Date(r[0]).getTime(), likes:likes.length, liked:likes.indexOf(me) >= 0, comments:cm, mine:String(r[2]) === me, kind:KIND_OF_(r[12]), photos:ph[String(r[2])] || [] }; });
+      t:new Date(r[0]).getTime(), likes:likes.length, liked:likes.indexOf(me) >= 0, comments:cm, mine:String(r[2]) === me, kind:KIND_OF_(r[12]), photos:ph[String(r[2])] || [], present:staff ? String(r[9]) === "예" : undefined }; });
 }
 
 /* ===== 안내문 이미지 함께 보기 (한 사람당 한 장) ===== */
@@ -361,8 +361,8 @@ function noticeImgs_(code, me){
  *   반의 새 가입이 마감이면 막고, 괄호 앞 이름이 그 반 명단(ROSTER_코드)에 있으면 바로 가입,
  *   없으면 승인 대기(PENDING_코드) → 강사가 승인하면(APPROVED_코드) 같은 이름·비밀번호로 가입
  */
-const ADMIN_ACTIONS = ["admin", "setRoster", "adminPerson", "adminFile", "addClass", "classSet", "approve", "link", "setKeys"];
-const VIEW_CAN_ = ["admin", "adminPerson", "adminFile"], STAFF_CAN_ = VIEW_CAN_.concat(["setRoster", "approve", "link"]);
+const ADMIN_ACTIONS = ["admin", "setRoster", "adminPerson", "adminFile", "adminBoard", "addClass", "classSet", "approve", "link", "setKeys"];
+const VIEW_CAN_ = ["admin", "adminPerson", "adminFile", "adminBoard"], STAFF_CAN_ = VIEW_CAN_.concat(["setRoster", "approve", "link"]);
 const ROLE_CAN_ = { view:VIEW_CAN_, staff:STAFF_CAN_, main:ADMIN_ACTIONS };
 function jget_(k, d){ try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(k) || "") || d; } catch (e) { return d; } }
 function classes_(){ const l = jget_("CLASSES", []); return Array.isArray(l) ? l : []; }
@@ -429,6 +429,7 @@ function admin_(p){
     if (to) map[app] = to.slice(0, 40); else delete map[app];
     props.setProperty("MAP_" + code, JSON.stringify(map));
   }
+  if (p.action === "adminBoard") return { ok:true, cards:boardCards_(code, "", true) };   // 현황판에서 보는 게시판 전체 (발표 희망 표시 포함)
   const ss = book_(), get = n => { const sh = ss.getSheetByName(n); return sh ? sh.getDataRange().getValues().slice(1).filter(r => String(r[1]) === code) : []; };
   if (p.action === "adminPerson") return adminPerson_(code, String(p.name || ""), get);
   if (p.action === "setRoster") { props.setProperty("ROSTER_" + code, String(p.roster || "").slice(0, 5000)); }
