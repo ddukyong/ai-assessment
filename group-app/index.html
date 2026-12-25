@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://ddukyong.github.io/ai-assessment/group-app/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="AI 평가설계 실습 아이콘: 답안지에 빨간 펜 체크와 AI 반짝임">
+<meta property="og:image:alt" content="모둠별 서·논술형 평가 AI 설계 실습: 답안지에 빨간 펜 체크와 AI 반짝임">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -333,7 +333,38 @@ details.ex .exfoot{display:flex;justify-content:space-between;align-items:center
 .padd:hover{background:#fbe9ea}
 .pfix{margin-top:12px}
 /* 3단계 채점기준표 */
+.rpaper{background:#fffdf8;color:#1a2330;border:1px solid #e4dccb;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.06);padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.rtw{overflow-x:auto}
+.rtbl{border-collapse:collapse;width:100%;font-size:14px;line-height:1.6}
+.rtbl th{background:#f3ecdd;border:1px solid #d9d0bd;padding:6px 8px;font-size:13px;white-space:nowrap}
+.rtbl td{border:1px solid #d9d0bd;padding:6px 8px;vertical-align:top}
+.rtbl td.rel{width:26%;min-width:150px;background:#fbf7ee}
+.rtbl td.rsc{white-space:nowrap;text-align:center;width:72px}
+.rtbl td.rsc small{display:block;color:#8a8270}
+.relno{font-weight:700;color:#8a8270;font-size:12px}
+.rpts{font-size:13px;color:#5a6575}
+.rtbl tr.rzero td.rsc,.rtbl tr.rzero td.rtx{background:#f4f1ea;color:#5a6575;border-top:2px dashed #d9d0bd}
+.rtbl tr.rdropped td{color:#a7a39a}
+.rtbl tr.rdropped .rbody,.rdropped>.rbody{text-decoration:line-through}
+.rbody{outline:none;border-radius:4px;cursor:text}
+.rbody:focus{background:#fff;box-shadow:0 0 0 2px #c3303b}
+.rbody.redited{color:#c3303b}
+.rbody:empty::before{content:attr(data-ph);color:#b9b1a0}
+.rorig{display:block;font-size:12px;color:#a7a39a;text-decoration:line-through}
+.rauto{font-size:11.5px;color:#9a5a00;background:#fbf0dc;border-radius:4px;padding:0 5px;margin-left:4px}
+.rtools{display:inline-flex;gap:4px;margin-top:4px}
+.rtools button{font:inherit;border:1px solid #d8dde5;background:#fff;color:#5a6575;border-radius:6px;font-size:12px;padding:1px 8px;cursor:pointer}
+.rtools button.x:hover{border-color:#c3303b;color:#c3303b}
+.rnote{font-size:13px;color:#5a6575;background:#fbf7ee}
+.rnotes{font-size:13.5px;display:flex;flex-direction:column;gap:2px}
+.rnotes>div.rdropped .rbody{text-decoration:line-through;color:#a7a39a}
+.radd-l{font-size:13.5px;color:#c3303b}
 .petc{margin-top:12px}
+.flags{display:flex;flex-wrap:wrap;gap:6px}.rubsum{margin-bottom:8px}
+[data-who]>.rbody{border-radius:4px;box-shadow:0 0 0 2px var(--wc)}
+.dsub{font-size:12px;color:var(--dm)}.dtab td.sc{white-space:nowrap}.dnotes{font-size:12.5px;color:var(--dm);margin-top:6px}
+@media (max-width:560px){.rpaper{padding:10px}.rtbl{font-size:13px}.rtbl th,.rtbl td{padding:5px 6px}.rtbl th{white-space:normal}.rtbl td.rel{min-width:78px}.rtbl td.rsc{width:44px;white-space:normal}}
+.show .dtab,.show .dsub{font-size:.8em}.show .dtab th,.show .dtab td{padding:.45em .7em;border-color:#8794a8}
 .aimemo p{white-space:pre-wrap}
 .aimemo{background:var(--warn-soft);border-radius:8px;padding:8px 12px;font-size:13.5px;margin-bottom:8px}.aimemo b{color:var(--warn);font-size:12.5px}
 .qrmodal{z-index:30}
@@ -459,7 +490,7 @@ details.ex .exfoot{display:flex;justify-content:space-between;align-items:center
 .dinfo,.dinfo tbody{display:block}.dinfo tr{display:grid;grid-template-columns:7em 1fr}.dinfo th,.dinfo td{width:auto;display:block}}
 #lgErr{z-index:50}.lgerr{width:min(420px,100%)!important;padding:20px!important;border-top:4px solid #c62f3b}.lgerr h2{font-size:18px}.lgerr p,.lgerr li{font-size:16px;line-height:1.6;word-break:keep-all}.lgerr p{margin:0}.lgerr ol{margin:0;padding-left:1.3em;display:grid;gap:6px}
 .sbjs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sbj{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;border:1.5px solid var(--line);border-radius:10px;padding:16px;font-size:18px;font-weight:600}.sbj:hover{border-color:var(--accent);background:var(--accent-soft)}.sbj.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.sbj:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.how{margin-top:12px;background:var(--accent-soft);border-radius:10px;padding:16px;display:grid;gap:12px;font-size:14.5px;line-height:1.6;word-break:keep-all}.how p{margin:0}.how>p:first-child b{display:block;font-size:16px;color:var(--accent)}
+.how{background:var(--accent-soft);border-radius:10px;padding:16px;display:grid;gap:12px;font-size:14.5px;line-height:1.6;word-break:keep-all}.how p{margin:0}.how>p:first-child b{display:block;font-size:16px;color:var(--accent)}
 .how ol{list-style:none;counter-reset:h;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.how li{counter-increment:h;background:var(--surface);border-radius:8px;padding:12px;display:grid;gap:4px;align-content:start}.how li::before{content:counter(h);width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;font-size:13px}.how li span{color:var(--muted);font-size:13.5px}
 @media (max-width:900px){.how ol{grid-template-columns:1fr 1fr}}@media (max-width:560px){.how ol{grid-template-columns:1fr}.how li{grid-template-columns:24px 1fr;column-gap:10px}.how li span{grid-column:2}}
 .brand .byr{color:var(--accent);font-weight:600}.lgt{font-size:20px}.lgt small{display:block;font-size:14px;color:var(--accent);font-weight:600}
@@ -493,7 +524,7 @@ details.ex .exfoot{display:flex;justify-content:space-between;align-items:center
 
 <footer class="foot">
   <div class="foot-in">
-    <span class="foot-disc">이 앱의 프롬프트는 연수에서 문항 설계 과정을 연습하기 위해 만든 예시이며, 공식 지침이 아닙니다. 모든 교과와 문항 유형에 맞게 완성된 프롬프트가 아니므로, 프롬프트와 AI가 만든 결과물은 교사가 반드시 검토하고 고쳐 쓰세요.</span>
+    <span class="foot-disc">이 앱의 프롬프트는 연수에서 문항 설계 과정을 연습하기 위해 만든 예시이며, 공식 지침이 아닙니다. 모든 문항 유형에 맞게 완성된 프롬프트가 아니므로, 프롬프트와 AI가 만든 결과물은 교사가 반드시 검토하고 고쳐 쓰세요.</span>
     <span>학생 이름·학번 같은 개인정보는 어떤 AI에도 넣지 않기</span>
   </div>
 </footer>
@@ -560,17 +591,17 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&l
 /* ----- 상태: 화면은 S 하나만 고치고, 바뀐 칸은 아래 '함께 쓰기'가 찾아서 주고받음 ----- */
 const blank = () => ({
   step:0,
-  s0:{ level:"고등학교", grade:"1학년", subject:"", subjKey:"", area:"", q:"", group:"", picks:[], code:"", std:"", levels:"", context:"" },
-  custom:[],
+  s0:{ level:"고등학교", grade:"1학년", subject:"", subjKey:"", area:"", q:"", picks:[], code:"", std:"", levels:"", context:"" },
   s1:{ ai:"", final:"", judge:{} },
   s2:{ type:"논술형", situation:"", points:"", ai:"", q:"", d:"", c:"", judge:{}, link:{}, linkSrc:"", linkAI:false, add:[], order:{}, etc:"", dimg:{}, pimg:{}, dmap:{} },
-  s3:{ ai:"", judge:{}, t:"", kind:"", fo:"", src:"", w:[], title:"", sent:"" }
+  s3:{ ai:"", judge:{}, t:"", kind:"", fo:"", src:"", w:[], title:"", sent:"" },   // 질문 초점
+  s4:{ mode:"분석적", n:"3", ai:"", judge:{}, add:[], etc:"", final:"" }   // 채점기준표
 });
 /* 둘러보기 예시: 연수 PPT의 사례 (교육부·17개 시도교육청·한국교육과정평가원(2024) 예시 평가도구를 재구성) */
 const sample = () => {
   const s = blank(), it = stdPool().find(x => x.code === "10통사2-02-02");
-  Object.assign(s.s0, { grade:"1학년", subject:"통합사회2", subjKey:"고등학교|통합사회2", group:"사회", area:"02", picks:it ? [{ code:it.code, text:it.text }] : [],
-    context:"장애인 고용 의무제도를 소재로 한 질문 중심 수업\n· 질문 생성하기: 의무고용 이행 실태 통계와 인터뷰를 보고 질문을 만든다.\n· 질문으로 학습 설계하기: 질문을 분류하고 다듬어 모둠의 탐구 질문을 정한다.\n· 질문에 답 찾기: 두 정의관(자유주의, 공동체주의)의 제시문을 비교하고, 제도가 정의로운지 모둠별로 탐구한다.\n· 내 말로 학습 종합하기: 제도 확대에 대한 자신의 입장을 정리하여 논술한다." });
+  Object.assign(s.s0, { grade:"1학년", subject:"통합사회2", subjKey:"고등학교|통합사회2", area:"02", picks:it ? [{ code:it.code, text:it.text }] : [],
+    context:"· 배운 내용: 정의의 의미와 기준에 대해 배운 후, 장애인 고용 의무제도를 소재로 질문을 만들고 탐구한다.\n· 질문 생성하기: 의무고용 이행 실태 통계와 인터뷰를 보고 질문을 만든다.\n· 질문으로 학습 설계하기: 질문을 분류하고 다듬어 모둠의 탐구 질문을 정한다.\n· 질문에 답 찾기: 두 정의관(자유주의, 공동체주의)의 제시문을 비교하고, 제도가 정의로운지 모둠별로 탐구한다.\n· 내 말로 학습 종합하기: 제도 확대에 대한 자신의 입장을 정리하여 논술한다." });
   derive(s);
   s.s1.ai = `■ 지식·이해: 개인과 공동체의 관계를 보는 다양한 정의관
 ■ 과정·기능: 정의관 비교하기, 구체적인 사례에 적용하여 설명하기
@@ -598,6 +629,26 @@ const sample = () => {
   s.s2.judge = { q:{ src:it2.q, text:q }, c2:{ src:it2.cond[2], text:c } };
   s.s2.link = aiLink(it2.notes); s.s2.linkAI = true; s.s2.linkSrc = itemSig(partList(it2));
   s.s2.q = q; s.s2.d = it2.data.map(d => `${d.label} ${d.text}`).join("\n\n"); s.s2.c = [it2.cond[0], it2.cond[1], c].map(x => "· " + x).join("\n");
+  s.s4.ai = `1. 두 정의관을 구분하고 관점의 차이 설명하기 (5점)
+   5점 (상): (가)는 공동체의 전통에서 생겨난 의무를, (나)는 개인의 자유로운 선택을 강조함을 밝히고, 의무의 근거를 무엇으로 보는지 같은 기준으로 대비하여 설명함
+   3점 (중): (가)와 (나)의 정의관을 각각 밝혔으나, 같은 기준으로 대비하지 않고 따로 설명함
+   1점 (하): 한 정의관의 특징만 제시문과 맞게 설명함
+   0점: 두 정의관에 대한 설명이 없거나 제시문의 내용과 맞지 않음
+2. 한 관점을 선택하고 이유 설명하기 (3점)
+   3점 (상): 지지하는 관점을 밝히고, 그 관점의 핵심 주장을 들어 선택한 이유를 설명함
+   2점 (중): 지지하는 관점을 밝혔으나, 이유가 그 관점의 핵심 주장과 연결되지 않음
+   1점 (하): 지지하는 관점만 밝히고 이유를 제시하지 않음
+   0점: 지지하는 관점을 밝히지 않음
+3. 제도 확대에 대한 입장과 근거 제시하기 (6점)
+   6점 (상): 제도 확대에 대한 입장을 밝히고 근거를 충분히 제시함
+   4점 (중): 입장을 밝혔으나, 근거 2가지 가운데 1가지만 선택한 관점에 기반함
+   2점 (하): 입장을 밝혔으나, 근거가 선택한 관점과 연결되지 않음
+   0점: 제도 확대에 대한 입장을 밝히지 않음
+채점 시 유의점
+- 제도 확대에 찬성하는 답안과 반대하는 답안을 같은 기준으로 처리함
+- 맞춤법과 띄어쓰기의 단순 실수는 감점하지 않음`;
+  s.s4.judge = { e2l0:{ src:"제도 확대에 대한 입장을 밝히고 근거를 충분히 제시함", text:"제도 확대에 대한 입장을 밝히고, 선택한 관점에 기반한 근거 2가지가 모두 입장을 뒷받침함" } };
+  s.s4.final = withS(s, rubText);
   s.s3.ai = `■ 탐구 질문
 1. 자신이 선택하지 않은 결과에 대한 책임도 져야 하는가?
 2. 공동체를 위해 개인의 자유를 어디까지 제한할 수 있는가?
@@ -618,9 +669,8 @@ const sample = () => {
 const STD = (window.STANDARDS && window.STANDARDS.subjects) || [];
 const sKey = x => x.level + "|" + x.name;
 const areaNo = code => (String(code).match(/(\d{2})-\d{2}$/) || [])[1] || "";
-const stdPool = st => STD.flatMap(x => x.items.map(it => ({ code:it.code, text:it.text, subj:`${x.name} (${x.level === "중학교" ? "중" : "고"})`, key:sKey(x) })))
-  .concat(((st || (typeof S === "object" && S) || {}).custom || []).map(it => ({ code:it.code, text:it.text, subj:"붙여 넣은 성취기준", key:"custom" })));
-/* 과목(또는 학교급)을 바꾸면 앞 과목에서 고른 성취기준은 지움 */
+const stdPool = () => STD.flatMap(x => x.items.map(it => ({ code:it.code, text:it.text, subj:x.name, key:sKey(x) })));
+/* 과목을 바꾸면 앞 과목에서 고른 성취기준은 지움 */
 function pickSubj(k){ const f = STD.find(x => sKey(x) === k); if (f) { S.s0.subjKey = k; S.s0.subject = f.name; } }
 function clearPicks(){ S.s0.picks = []; derive(S); }
 function derive(st){
@@ -628,16 +678,6 @@ function derive(st){
   st.s0.code = p.filter(x => x.code).map(x => `[${x.code}]`).join(", ");
   st.s0.std = p.map(x => (x.code ? `[${x.code}] ` : "") + String(x.text || "").trim()).join("\n");
 }
-function parseStd(t){
-  const re = /\[([^\[\]\n]{2,30}?\d{2}-\d{2})\]/g, ms = [...String(t).matchAll(re)], seen = new Set(), out = [];
-  ms.forEach((m, i) => {
-    const code = m[1].replace(/\s+/g, "");
-    let body = t.slice(m.index + m[0].length, i + 1 < ms.length ? ms[i + 1].index : t.length).split(/\n\s*\n/)[0].replace(/\s+/g, " ").trim();
-    if (body && !seen.has(code)) { seen.add(code); out.push({ code, text:body }); }
-  });
-  return out;
-}
-
 let S, PREVIEW = false;
 const get = p => p.split(".").reduce((o, k) => o == null ? o : o[k], S);
 const set = (p, v) => { const ks = p.split("."); let o = S; ks.slice(0, -1).forEach(k => { if (o[k] == null) o[k] = {}; o = o[k]; }); o[ks.at(-1)] = v; };
@@ -646,9 +686,6 @@ const plain = t => t.replace(/⟦/g, "[").replace(/⟧/g, "]");
 
 /* ----- 프롬프트 ----- */
 const who = () => `${S.s0.level || ""} ${S.s0.grade || ""} ${S.s0.subject || ""}`.trim();
-/* 수학·과학 계열이면 프롬프트에 '수식은 LaTeX 말고 일반 글자로' 한 줄 (앱이 수식을 그리지 못해 \frac 같은 글자가 그대로 보이므로) */
-const texNote = () => /수학|확률|통계|미적분|기하|대수|함수|과학|물리|화학|생명|지구|정보|기술|공학/.test(String(S.s0.subject || "") + String(S.s0.group || ""))
-  ? "\n수식은 LaTeX($, \\(, \\frac 같은 기호)로 쓰지 말고 키보드로 칠 수 있는 글자로 쓰세요. 예: P(A|B) = 99/1098, x², √2, H₂O" : "";
 const PROMPTS = {
   1: () => `당신은 ${v("s0.level","학교급")} ${v("s0.subject","과목")} 교사의 평가 설계를 돕는 조수입니다.
 아래 성취기준을 분석해 서·논술형 평가의 평가 요소 후보를 뽑아 주세요.
@@ -667,7 +704,7 @@ ${v("s0.std","성취기준")}
 3. 단순 암기로 답할 수 있는 후보는 따로 표시하세요.
 4. 성취기준과 관련 없는 요소는 넣지 마세요. 다만 [수업 맥락]에 적힌 이론이나 개념은 성취기준을 가르치려고 수업에서 다룬 것이므로 평가 요소에 넣어도 됩니다.
 
-[출력 형식] 표를 쓰지 말고, 붙여 넣기 쉬운 줄글로 이렇게 쓰세요.${texNote()}
+[출력 형식] 표를 쓰지 말고, 붙여 넣기 쉬운 줄글로 이렇게 쓰세요.
 ■ 지식·이해 / 과정·기능 / 가치·태도: 한 줄씩
 ■ 평가 요소 후보
 ① (평가 요소) — 사고 수준: ○○ — 단순 암기 여부: 예/아니오
@@ -689,15 +726,15 @@ ${v("s0.std","성취기준")}
 먼저 각 평가 요소를 학생 답안의 어떤 부분에서 확인할 수 있는지 정하세요. 그다음 그 부분이 답안에 드러나도록 발문, 자료, 조건을 작성하세요. 확정한 평가 요소에 없는 수행은 추가하지 마세요.
 
 1. 발문
-- 학생이 할 핵심 과제와 반응 지시어가 드러나도록 한 문장으로 간결하게 작성하고, 문장 끝에 배점을 표시하세요. 반응 지시어는 평가 요소에 맞게 선택하세요. 예를 들어 '설명하시오', '비교하시오', '논하시오', '풀이 과정을 서술하시오', '증명하시오' 등을 쓸 수 있습니다.
+- 학생이 할 핵심 과제와 반응 지시어가 드러나도록 한 문장으로 간결하게 작성하고, 문장 끝에 배점을 표시하세요. 반응 지시어는 평가 요소에 맞게 선택하세요. 예를 들어 '설명하시오', '비교하시오', '분석하시오', '논하시오', '제안하시오' 등을 쓸 수 있습니다.
 - 상황·맥락이 있는 문항은 과제를 이해하는 데 필요한 역할, 목적, 독자를 발문에 담으세요.
-- 과제를 이해하거나 적용할 범위를 정하는 데 필요한 개념과 용어는 제시할 수 있습니다. 학생이 스스로 도출해야 할 판단, 근거, 결론이나 풀이의 핵심 단서는 제시하지 마세요.
+- 과제를 이해하거나 적용할 범위를 정하는 데 필요한 개념과 용어는 제시할 수 있습니다. 학생이 스스로 도출해야 할 판단, 근거, 결론의 핵심 단서는 제시하지 마세요.
 - 세부 수행과 자료 활용 방법은 발문이 아니라 조건에 쓰세요.
 
 2. 자료
-- 자료가 필요 없는 문항이면 [자료] 없음 이라고 쓰세요. 자료 하나에 기호 하나씩 (가), (나), (다) 순서로 붙이세요. 제시문, 통계, 그래프, 실험 결과, 작품 등 서로 다른 자료를 한 기호에 묶지 마세요.
-- 실제 사례·현상·작품을 분석하거나 해석하는 문항은 확인 가능한 실제 자료를 우선 사용하세요. 상황·수치·실험 데이터 등을 문항용으로 구성할 때는 평가 요소를 확인하는 데 필요한 범위로 한정하고, '문항용 가상 자료' 또는 '모의 데이터'라고 표시하세요. 가상 자료를 실제 기관이나 인물의 발언 또는 실제 조사 결과처럼 꾸미지 마세요.
-- 실제 자료는 기관명·언론사명 또는 필자명, 자료명, 발행 연도를 밝히세요. 줄이거나 풀어 썼다면 '요약' 또는 '재구성'으로 표시하세요. 작품이나 원문을 직접 인용할 때는 표현을 임의로 고치지 마세요. 원문 링크는 확인한 경우에만 넣으세요.
+- 자료가 필요 없는 문항이면 [자료] 없음 이라고 쓰세요. 자료 하나에 기호 하나씩 (가), (나), (다) 순서로 붙이세요. 제시문, 통계, 그래프, 지도, 인터뷰 등 서로 다른 자료를 한 기호에 묶지 마세요.
+- 실제 사례·현상을 분석하거나 해석하는 문항은 확인 가능한 실제 자료를 우선 사용하세요. 상황·수치·설문 결과 등을 문항용으로 구성할 때는 평가 요소를 확인하는 데 필요한 범위로 한정하고, '문항용 가상 자료' 또는 '모의 데이터'라고 표시하세요. 가상 자료를 실제 기관이나 인물의 발언 또는 실제 조사 결과처럼 꾸미지 마세요.
+- 실제 자료는 기관명·언론사명 또는 필자명, 자료명, 발행 연도를 밝히세요. 줄이거나 풀어 썼다면 '요약' 또는 '재구성'으로 표시하세요. 원문을 직접 인용할 때는 표현을 임의로 고치지 마세요. 원문 링크는 확인한 경우에만 넣으세요.
 - 실제 통계는 확인한 수치만 사용하고 기준 연도와 단위를 밝히세요. 필요한 수치를 확인할 수 없으면 해당 부분에 [확인 필요]라고 표시하세요.
 - 자료는 같은 과제를 뒷받침하도록 구성하고, 발문이나 조건에서 활용하는 자료만 제시하세요. 문항의 장소·시점과 자료의 관계가 분명해야 합니다. 자료가 뒷받침하는 범위 안에서 답할 수 있도록 하고, 자료에서 학생이 도출할 해석이나 결론을 대신 제시하지 마세요.
 
@@ -707,7 +744,7 @@ ${v("s0.std","성취기준")}
 - 발문과 겹치는 요구를 빼고, 조건이 답을 암시하지 않는지 확인하세요. 학생이 수업에서 배운 내용과 제시된 자료를 바탕으로 주어진 분량이나 형식 안에서 답할 수 있는지 점검하세요.
 
 [출력 형식]
-표를 쓰지 말고, 아래 머리표를 그대로 사용하세요. 자료와 조건은 필요한 만큼 제시하세요.${texNote()}
+표를 쓰지 말고, 아래 머리표를 그대로 사용하세요. 자료와 조건은 필요한 만큼 제시하세요.
 
 [발문] (한 문장, 끝에 배점)
 [자료 (가)] (자료 내용과 출처 또는 가상 자료 표시. 자료가 없으면 [자료] 없음)
@@ -718,7 +755,40 @@ ${v("s0.std","성취기준")}
 ※ 평가 요소 반영: ① 발문, 조건 1 / ② 조건 2 처럼 평가 요소마다 담은 부분(발문·조건)을 한 줄로
 ※ 평가 요소별 확인 방법: 각 평가 요소에 대해 학생 답안의 어느 부분을 보면 확인할 수 있는지 한 줄씩
 ※ 다른 방향 아이디어: 이 문항과 주제·핵심 과제·자료가 다른 문항 아이디어 2개를 한 줄씩`,
-  3: () => `아래 서·논술형 평가 문항에서 거꾸로 출발해, 이 문항과 이어지는 수업의 탐구 질문과 질문 초점 후보를 제안해 주세요.
+  3: () => `아래 문항의 ${v("s4.mode","채점 방식")} 채점기준표 초안을 만들어 주세요.
+
+[학교급·학년·과목] ${who() || "⟦학교급·학년·과목⟧"}
+[평가 요소] ${v("s1.final","1단계 확정 평가 요소")}
+[발문] ${v("s2.q","2단계 확정 발문")}
+[자료] ${v("s2.d","2단계 확정 자료")}
+[조건] ${v("s2.c","2단계 확정 조건")}
+[총점] ${v("s2.points","배점")}점
+[수준 수] ${v("s4.n","수준 수")}수준 (0점은 수준 수에 넣지 않고 따로 씀)
+
+요청
+- ${S.s4.mode === "총체적" ? "수준별로 답안 전체의 특성을 쓰세요." : "평가 요소별로 채점 요소를 나누고, 채점 요소마다 배점과 수준별 수행 특성을 쓰세요."}
+- 각 수준의 기준은 서로 겹치지 않게, 어떤 답안이든 한 수준에 들어가도록 쓰세요.
+- 확정한 평가 요소와 문항에서 요구하는 수행을 근거로 채점기준을 작성하세요. 평가 요소의 특성에 따라 양적 기준, 질적 기준 또는 두 기준을 함께 사용하세요.
+- 동일한 평가 요소에서는 모든 수준에서 같은 핵심 수행을 평가하세요. 설명·분석·비교·추론·논증·문제 해결이 핵심인 경우, 정답 요소의 포함 여부나 개수만으로 점수를 나누지 마세요.
+- 수준 간 차이는 학생 답안에서 확인할 수 있는 수행 특성으로 쓰세요. 예를 들어 근거의 타당성이나 근거와 결론의 연결 방식처럼 해당 평가 요소에 맞는 특성을 고르세요. ‘충분히’, ‘대체로’, ‘미흡하게’ 같은 표현만으로 수준을 구분하지 마세요.
+- 문항의 요구를 충족하고 평가 요소에 부합하는 답안은 예시답안과 표현, 근거 또는 접근 방식이 달라도 인정할 수 있도록 작성하세요.
+- 부분점수를 주는 경우와 0점 처리 기준을 쓰세요.
+- 채점 요소는 확정한 평가 요소에서만 뽑으세요. 평가 요소에 없는 것(성실성, 분량, 태도 등)은 채점 요소로 넣지 마세요.
+- 조건 가운데 평가 요소와 관계없는 형식·분량 조건(완결된 문장, 500자 내외 등)은 채점 요소로 다루지 말고, 지키지 못했을 때의 처리 방법을 채점 시 유의점에 쓰세요. 감점한다면 작게 하고, 과한 감점은 하지 마세요.
+- 글의 구성이나 표현이 평가 요소가 아니라면 맞춤법·띄어쓰기·필체 같은 단순 실수로 감점하지 마세요.
+
+[출력 형식] 표를 쓰지 말고, 붙여 넣기 쉬운 줄글로 이렇게 쓰세요.
+1. (채점 요소) (○점)
+   ○점 (수준): (이 점수에 해당하는 답안에서 관찰할 수 있는 수행 특성)
+   ○점 (수준): …
+   0점: (답안에 무엇이 없을 때 0점인지)
+2. …
+채점 요소마다 수준 수만큼 수준을 쓰고, 그 아래에 0점 처리 기준을 한 줄 더 쓰세요.
+마지막에 '채점 시 유의점'으로 0점 처리 기준과 형식·분량 조건을 지키지 못한 답안 처리 방법을 한두 줄로 쓰세요.
+
+[생성 후 자체 검토]
+인접한 두 점수의 기준을 비교하세요. 같은 핵심 수행을 평가하는지, 실제 답안의 어떤 차이를 보고 두 점수를 구분할 수 있는지 확인하세요. 사고 과정이 핵심인데 포함된 내용의 개수만 달라지거나 두 수준의 경계가 모호하면 기준을 고치세요. 검토 결과는 수정한 채점기준표에 반영하고, 지정된 출력 형식을 유지하세요.`,
+  4: () => `아래 서·논술형 평가 문항에서 거꾸로 출발해, 이 문항과 이어지는 수업의 탐구 질문과 질문 초점 후보를 제안해 주세요.
 질문 초점(Question Focus)은 수업을 시작할 때 학생에게 보여 주는 자료나 장면입니다. 질문이 아니라 학생 스스로 질문을 만들게 하는 출발점입니다.
 
 [학교급·학년·과목] ${who() || "⟦학교급·학년·과목⟧"}
@@ -740,7 +810,7 @@ ${v("s1.final","1단계 확정 평가 요소")}
    - 평가 문항에 나온 자료를 그대로 옮기지 마세요. 시험 문항이 미리 드러나면 안 됩니다.
 3. 확인하지 않은 수치나 발언을 실제인 것처럼 쓰지 마세요. 수치가 필요하면 [확인 필요]라고 표시하고, 어느 기관의 어떤 자료에서 찾을 수 있는지 적으세요.
 
-[출력 형식] 표를 쓰지 말고, 붙여 넣기 쉬운 줄글로 이렇게 쓰세요.${texNote()}
+[출력 형식] 표를 쓰지 말고, 붙여 넣기 쉬운 줄글로 이렇게 쓰세요.
 ■ 탐구 질문
 1. …
 2. …
@@ -766,21 +836,18 @@ const radios = (label, p, opts) => `<div class="f"><span style="font-size:13.5px
   `<label><input type="radio" name="${p}" data-bind="${p}" value="${esc(o)}"${get(p) === o ? " checked" : ""}>${esc(o)}</label>`).join("")}</div></div>`;
 const card = (n, title, body, extra = "") => `<section class="card"><div class="card-h"><span class="n">${n}</span><h2>${title}</h2>${extra}</div>${body}</section>`;
 const howAI = to => `<div class="how"><p><b>이렇게 하세요</b> 이 앱에는 AI가 들어 있지 않아요. 선생님이 평소 쓰는 AI에 프롬프트를 붙여 넣고, 받은 답을 이 화면으로 가져와요.</p>
-  <ol><li><b>프롬프트 복사</b><span>위의 [복사]를 눌러요.</span></li>
+  <ol><li><b>프롬프트 복사</b><span>아래 프롬프트 상자의 [복사]를 눌러요.</span></li>
   <li><b>내가 쓰는 AI에 붙여 넣기</b><span>챗GPT, 제미나이, 클로드 등을 새 창으로 열어 대화 칸에 붙여 넣고 보내요. 학교나 교육청에서 허용한 AI를 쓰세요.</span></li>
   <li><b>AI의 답 복사</b><span>답이 끝나면 답 아래의 복사 단추를 눌러요.</span></li>
-  <li><b>이 화면에 붙여 넣기</b><span>돌아와서 바로 아래 ${to}번의 'AI가 준 답' 칸에 붙여 넣어요.</span></li></ol>${DOC === "m" ? "" : `<p>${SHARE}</p>`}</div>`;
+  <li><b>이 화면에 붙여 넣기</b><span>돌아와서 ${to}번의 'AI가 준 답' 칸에 붙여 넣어요.</span></li></ol>${DOC === "m" ? "" : `<p>${SHARE}</p>`}</div>`;
 const promptCard = (n, k, extra) => card(n, "프롬프트 복사해서 AI에 붙여 넣기",
-  `<p class="hint">앞에서 쓴 내용이 자동으로 들어가요. <span class="miss">[빨간 괄호]</span>는 아직 비어 있는 칸이에요.</p>${extra || ""}
-   <div class="prompt"><div class="bar">프롬프트<span class="pnote">연수 실습용 예시 프롬프트예요. 결과는 꼭 검토하고 고쳐 쓰세요.</span><button class="btn primary" type="button" data-copy="prompt">복사</button></div><pre id="promptText"></pre></div>${howAI(n + 1)}`);
-/* 화면을 끌어서 복사한 수식(KaTeX)은 P(A∣B)P(A \mid B)처럼 겹쳐 붙고 분수 줄이 사라져 앱이 되살릴 수 없음 → 다시 복사하라고 알림 */
-const texDrag = t => /[∣​]/.test(String(t || ""));
-const texWarn = p => `<p class="flag warn" style="margin:6px 0;padding:6px 10px" data-texwarn="${p}"${texDrag(get(p)) ? "" : " hidden"}>수식이 겹쳐 붙은 것 같아요. 화면을 끌어서 복사하면 수식이 깨져요. AI 답 아래의 복사 단추로 다시 복사해 덮어 붙여 넣으세요.</p>`;
-const aiCard = (n, p, ph) => card(n, "AI 결과 붙여 넣기", `${field("AI가 준 답", p, { area:true, rows:8, ph })}${texWarn(p)}<p class="hint">붙여 넣은 내용은 비교용 기록이에요. 확정본은 아래에서 교사가 직접 써요.</p>`);
+  `${howAI(n + 1)}<p class="hint">앞에서 쓴 내용이 자동으로 들어가요. <span class="miss">[빨간 괄호]</span>는 아직 비어 있는 칸이에요.</p>${extra || ""}
+   <div class="prompt"><div class="bar">프롬프트<span class="pnote">연수 실습용 예시 프롬프트예요. 결과는 꼭 검토하고 고쳐 쓰세요.</span><button class="btn primary" type="button" data-copy="prompt">복사</button></div><pre id="promptText"></pre></div>`);
+const aiCard = (n, p, ph) => card(n, "AI 결과 붙여 넣기", `${field("AI가 준 답", p, { area:true, rows:8, ph })}<p class="hint">붙여 넣은 내용은 비교용 기록이에요. 확정본은 아래에서 교사가 직접 써요.</p>`);
 const nav = () => `<div class="nav">${S.step > 0 ? `<button class="btn" type="button" data-go="${S.step - 1}">← 이전 단계</button>` : "<span></span>"}${S.step < STEPS.length - 1 ? `<button class="btn primary" type="button" data-go="${S.step + 1}">다음 단계 →</button>` : ""}</div>`;
 const head = (eyebrow, title, lead, ai, me) => `<div class="head"><span class="eyebrow">${eyebrow}</span><h1>${title}</h1><p class="lead">${lead}</p>${ai ? `<div class="roles"><div class="role ai"><b>AI가 하는 일</b>${ai}</div><div class="role me"><b>교사가 판단할 일</b>${me}</div></div>` : ""}</div>`;
 
-const STG = () => S.step === 3 ? "s3" : "s1";   // 후보 판단이 있는 단계의 자료
+const STG = () => STEPS[S.step].pk === 4 ? "s3" : "s1";   // 후보 판단이 있는 단계의 자료
 const SHARE = "모둠에서 <b>한 사람만</b> 하면 돼요. 붙여 넣은 답은 모둠원 모두의 화면에 나와요.";
 const WE = () => DOC === "m" ? "내가" : "우리 모둠이";
 const STEPS = [
@@ -793,7 +860,7 @@ const STEPS = [
       <div class="picked" id="stdPicked"></div>
       <p class="hint">고른 뒤에도 문구를 다듬을 수 있어요. 성취기준의 내용을 빼지는 않도록 주의하세요.</p>`) +
     card(3, "성취수준과 수업 맥락", `<div class="grid">${field("성취수준", "s0.levels", { area:true, rows:3, full:true, hint:"있으면 붙여 넣기 (선택)" })}
-      ${field("수업 맥락: 우리 모둠의 질문 중심 수업", "s0.context", { ex:true, area:true, rows:7, full:true, hint:"이미 설계한 수업이 있으면 그 흐름을, 없으면 어떻게 진행하고 싶은지 써 주세요", ph:"예)\n· 수업 소재와 질문 초점: \n· 질문 생성하기: 학생이 어떤 자료를 보고 질문을 만드는지\n· 질문으로 학습 설계하기: 탐구 질문을 어떻게 고르고 다듬는지\n· 질문에 답 찾기: 무엇을 어떻게 탐구하는지\n· 내 말로 학습 종합하기: 배운 것을 어떻게 정리하는지" })}</div>`) +
+      ${field("수업 맥락: 우리 모둠의 질문 중심 수업", "s0.context", { ex:true, area:true, rows:7, full:true, hint:"이미 설계한 수업이 있으면 그 흐름을, 없으면 어떻게 진행하고 싶은지 써 주세요", ph:"예)\n· 배운 내용: ○○에 대해 배운 후\n· 질문 생성하기: 학생이 어떤 자료를 보고 질문을 만드는지\n· 질문으로 학습 설계하기: 탐구 질문을 어떻게 고르고 다듬는지\n· 질문에 답 찾기: 무엇을 어떻게 탐구하는지\n· 내 말로 학습 종합하기: 배운 것을 어떻게 정리하는지" })}</div>`) +
     `<div class="warn"><b>시작 전에</b> 학생 이름·학번 같은 개인정보는 어떤 AI에도 넣지 않아요. AI 도구는 학교나 교육청에서 허용한 것을 쓰세요.</div>`, after:drawPicker },
   { t:"평가 요소 뽑기", pk:1, zone:"core", ai:true, after:drawJudge, r:() => head("AI 활용 ①", "성취기준에서 평가 요소 뽑기", "성취기준을 지식·이해, 과정·기능, 가치·태도로 나누고, 서·논술형으로 평가할 핵심 요소를 고릅니다.", "성취기준을 분해해 평가 요소 후보를 많이 내놓기", "후보 중 무엇을 평가할지 고르고, 수업에서 다룬 범위로 줄이기") +
     promptCard(1, 1) + aiCard(2, "s1.ai", "AI가 준 평가 요소 후보를 붙여 넣으세요") + judgeCard(3) +
@@ -803,20 +870,25 @@ const STEPS = [
       ${field("문항에 담고 싶은 것", "s2.situation", { full:true, area:true, rows:3, hint:"<b>구체적으로 쓸수록 문항이 좋아져요.</b> 상황·맥락, 다룰 사례, 자료의 종류·개수, 답안 분량을 적어 보세요. 비워 두면 AI가 방향을 정하고, 다른 방향 아이디어 2개도 함께 줘요", ph:"예: 시청에 낼 제안글 · 우리 지역 도서관 사례 · 제시문 2개(실제 원문 1, 문항용 가상 자료 1) · 900자 내외" })}</div>`) +
     promptCard(2, 2) + aiCard(3, "s2.ai", "AI가 만든 문항 초안을 붙여 넣으세요") + itemCard(4) +
     card(5, `확정: ${WE()} 고친 문항`, `${field("발문", "s2.q", { ex:true, area:true, rows:3, final:true })}${field("자료", "s2.d", { ex:true, area:true, rows:5, final:true })}<p class="hint" style="margin:-4px 0 10px">그래프·지도 같은 자료 그림은 위 시험지의 자료 상자에서 <b>[+ 그림]</b>으로 넣어요.</p>${field("조건", "s2.c", { ex:true, area:true, rows:4, final:true })}`) },
-  { t:"질문 초점 찾기", short:"문항에 맞는 질문 초점 찾기", pk:3, zone:"core", ai:true, after:() => { drawJudge(); drawWond(); }, r:() => head("AI 활용 ③", "문항에 맞는 질문 초점 찾기", "완성한 문항에서 거꾸로 출발해, 학생이 탐구 질문을 스스로 만들게 할 질문 초점을 찾습니다.", "문항과 이어지는 탐구 질문과 질문 초점 후보 내놓기", "학생의 질문을 이끌어 내는지, 그 질문이 문항으로 이어지는지 판단하기") +
-    promptCard(1, 3) + aiCard(2, "s3.ai", "AI가 준 탐구 질문과 질문 초점 후보를 붙여 넣으세요") + focusJudge(3) +
+  { t:"채점기준표 만들기", pk:3, zone:"core", ai:true, after:drawRub, r:() => head("AI 활용 ③", "채점기준표 만들기", "확정한 평가 요소와 문항으로 채점 요소, 배점, 수준별 기준을 정합니다.", "채점 요소별 수준과 부분점수 기준 초안 쓰기", "수준이 겹치거나 빈 곳, 채점자마다 다르게 읽힐 말 고치기") +
+    card(1, "채점 방식", `<div class="grid">${radios("채점 방식", "s4.mode", ["분석적", "총체적"])}${radios("수준 수", "s4.n", ["3", "4", "5"])}</div>
+      <p class="hint">분석적 채점은 평가 요소마다 점수를 매겨 합산하고, 총체적 채점은 답안 전체를 한 번에 판단해요. 구체적인 피드백이 필요하면 분석적 채점이 알맞아요.</p>`) +
+    promptCard(2, 3) + aiCard(3, "s4.ai", "AI가 만든 채점기준표를 붙여 넣으세요") + rubCard(4) +
+    card(5, `확정: ${WE()} 고친 채점기준표`, field("채점기준표", "s4.final", { ex:true, area:true, rows:14, final:true })) },
+  { t:"질문 초점 찾기", short:"문항에 맞는 질문 초점 찾기", pk:4, zone:"core", ai:true, after:() => { drawJudge(); drawWond(); }, r:() => head("AI 활용 ④", "문항에 맞는 질문 초점 찾기", "완성한 문항에서 거꾸로 출발해, 학생이 탐구 질문을 스스로 만들게 할 질문 초점을 찾습니다.", "문항과 이어지는 탐구 질문과 질문 초점 후보 내놓기", "학생의 질문을 이끌어 내는지, 그 질문이 문항으로 이어지는지 판단하기") +
+    promptCard(1, 4) + aiCard(2, "s3.ai", "AI가 준 탐구 질문과 질문 초점 후보를 붙여 넣으세요") + focusJudge(3) +
     card(4, `확정: ${WE()} 고른 탐구 질문과 질문 초점`, `${field("탐구 질문 (2~3개)", "s3.t", { ex:true, area:true, rows:3, final:true, hint:"문항에 답하려면 수업에서 탐구해야 할 질문", ph:"1. …\n2. …" })}${field("질문 초점", "s3.fo", { ex:true, area:true, rows:3, final:true, hint:"학생에게 보여 줄 내용 그대로. 사진이면 장면을 써요" })}
       <div class="grid">${field("자료 종류", "s3.kind", { ph:"예: 통계, 사진, 인터뷰, 진술문" })}${field("출처나 링크", "s3.src", { hint:"(선택)", ph:"예: 기관명, 자료명, 연도, https://…" })}</div>`) +
     card(5, "학생이 되어 질문 떠올려 보기", `<p class="hint">문항은 잠시 잊고, 질문 초점만 보고 떠오르는 질문을 ${DOC === "m" ? "" : "각자 "}적어 보세요. 그다음 우리 문항으로 이어지는 질문을 표시해요.</p><div id="wondBox"></div>
       <div class="wadd"><input type="text" id="wondIn" maxlength="300" aria-label="떠오른 질문" placeholder="떠오른 질문을 쓰고 Enter"><button class="btn primary" type="button" data-wadd>붙이기</button></div>`) },
-  { t:"최종 설계안과 발표", short:"최종 설계안 확인하고 발표하기", pk:0, zone:"core", ai:false, after:drawGroups, r:() => head("실습 마무리", "최종 설계안 확인하고 발표하기", "1~3단계에서 확정한 내용이에요. 살펴본 뒤 최종 제출하면 발표 화면이 열려요.") + sendCard() + summaryHTML() +
-    `<section class="card"><div class="card-h"><h2>모둠별 설계안</h2><span class="sp"></span><button class="btn" type="button" data-gref>새로 고침</button></div><p class="hint">모둠마다 [발표 보기]를 누르면 발표 화면이 열려요. 개인 설계안은 여기에 나오지 않아요.</p><div id="groupList"></div></section>` + card("+", "프롬프트 모음", `<p class="hint">이번 설계에 쓴 프롬프트 3개를 한꺼번에 복사해 두고 다음 평가 때 다시 쓸 수 있어요.</p><div><button class="btn" type="button" data-copy="prompts">프롬프트 모음 복사</button></div>`) }
+  { t:"최종 설계안과 발표", short:"최종 설계안 확인하고 발표하기", pk:0, zone:"core", ai:false, after:drawGroups, r:() => head("실습 마무리", "최종 설계안 확인하고 발표하기", "1~4단계에서 확정한 내용이에요. 살펴본 뒤 최종 제출하면 발표 화면이 열려요.") + sendCard() + summaryHTML() +
+    `<section class="card"><div class="card-h"><h2>모둠별 설계안</h2><span class="sp"></span><button class="btn" type="button" data-gref>새로 고침</button></div><p class="hint">모둠마다 [발표 보기]를 누르면 발표 화면이 열려요. 개인 설계안은 여기에 나오지 않아요.</p><div id="groupList"></div></section>` + card("+", "프롬프트 모음", `<p class="hint">이번 설계에 쓴 프롬프트 4개를 한꺼번에 복사해 두고 다음 평가 때 다시 쓸 수 있어요.</p><div><button class="btn" type="button" data-copy="prompts">프롬프트 모음 복사</button></div>`) }
 ];
 
 /* ----- 설계안 요약 ----- */
 const PARTS = () => [
   ["수업 정보", `${who()}\n${S.s0.std || ""}`.trim()], ["평가 요소", S.s1.final],
-  ["문항: 발문", S.s2.q], ["문항: 자료", S.s2.d], ["문항: 조건", S.s2.c],
+  ["문항: 발문", S.s2.q], ["문항: 자료", S.s2.d], ["문항: 조건", S.s2.c], ["채점기준표", S.s4.final],
   ["탐구 질문", S.s3.t], ["질문 초점", [S.s3.fo, S.s3.src && "출처: " + S.s3.src].filter(Boolean).join("\n")], ["질문 초점을 보고 떠오른 질문", S.s3.w.map(x => "· " + x.text).join("\n")]
 ];
 const summaryText = () => "서·논술형 평가 설계안\n\n" + PARTS().map(([h, b]) => `■ ${h}\n${String(b || "").trim() || "(비어 있음)"}`).join("\n\n");
@@ -884,6 +956,18 @@ function itemBlock(links){
     ds.map(d => `<div class="pdata">${d.cap ? `<div class="cap">${esc(d.cap)}</div>` : ""}<div class="t">${hasTable(d.text) ? tblHtml(d.text) : esc(d.text)}</div>${dimgFig(d.cap)}</div>`).join("") +
     (cs.length ? `<div class="dcond"><div class="pcondh">&lt;조건&gt;</div>${cs.map((c, i) => `<div class="dc"><span class="t">· ${esc(c)}</span>${dtags(links && links.c[i])}</div>`).join("")}</div>` : "");
 }
+/* 확정한 채점기준표를 표로. full이 아니면(발표 화면) 0점 처리와 유의점은 뺌 */
+const rubHead = () => { const m = S.s4.final.trim().match(/^\[([^\]]*채점[^\]]*)\]/); return m ? ` <small>${esc(m[1])}</small>` : ""; };
+function rubHtml(full){
+  const t = S.s4.final.trim(), R = parseRub(t), same = R.elems.length === docElems().length; if (!t) return "";
+  if (!R.elems.length) return `<div class="dpre">${esc(t)}</div>`;
+  return `<table class="dtab"><colgroup><col style="width:27%"><col style="width:14%"><col></colgroup><thead><tr><th>채점 요소</th><th>점수</th><th>답안에 있어야 할 내용</th></tr></thead>` +
+    R.elems.map((e, i) => {
+      const lv = e.levels.filter(v => v.sc !== 0), z = e.levels.find(v => v.sc === 0) || { text:"해당 내용이 없음" };
+      const rows = lv.map(v => `<td class="sc">${v.sc}점${v.lab ? " " + esc(v.lab) : ""}</td><td>${esc(v.text)}</td>`).concat(full || !lv.length ? [`<td class="sc">0점 처리</td><td>${esc(z.text)}</td>`] : [], full && e.notes ? [`<td colspan="2">${e.notes.map(t => "※ " + esc(t)).join("<br>")}</td>`] : []);
+      return `<tbody>${rows.map((h, n) => `<tr${n >= lv.length ? ' class="z"' : ""}>${n ? "" : `<td rowspan="${rows.length}">${same ? ddot(i) + " " : ""}<b>${esc(e.name)}</b><br><span class="dsub">(${e.pts}점)</span></td>`}${h}</tr>`).join("")}</tbody>`; }).join("") + `</table>` +
+    (full && R.notes.length ? `<div class="dnotes">${R.notes.map(t => `<div>※ ${esc(t)}</div>`).join("")}</div>` : "");
+}
 function teacherDoc(){
   const pts = String(S.s2.points || "").trim(), std = stdHtml();
   return `<article class="doc">
@@ -895,11 +979,13 @@ function teacherDoc(){
     ${elemHtml() || dEmpty(1)}
     <h2 class="dsec">Ⅱ. 문항 <small>오른쪽 동그라미는 평가 요소가 담긴 곳 (학생용 문항지에는 나오지 않아요)</small></h2>
     <div class="dbox">${itemBlock(docLinks())}</div>
-    <h2 class="dsec">Ⅲ. 문항과 이어지는 탐구 질문</h2>
-    ${inqHtml() || dEmpty(3)}
-    <h2 class="dsec">Ⅳ. 문항에 맞는 질문 초점</h2>
-    ${focusBox() || dEmpty(3)}
-    ${S.s3.w.length ? `<h2 class="dsec">Ⅴ. 질문 초점을 보고 떠오른 질문</h2>${wondHtml(false)}` : ""}
+    <h2 class="dsec">Ⅲ. 채점기준표${rubHead()}</h2>
+    ${rubHtml(true) || dEmpty(3)}
+    <h2 class="dsec">Ⅳ. 문항과 이어지는 탐구 질문</h2>
+    ${inqHtml() || dEmpty(4)}
+    <h2 class="dsec">Ⅴ. 문항에 맞는 질문 초점</h2>
+    ${focusBox() || dEmpty(4)}
+    ${S.s3.w.length ? `<h2 class="dsec">Ⅵ. 질문 초점을 보고 떠오른 질문</h2>${wondHtml(false)}` : ""}
   </article>`;
 }
 /* 학생용 문항지: 조건에 '1. ○○ / 2. ○○'처럼 나눠 쓰라는 줄이 있으면 답안 칸도 그 제목대로 나눔 */
@@ -1249,7 +1335,7 @@ function pline(p, wrap){
   const tags = p.kind === "d" ? "" : `<span class="ptags">${elemStems().map((e, i) => { const on = ((S.s2.link || {})[i] || {})[p.key];
     return `<button type="button" class="ptag${on ? " on" : ""}" style="--c:var(--e${i % 6})" data-ptag="${p.key}|${i}" title="평가 요소 ${ELN(i)}: ${esc(e.line)}" aria-label="${esc(p.label)}에 평가 요소 ${ELN(i)} ${on ? "담김" : "안 담김"}"${ro}>${ELN(i)}</button>`; }).join("")}</span>`;
   const tools = PREVIEW ? "" : p.added ? `<button type="button" class="x" data-pdel="${p.key}">지우기</button>` : `${edited ? `<button type="button" data-pundo="${p.key}">원래대로</button>` : ""}${p.kind === "q" ? "" : j.drop ? `<button type="button" data-pdrop="${p.key}">되살리기</button>` : `<button type="button" class="x" data-pdrop="${p.key}">빼기</button>`}`;
-  const ph = p.added ? ` data-ph="${p.kind === "d" ? "자료 내용을 쓰거나, 필요한 자료를 말로 적어요 (예: 순자의 성악설을 보여 주는 원문)" : "조건을 쓰거나, 필요한 조건을 말로 적어요"}"` : "";
+  const ph = p.added ? ` data-ph="${p.kind === "d" ? "자료 내용을 쓰거나, 필요한 자료를 말로 적어요 (예: 지역 간 의료 격차를 보여 주는 통계)" : "조건을 쓰거나, 필요한 조건을 말로 적어요"}"` : "";
   const grip = p.kind === "q" || PREVIEW ? "" : `<span class="pgrip" data-grip="${p.key}" title="위아래로 끌어서 순서 바꾸기" aria-hidden="true">⇅</span>`;
   // 표가 든 자료는 표로 보여 주고, 글자 고치기는 '표·글 고치기'를 펼쳐서 (표 칸은 '|'로 나뉜 원문으로 고침)
   const ed = `<span class="body" contenteditable="${!j.drop && !PREVIEW}" spellcheck="false" data-pedit="${p.key}"${ph} aria-label="${esc(p.label)}">${esc(t)}</span>`;
@@ -1289,7 +1375,7 @@ ${out.join("\n")}
 - 학생이 스스로 끌어내야 할 판단이나 근거는 드러내지 마세요.
 - 실제 자료는 출처(기관·자료명·연도)를 밝히고, 문항용으로 만든 자료는 '문항용 가상 자료'라고 표시하세요. 확인할 수 없는 수치는 [확인 필요]로 표시하세요.
 
-[출력 형식] 표를 쓰지 말고, 아래 머리표를 그대로 쓰세요.${texNote()}
+[출력 형식] 표를 쓰지 말고, 아래 머리표를 그대로 쓰세요.
 [발문] (한 문장, 끝에 배점)
 [자료 (가)] (자료 내용과 출처 또는 가상 자료 표시. 자료가 없으면 [자료] 없음)
 [자료 (나)] …
@@ -1326,6 +1412,148 @@ function drawItem(){
   hydrateFiles(box);
   if (sum) sum.textContent = ed || dr || ad || fix ? `고친 줄 ${ed}개 · 뺀 줄 ${dr}개 · 더한 줄 ${ad}개` : "고친 곳이 없어요. 괜찮으면 그대로 확정해도 돼요.";
 }
+/* ----- 채점기준표 ----- */
+function parseRub(t, unread){
+  const out = { elems:[], notes:[] }; let cur = null;
+  aiLines(t, 3).forEach(raw => { const l = raw.trim(); if (!l) return; let m;
+    if (/^\[.*채점.*\]$/.test(l)) return;
+    if ((m = l.match(/^(?:\d+[.)]\s*)?(.+?)\s*[(（]\s*(\d+)\s*점\s*[)）]\s*$/)) && !/^\d+\s*점/.test(l)) { cur = { name:m[1].trim(), pts:+m[2], levels:[] }; out.elems.push(cur); return; }
+    if ((m = l.match(/^(\d+)\s*점\s*([^:：]*)[:：]\s*(.+)$/)) && cur) { cur.levels.push({ sc:+m[1], lab:m[2].trim(), text:m[3].trim() }); return; }
+    if (/^※/.test(l) && cur && !/설계 참고|구성 참고|배정하였|배점을 배정/.test(l)) { (cur.notes ||= []).push(l.replace(/^※\s*/, "")); return; }   // 채점 요소 안의 ※ 줄은 그 요소의 주석
+    if (/0점|감점|처리|유의|미준수|지키지/.test(l) && !/설계 참고|구성 참고|배정하였|배점을 배정/.test(l) && !/^채점\s*시\s*유의점\s*[:：]?\s*$/.test(l)) { out.notes.push(l.replace(/^※\s*|^[-·•]\s*/g, "")); cur = null; return; }
+    if (/^※/.test(l) || /^채점\s*시\s*유의점/.test(l)) { cur = null; return; }   // 설계 설명 같은 다른 ※ 줄은 처리 기준이 아님
+    if (unread) unread.push(l);
+  });
+  return out;
+}
+/* 채점기준표: AI 초안을 표로 보여 주고 칸을 눌러 바로 고치거나 채점 요소를 뺌. 0점 수준이 없으면 자동으로 한 줄 넣음.
+   저장: S.s4.judge[key] = { src(원문), text(고친 글), drop } (key: e0 이름, e0p 배점, e0s1 점수, e0l1 수준 내용, e0z 0점 내용, e0n0 요소 ※, n0 유의점), S.s4.add, S.s4.etc.
+   원문이 src와 달라졌으면(AI 답을 새로 붙여 넣음) 옛 판단은 쓰지 않음 */
+const rubCard = n => card(n, "채점기준표로 보고 다듬기", `<p class="hint">AI 초안을 <b>채점기준표</b>로 보여 줘요. 괜찮으면 그냥 두고, 고칠 곳은 <b>칸을 눌러 바로 고치고</b>, 필요 없는 채점 요소나 유의점은 <b>빼기</b>를 눌러요. 수준 아래 회색 줄은 수준에 들지 않는 <b>0점 처리</b> 기준이에요. AI가 쓰지 않았으면 자동으로 넣어 둬요.</p>
+  <div id="rubList"></div>
+  <div class="nav"><span class="hint" id="rubSum"></span><button class="btn primary" type="button" data-rub-apply>이대로 확정 칸으로</button></div>`);
+const Z0 = "해당 내용이 없음";
+const rj = (k, o) => { const j = S.s4.judge[k]; return j && j.src === o ? j : {}; };
+const rv = (k, o) => rj(k, o).text ?? o, rdrop = (k, o) => !!rj(k, o).drop;
+/* 칸 key → AI가 쓴 원문 */
+function rubOrig(){
+  const r = parseRub(S.s4.ai), o = {};
+  r.elems.forEach((e, i) => { const k = "e" + i; o[k] = e.name; o[k + "p"] = String(e.pts); o[k + "z"] = Z0;
+    e.levels.forEach((v, n) => { o[`${k}s${n}`] = String(v.sc); o[`${k}l${n}`] = v.text; }); (e.notes || []).forEach((t, n) => { o[`${k}n${n}`] = t; }); });
+  r.notes.forEach((t, n) => { o["n" + n] = t; }); return o;
+}
+const rjget = (k, o) => { const j = S.s4.judge[k]; return j && j.src === o ? j : (S.s4.judge[k] = { src:o }); };
+/* 지금 보이는 채점기준(고친 칸 반영, 0점 자동 줄 포함) */
+function rubNow(){
+  const r = parseRub(S.s4.ai);
+  return { r, elems:r.elems.map((e, i) => {
+    const k = "e" + i, lv = e.levels.map((v, n) => ({ ks:`${k}s${n}`, kl:`${k}l${n}`, sc:rv(`${k}s${n}`, String(v.sc)), lab:v.lab, text:rv(`${k}l${n}`, v.text), o:v }));
+    const zero = e.levels.some(v => v.sc === 0) ? null : { kl:k + "z", sc:"0", lab:"", text:rv(k + "z", Z0), auto:true };
+    return { k, i, drop:rdrop(k, e.name), name:rv(k, e.name), pts:rv(k + "p", String(e.pts)), lv, zero, notes:(e.notes || []).map((t, n) => ({ k:`${k}n${n}`, text:rv(`${k}n${n}`, t), o:t, drop:rdrop(`${k}n${n}`, t) })), o:e };
+  }), notes:r.notes.map((t, n) => ({ k:"n" + n, text:rv("n" + n, t), o:t, drop:rdrop("n" + n, t) })) };
+}
+const rcell = (k, text, orig, o = {}) => {
+  const edited = orig != null && text !== orig;
+  return `<span class="rbody${edited ? " redited" : ""}${o.cls ? " " + o.cls : ""}" contenteditable="${!PREVIEW && !o.ro}" spellcheck="false" data-redit="${k}"${o.ph ? ` data-ph="${esc(o.ph)}"` : ""}>${esc(text)}</span>${edited && o.orig !== false ? `<span class="rorig">${esc(orig)}</span>` : ""}`;
+};
+function rubFixPrompt(){
+  const R = rubNow(), out = [];
+  R.elems.forEach(e => { const n = `채점 요소 ${e.i + 1}`;
+    if (e.drop) { out.push(`· ${n}(${e.o.name}) 빼기`); return; }
+    if (e.name !== e.o.name) out.push(`· ${n} 이름 고침 → "${e.name}"`);
+    if (e.pts !== String(e.o.pts)) out.push(`· ${n} 배점 고침 → ${e.pts}점`);
+    e.lv.forEach(v => { if (v.sc !== String(v.o.sc)) out.push(`· ${n}의 ${v.o.sc}점 수준 점수 고침 → ${v.sc}점`);
+      if (v.text !== v.o.text) out.push(`· ${n}의 ${v.o.sc}점 수준 고침 → "${v.text}"`); });
+    if (e.zero && e.zero.text !== Z0) out.push(`· ${n}의 0점 수준 → "${e.zero.text}"`);
+    e.notes.forEach(x => { if (x.drop) out.push(`· ${n}의 ※ "${x.o}" 빼기`); else if (x.text !== x.o) out.push(`· ${n}의 ※ 고침 → "${x.text}"`); }); });
+  R.notes.forEach((x, i) => { if (x.drop) out.push(`· 채점 시 유의점 "${x.o}" 빼기`); else if (x.text !== x.o) out.push(`· 채점 시 유의점 고침 → "${x.text}"`); });
+  (S.s4.add || []).filter(a => a.text.trim()).forEach(a => out.push(`· ${a.kind === "e" ? "채점 요소" : "채점 시 유의점"} 추가: "${a.text.trim()}" (내용이면 다듬어 넣고, 필요한 것을 설명한 말이면 그에 맞게 만들어 넣으세요)`));
+  String(S.s4.etc || "").split("\n").map(l => l.trim()).filter(Boolean).forEach(l => out.push(`· 기타: ${l.replace(/^[·•\-]\s*/, "")}`));
+  if (!out.length) return "";
+  return `아래는 AI가 만든 채점기준표 초안을 교사가 검토한 결과입니다. 교사의 수정 사항을 반영해 채점기준표를 다시 써 주세요.
+
+[학교급·학년·과목] ${who() || "(비어 있음)"}
+[평가 요소] ${String(S.s1.final || "").trim() || "(비어 있음)"}
+[발문] ${String(S.s2.q || "").trim() || "(비어 있음)"}
+[총점] ${String(S.s2.points || "").trim() ? S.s2.points + "점" : "(초안의 배점을 따름)"}
+
+[지금 초안]
+${unMd(S.s4.ai).trim()}
+
+[교사 수정 사항]
+${out.join("\n")}
+
+- 교사가 고친 내용과 뺀 부분은 그대로 따르세요. 수정 사항과 관계없는 부분은 꼭 필요할 때만 바꾸세요.
+- 채점 요소마다 수준 아래에 0점 처리 기준을 한 줄 더 쓰세요(0점은 수준 수에 넣지 않음). 배점 합이 총점과 같게 하세요.
+- '잘', '충분히'처럼 채점자마다 다르게 읽힐 말 대신 답안에 무엇이 있어야 하는지 쓰세요.
+
+[출력 형식] 표를 쓰지 말고, 붙여 넣기 쉬운 줄글로 이렇게 쓰세요.
+1. (채점 요소) (○점)
+   ○점 (수준): (답안에 있어야 할 내용)
+   …
+   0점: (답안에 무엇이 없을 때)
+2. …
+마지막에 '채점 시 유의점'을 한두 줄로 쓰세요.
+※ 바꾼 점: 교사 수정 사항 말고 더 바꾼 곳이 있으면 한 줄씩`;
+}
+const rubFixBox = fix => fix ? `<div class="prompt pfix"><div class="bar">수정 프롬프트<span class="pnote">고친 것·뺀 것·더한 것·기타 수정이 들어가요. AI에 붙여 넣고, 받은 답을 위 'AI가 준 답' 칸에 덮어 붙여 넣으면 다시 표로 보여 줘요.</span><button class="btn primary" type="button" data-copy="rubfix">복사</button></div><pre>${esc(fix)}</pre></div>` : "";
+function drawRub(){
+  const box = $("rubList"), sum = $("rubSum"); if (!box) return; RPENDING = false;
+  const unread = [], r = parseRub(S.s4.ai, unread);
+  if (!r.elems.length) { box.innerHTML = `<p class="hint">위 칸에 AI 답을 붙여 넣으면 채점기준표로 보여 줘요. (형식: <code>1. 채점 요소 (4점)</code> 다음 줄에 <code>4점 (상): …</code>)</p>`; if (sum) sum.textContent = ""; return; }
+  const R = rubNow(), live = R.elems.filter(e => !e.drop), total = live.reduce((a, e) => a + (parseFloat(e.pts) || 0), 0), want = +S.s2.points || 0;
+  const tools = (k, drop) => PREVIEW ? "" : `<button type="button" class="${drop ? "" : "x"}" data-rdrop="${k}">${drop ? "되살리기" : "빼기"}</button>`;
+  const rows = R.elems.map(e => {
+    const lv = e.lv.concat(e.zero ? [e.zero] : []), span = lv.length + (e.notes.length ? 1 : 0);
+    const head = `<td class="rel" rowspan="${span}"><div class="relno">${e.i + 1}</div>${rcell(e.k, e.name, e.o.name, { cls:"rname" })}<div class="rpts">(${rcell(e.k + "p", e.pts, String(e.o.pts), { orig:false, cls:"rnum" })}점)</div><div class="rtools">${tools(e.k, e.drop)}</div></td>`;
+    const lrows = lv.map((v, n) => `<tr class="${e.drop ? "rdropped" : ""}${n === 0 ? " rfirst" : ""}${String(v.sc).trim() === "0" ? " rzero" : ""}">${n === 0 ? head : ""}<td class="rsc">${v.auto ? `<span class="rbody">0</span>` : rcell(v.ks, v.sc, String(v.o.sc), { orig:false, cls:"rnum" })}점${String(v.sc).trim() === "0" ? ` <small>0점 처리</small>` : v.lab ? ` <small>${esc(v.lab)}</small>` : ""}</td><td class="rtx">${rcell(v.kl, v.text, v.auto ? Z0 : v.o.text)}${v.auto ? ` <span class="rauto">자동으로 넣음</span>` : ""}</td></tr>`).join("");
+    const nrow = e.notes.length ? `<tr class="${e.drop ? "rdropped" : ""}"><td colspan="2" class="rnote">${e.notes.map(x => `<div class="${x.drop ? "rdropped" : ""}">※ ${rcell(x.k, x.text, x.o)} ${PREVIEW ? "" : `<span class="rtools">${tools(x.k, x.drop)}</span>`}</div>`).join("")}</td></tr>` : "";
+    return lrows + nrow;
+  }).join("");
+  const adds = (S.s4.add || []).map(a => `<div class="radd-l">${a.kind === "e" ? "채점 요소 추가" : "유의점 추가"}: ${rcell(a.id, a.text || "", null, { ph:a.kind === "e" ? "채점 요소를 쓰거나, 필요한 것을 말로 적어요" : "유의점을 쓰거나, 필요한 것을 말로 적어요" })} ${PREVIEW ? "" : `<button type="button" class="padd" data-rdel="${a.id}">지우기</button>`}</div>`).join("");
+  const fix = rubFixPrompt();
+  box.innerHTML = (unread.length ? '<details class="more"><summary>표에 반영되지 않은 원문 확인 (' + unread.length + '줄)</summary><pre>' + esc(unread.join("\n")) + '</pre></details>' : "") + `<div class="plook"><b>볼 것</b><span>채점 요소가 평가 요소와 하나씩 맞나?</span><span>수준마다 답안에 무엇이 있어야 하는지 보이나?</span><span>점수 간격이 고른가?</span></div>` +
+    `<div class="flags rubsum">${want ? (total === want ? FO(`배점 합 ${total}점 = 문항 배점`) : FW(`배점 합 ${total}점 ≠ 문항 배점 ${want}점`)) : FO(`배점 합 ${total}점`)}</div>` +
+    `<div class="rpaper"><div class="rtw"><table class="rtbl"><thead><tr><th>채점 요소</th><th>점수 (수준)</th><th>답안에 있어야 할 내용</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+    (R.notes.length ? `<div class="rnotes"><b>채점 시 유의점</b>${R.notes.map(x => `<div class="${x.drop ? "rdropped" : ""}">· ${rcell(x.k, x.text, x.o)} ${PREVIEW ? "" : `<span class="rtools">${tools(x.k, x.drop)}</span>`}</div>`).join("")}</div>` : "") +
+    adds + (PREVIEW ? "" : `<div><button type="button" class="padd" data-radd="e">+ 채점 요소 추가</button> <button type="button" class="padd" data-radd="n">+ 유의점 추가</button></div>`) + `</div>` +
+    `<div class="petc">${field("기타 수정할 내용 (있으면 한 줄씩)", "s4.etc", { area:true, rows:2, ph:"예: 수준을 4단계로 / 2번 요소의 중 수준을 더 나눠 주세요" })}</div>` +
+    `<div id="rubFix">${rubFixBox(fix)}</div>`;
+  if (sum) sum.textContent = fix ? "고친 곳이 있어요. 수정 프롬프트로 AI에게 다시 받거나, 그대로 확정해요." : "고친 곳이 없어요. 괜찮으면 그대로 확정해도 돼요.";
+}
+let RPENDING = false;
+document.addEventListener("pointerup", () => setTimeout(() => { if (RPENDING) drawRub(); }, 0), true);
+document.addEventListener("focusout", e => {
+  const k = e.target.dataset && e.target.dataset.redit; if (!k || PREVIEW) return; WAIT = true;
+  const v = e.target.innerText.replace(/\n+/g, " ").trim(), a = S.s4.add.find(x => x.id === k), o = rubOrig()[k];
+  if (a) { if (v === a.text) return; a.text = v; }
+  else { if (o == null || v === rv(k, o)) return; const j = rjget(k, o); if (v === o || !v) delete j.text; else j.text = v; }
+  touched(); if (PDOWN) RPENDING = true; else drawRub();
+});
+document.addEventListener("keydown", e => { if (e.target.dataset && e.target.dataset.redit && e.key === "Enter") { e.preventDefault(); e.target.blur(); } });
+function rubClick(e){
+  const b = e.target.closest("[data-rdrop],[data-radd],[data-rdel]"); if (!b) return false;
+  if (PREVIEW) return true; const d = b.dataset;
+  if (d.rdrop) { const j = rjget(d.rdrop, rubOrig()[d.rdrop]); j.drop = !j.drop; }
+  if (d.radd) { const id = "r" + Date.now().toString(36) + CID.slice(0, 2); (S.s4.add ||= []).push({ id, kind:d.radd, text:"" }); drawRub(); touched(); const n = document.querySelector(`[data-redit="${id}"]`); if (n) n.focus(); return true; }
+  if (d.rdel) S.s4.add = (S.s4.add || []).filter(x => x.id !== d.rdel);
+  drawRub(); touched(); return true;
+}
+/* 표에 보이는 내용을 확정 칸에 넣을 글로 */
+function rubText(){
+  const R = rubNow(), els = R.elems.filter(e => !e.drop);
+  if (!els.length) return "";
+  const total = els.reduce((a, e) => a + (parseFloat(e.pts) || 0), 0);
+  const body = els.map((e, i) => [`${i + 1}. ${e.name} (${e.pts}점)`].concat(e.lv.concat(e.zero ? [e.zero] : []).map(v => `   ${v.sc}점${v.lab ? " " + v.lab : ""}: ${v.text}`), e.notes.filter(x => !x.drop).map(x => `   ※ ${x.text}`)).join("\n"));
+  const adds = (S.s4.add || []).filter(a => a.text.trim());
+  const nts = R.notes.filter(x => !x.drop).map(x => x.text).concat(adds.filter(a => a.kind === "n").map(a => a.text.trim()));
+  return `[${S.s4.mode} 채점 · 총 ${total}점]\n` + body.join("\n") + (adds.some(a => a.kind === "e") ? "\n" + adds.filter(a => a.kind === "e").map(a => "(추가할 채점 요소) " + a.text.trim()).join("\n") : "") + (nts.length ? "\n채점 시 유의점\n" + nts.map(n => "- " + n).join("\n") : "");
+}
+function applyRub(){
+  const t = rubText(); if (!t || PREVIEW) return;
+  if (S.s4.final.trim() && S.s4.final !== t && !confirm("확정 칸에 이미 쓴 내용이 있어요. 표의 내용으로 바꿀까요?")) return;
+  S.s4.final = t; touched(); draw(); const f = $("f_s4_final"); if (f) f.scrollIntoView({ block:"center" });
+}
 /* 글자를 고치다가 다른 단추를 누를 때 화면을 먼저 다시 그리면 클릭이 사라짐 → 누르는 중이면 손을 뗀 뒤에 다시 그림 */
 let PENDING = false, PDOWN = false;
 document.addEventListener("pointerdown", () => { PDOWN = true; }, true);
@@ -1342,7 +1570,7 @@ document.addEventListener("focusout", e => {
 });
 document.addEventListener("keydown", e => { const k = e.target.dataset && e.target.dataset.pedit;
   if (k && e.key === "Enter" && !e.shiftKey && k[0] !== "d") { e.preventDefault(); e.target.blur(); } });
-document.addEventListener("paste", e => { if (!(e.target.closest && e.target.closest("[data-pedit]"))) return;
+document.addEventListener("paste", e => { if (!(e.target.closest && e.target.closest("[data-pedit],[data-redit]"))) return;
   e.preventDefault(); document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain")); });
 /* 자료·조건 끌어서 순서 바꾸기 (마우스·터치 모두) */
 let DRAG = null;
@@ -1422,7 +1650,7 @@ function copy(text, btn){
   const fallback = () => { $("copyArea").value = text; $("copyModal").hidden = false; $("copyArea").focus(); $("copyArea").select(); };
   try { navigator.clipboard.writeText(text).then(done, fallback); } catch(e){ fallback(); }
 }
-const allPrompts = () => [1,2,3].map((n, i) => `■ AI 활용 ${"①②③④⑤"[i]} ${titleOf(n)}\n\n${PROMPTS[n]()}`).join("\n\n" + "-".repeat(30) + "\n\n");
+const allPrompts = () => [1,2,3,4].map((n, i) => `■ AI 활용 ${"①②③④⑤"[i]} ${titleOf(n)}\n\n${PROMPTS[n]()}`).join("\n\n" + "-".repeat(30) + "\n\n");
 
 const FILES = {}, FILE_Q = { busy:false, list:[] };
 function hydrateFiles(root){
@@ -1491,18 +1719,20 @@ document.addEventListener("input", e => {
   if (t.matches("[data-std-q]")) { S.s0.q = t.value; drawPicker(); return; }
   if (t.dataset.pickText != null) { const p = S.s0.picks[+t.dataset.pickText]; if (p) { p.text = t.value; derive(S); touched(); } return; }
   const b = t.dataset.bind; if (!b) return;
-  set(b, t.value);
-  if (/^s[1-3]\.ai$/.test(b)) { const w = document.querySelector(`[data-texwarn="${b}"]`); if (w) w.hidden = !texDrag(t.value); }
+  const was = String(get(b) ?? ""); set(b, t.value);
   if (b === "s1.ai" || b === "s3.ai") drawJudge();
   if (b === "s2.ai") drawItem();
+  if (b === "s4.ai") { if (was.trim() && !/^(insertText|insertComp|delete)/.test(e.inputType || "")) { S.s4.add = []; S.s4.etc = ""; } drawRub(); }   // 고친 답을 새로 붙여 넣음: 더한 것과 기타는 이미 반영됨
+  if (b === "s4.etc") { const x = $("rubFix"); if (x) x.innerHTML = rubFixBox(rubFixPrompt()); }
+
   if (b === "s2.etc") { const x = $("itemFix"); if (x) x.innerHTML = fixBox(itemFixPrompt()); }
   if (/^s3\.(fo|kind|src)$/.test(b)) drawWond();
   touched();
 });
 document.addEventListener("click", e => {
-  if (itemClick(e)) return;
+  if (itemClick(e) || rubClick(e)) return;
   const go = e.target.closest("[data-go]");
-  if (go) { S.step = +go.dataset.go; if (S.step === 4) GR.list = null; draw(); window.scrollTo({ top:0 }); soon(); return; }
+  if (go) { S.step = +go.dataset.go; if (S.step === STEPS.length - 1) GR.list = null; draw(); window.scrollTo({ top:0 }); soon(); return; }
   const sj = e.target.closest("[data-subj]");
   if (sj) { if (PREVIEW) return; const k = sj.dataset.subj; if (S.s0.subjKey === k) return; if (S.s0.picks.length && !confirm("과목을 바꾸면 고른 성취기준이 지워져요. 바꿀까요?")) return; clearPicks(); pickSubj(k); S.s0.area = ""; S.s0.q = ""; touched(); draw(); return; }
   const ar = e.target.closest("[data-std-area]");
@@ -1510,6 +1740,7 @@ document.addEventListener("click", e => {
   const un = e.target.closest("[data-unpick]");
   if (un) { S.s0.picks.splice(+un.dataset.unpick, 1); derive(S); drawPicker(); touched(); return; }
   if (e.target.closest("[data-item-apply]")) { if (!PREVIEW) applyItem(); return; }
+  if (e.target.closest("[data-rub-apply]")) return applyRub();
   if (e.target.closest("[data-judge-apply]")) {
     if (PREVIEW) return;
     const g = STG(), J = S[g].judge, keep = parseCands(S[g].ai, g).filter(c => ["keep", "edit"].includes((J[c.n] || {}).pick)), old = g === "s1" ? S.s1.final : S.s3.fo;
@@ -1522,13 +1753,13 @@ document.addEventListener("click", e => {
   if (cx) { copy(exVal(cx.dataset.copyEx), cx); return; }
   const c = e.target.closest("[data-copy]");
   if (c) { const k = c.dataset.copy;
-    copy(plain(k === "fix" ? itemFixPrompt() : k === "prompt" ? PROMPTS[curPromptKey()]() : k === "summary" ? summaryText() : allPrompts()), c); }
+    copy(plain(k === "fix" ? itemFixPrompt() : k === "rubfix" ? rubFixPrompt() : k === "prompt" ? PROMPTS[curPromptKey()]() : k === "summary" ? summaryText() : allPrompts()), c); }
 });
 
 /* ===== 함께 쓰기 =====
    S를 '칸 이름 → 값'으로 펴서(flatten) 서버가 아는 값(BASE)과 다른 칸만 보내고, 받은 칸은 S에 도로 넣음(put).
    값은 글이면 "s"+글, 그 밖은 "j"+JSON, 빈 칸은 "". 내 화면의 단계, 찾기 칸처럼 나만 보는 것은 보내지 않음 */
-const NOSYNC = new Set(["s0/area", "s0/q", "s0/group", "s0/code", "s0/std"]);
+const NOSYNC = new Set(["s0/area", "s0/q", "s0/code", "s0/std"]);
 const enc = x => typeof x === "string" ? (x ? "s" + x : "") : "j" + JSON.stringify(x);
 const dec = t => t[0] === "s" ? t.slice(1) : t[0] === "j" ? JSON.parse(t.slice(1)) : undefined;
 const DEFAULTS = (() => { const o = {}; walk(blank(), (k, x) => { o[k] = enc(x); }); return o; })();
@@ -1536,19 +1767,22 @@ function walk(st, fn){
   const go = (o, p) => Object.entries(o).forEach(([k, x]) => { const key = p ? p + "/" + k : k; if (NOSYNC.has(key) || x == null) return;
     if (typeof x === "object" && !Array.isArray(x) && !("id" in x)) go(x, key); else fn(key, x); });
   const pid = (p, i) => p.code || "_" + i;
-  go({ s0:Object.assign({}, st.s0, { picks:st.s0.picks.map(pid), pt:Object.fromEntries(st.s0.picks.map((p, i) => [pid(p, i), p.text])) }), custom:st.custom, s1:st.s1,
-    s2:Object.assign({}, st.s2, { add:st.s2.add.map(({ id, kind }) => ({ id, kind })), at:Object.fromEntries(st.s2.add.map(a => [a.id, a.text || ""])) }), s3:st.s3 }, "");
+  const no = !st.s0.picks.length;   // 과목은 성취기준을 하나라도 골라야 모둠에 남음. 그 전에는 각자 화면에서만 고른 것
+  go({ s0:Object.assign({}, st.s0, no && { subject:"", subjKey:"" }, { picks:st.s0.picks.map(pid), pt:Object.fromEntries(st.s0.picks.map((p, i) => [pid(p, i), p.text])) }), s1:st.s1,
+    s2:Object.assign({}, st.s2, { add:st.s2.add.map(({ id, kind }) => ({ id, kind })), at:Object.fromEntries(st.s2.add.map(a => [a.id, a.text || ""])) }), s3:st.s3,
+    s4:Object.assign({}, st.s4, { add:st.s4.add.map(({ id, kind }) => ({ id, kind })), at:Object.fromEntries(st.s4.add.map(a => [a.id, a.text || ""])) }) }, "");
 }
 const flatten = st => { const o = {}; walk(st, (k, x) => { const t = enc(x); if (t !== (DEFAULTS[k] ?? "")) o[k] = t; }); return o; };
 function unflatten(f, step){
   const st = blank(); st.step = step || 0;
   Object.entries(f).forEach(([k, t]) => { const x = dec(t); if (x === undefined) return; const ks = k.split("/"); let o = st; ks.slice(0, -1).forEach(p => { o = (o[p] ||= {}); }); o[ks.at(-1)] = x; });
-  const pt = st.s0.pt || {}, at = st.s2.at || {}; delete st.s0.pt; delete st.s2.at;
-  st.s0.picks = st.s0.picks.map(c => ({ code:c[0] === "_" ? "" : c, text:pt[c] ?? "" })); st.s2.add = st.s2.add.map(a => ({ id:a.id, kind:a.kind, text:at[a.id] || "" }));
+  const pt = st.s0.pt || {}, at = st.s2.at || {}, rt = st.s4.at || {}; delete st.s0.pt; delete st.s2.at; delete st.s4.at;
+  st.s0.picks = st.s0.picks.map(c => ({ code:c[0] === "_" ? "" : c, text:pt[c] ?? "" })); st.s2.add = st.s2.add.map(a => ({ id:a.id, kind:a.kind, text:at[a.id] || "" })); st.s4.add = st.s4.add.map(a => ({ id:a.id, kind:a.kind, text:rt[a.id] || "" }));
+  if (!st.s0.picks.length) st.s0.subject = st.s0.subjKey = "";
   derive(st); return st;
 }
 /* 세 갈래 합치기: 함께 알던 값(base)에서 갈라진 내 값(mine)과 다른 사람 값(theirs)을 모두 살림. 모두 enc된 값 */
-const FREE = /^(s0\/(levels|context|pt\/.+)|s1\/final|s1\/judge\/.+\/text|s2\/(situation|q|d|c|etc|at\/.+|judge\/.+\/text)|s3\/(t|title|fo|src|judge\/.+\/text))$/;
+const FREE = /^(s0\/(levels|context|pt\/.+)|s1\/final|s1\/judge\/.+\/text|s2\/(situation|q|d|c|etc|at\/.+|judge\/.+\/text)|s3\/(t|title|fo|src|judge\/.+\/text)|s4\/(final|etc|at\/.+|judge\/(e\d+(l\d+|n\d+|z)?|n\d+)\/text))$/;
 function merge3(k, base, mine, theirs){
   if (mine === theirs || mine === base) return theirs;
   if (theirs === base) return mine;
@@ -1612,7 +1846,7 @@ function take(r){
     if (m !== mine) { L[k] = m; changed = true; }
     BASE[k] = now; delete SENT[k];
   });
-  if (changed) { const keep = { step:S.step, area:S.s0.area, q:S.s0.q, group:S.s0.group, sk:S.s0.subjKey }; S = unflatten(L, keep.step); S.s0.area = keep.area; S.s0.q = keep.q; S.s0.group = keep.group;
+  if (changed) { const keep = { step:S.step, area:S.s0.area, q:S.s0.q, sk:S.s0.subjKey }; S = unflatten(L, keep.step); S.s0.area = keep.area; S.s0.q = keep.q; if (!S.s0.picks.length) pickSubj(keep.sk);
     if (keep.sk !== S.s0.subjKey) S.s0.area = ""; moved = Date.now(); }
   SINCE = r.v; PEOPLE = r.who || []; if (r.solo !== undefined && r.solo !== SOLO) { SOLO = r.solo; syncUI(); if (CHOOSE) changed = true; } saveLocal(); return changed;
 }
@@ -1622,9 +1856,10 @@ let composing = false, WAIT = false;
 const field$ = a => { if (!a || !a.dataset) return ""; const d = a.dataset;
   if (d.bind) return d.bind.replace(/\./g, "/"); if (d.jtext) return STG() + "/judge/" + d.jtext + "/text";
   if (d.pickText != null) { const p = S.s0.picks[+d.pickText]; return p ? "s0/pt/" + (p.code || "_" + d.pickText) : ""; }
-  if (d.pedit) return (S.s2.add.some(x => x.id === d.pedit) ? "s2/at/" + d.pedit : "s2/judge/" + d.pedit + "/text"); return ""; };
+  if (d.pedit) return (S.s2.add.some(x => x.id === d.pedit) ? "s2/at/" + d.pedit : "s2/judge/" + d.pedit + "/text");
+  if (d.redit) return S.s4.add.some(x => x.id === d.redit) ? "s4/at/" + d.redit : "s4/judge/" + d.redit + "/text"; return ""; };
 const focusKey = () => field$(document.activeElement);
-const holding = k => { const a = document.activeElement; return focusKey() === k && (composing || !!(a.dataset && a.dataset.pedit)); };
+const holding = k => { const a = document.activeElement; return focusKey() === k && (composing || !!(a.dataset && (a.dataset.pedit || a.dataset.redit))); };
 function repaint(){
   if (CHOOSE) { draw(); return; }
   if (composing || PDOWN || DRAG) { WAIT = true; return; } WAIT = false;
@@ -1632,7 +1867,7 @@ function repaint(){
   try { R.innerHTML = STEPS[S.step].r() + nav(); if (STEPS[S.step].after) STEPS[S.step].after(); refresh(); } finally { ROOT = null; }
   morph($("main"), R); drawRail(); marks();
 }
-const mkey = n => n.nodeType !== 1 ? "" : n.id || n.dataset.unit || n.dataset.key || n.dataset.bind || n.dataset.pedit || "";
+const mkey = n => n.nodeType !== 1 ? "" : n.id || n.dataset.unit || n.dataset.key || n.dataset.bind || n.dataset.pedit || n.dataset.redit || "";
 function morph(a, b){
   const act = document.activeElement, has = n => n === act || n.contains(act);
   let x = a.firstChild;
@@ -1649,7 +1884,7 @@ function sameNode(a, b){
   if (a.dataset.keep != null) return;
   [...b.attributes].forEach(t => { if (a.nodeName === "DETAILS" && t.name === "open") return; if (a.getAttribute(t.name) !== t.value) a.setAttribute(t.name, t.value); });
   [...a.attributes].forEach(t => { if (!b.hasAttribute(t.name) && !(a.nodeName === "DETAILS" && t.name === "open") && t.name !== "data-who") a.removeAttribute(t.name); });
-  if (a.dataset.pedit) { if (a !== document.activeElement && a.innerHTML !== b.innerHTML) a.innerHTML = b.innerHTML; return; }
+  if (a.dataset.pedit || a.dataset.redit) { if (a !== document.activeElement && a.innerHTML !== b.innerHTML) a.innerHTML = b.innerHTML; return; }
   if (a.nodeName === "INPUT" && /radio|checkbox/.test(a.type)) { a.checked = b.checked; return; }
   if (a.nodeName === "SELECT") { if (a.innerHTML !== b.innerHTML) a.innerHTML = b.innerHTML; a.value = b.value; return; }
   if (/^(INPUT|TEXTAREA)$/.test(a.nodeName)) { if (field$(a) && a.value !== b.value) setField(a, b.value); return; }
@@ -1665,7 +1900,7 @@ const pcol = n => PAL[[...n].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7)
 const short = n => String(n).replace(/\(.*$/, "");
 function marks(){
   $("main").querySelectorAll("[data-who]").forEach(e => e.removeAttribute("data-who"));
-  PEOPLE.filter(p => p.f).forEach(p => { const e = [...$("main").querySelectorAll("[data-bind],[data-jtext],[data-pick-text],[data-pedit]")].find(x => field$(x) === p.f); if (!e) return;
+  PEOPLE.filter(p => p.f).forEach(p => { const e = [...$("main").querySelectorAll("[data-bind],[data-jtext],[data-pick-text],[data-pedit],[data-redit]")].find(x => field$(x) === p.f); if (!e) return;
     const w = e.closest(".pline,.f,.cand") || e.parentElement; w.dataset.who = short(p.n) + " 쓰는 중"; w.style.setProperty("--wc", pcol(p.n)); });
 }
 function drawPeople(){
@@ -1812,12 +2047,12 @@ function sendCard(){
 }
 function send(){
   if (PREVIEW) return openShow(0, true); if (!login) return;
-  const no = [["평가 요소", S.s1.final], ["발문", S.s2.q], ["탐구 질문", S.s3.t], ["질문 초점", S.s3.fo]].filter(x => !x[1].trim()).map(x => x[0]);
+  const no = [["평가 요소", S.s1.final], ["발문", S.s2.q], ["채점기준표", S.s4.final], ["탐구 질문", S.s3.t], ["질문 초점", S.s3.fo]].filter(x => !x[1].trim()).map(x => x[0]);
   if (no.length && !confirm(`아직 비어 있는 칸이 있어요: ${no.join(", ")}\n비어 있는 내용은 발표 화면에 나오지 않아요. 그래도 제출할까요?`)) return;
   S.s3.sent = Date.now() + "|" + login.name; touched(); draw(); GR.list = null; openShow(DOC === "g" ? login.g : 0, true); loadGroups();
 }
-/* 모둠원 한 명이 제출하면 4단계를 보고 있는 모둠원 화면에도 함께 열림 */
-function cheer(){ if (S.step === 4 && !SH && !focusKey()) { openShow(DOC === "g" ? login.g : 0, true); loadGroups(); } }
+/* 모둠원 한 명이 제출하면 마지막 단계를 보고 있는 모둠원 화면에도 함께 열림 */
+function cheer(){ if (S.step === STEPS.length - 1 && !SH && !focusKey()) { openShow(DOC === "g" ? login.g : 0, true); loadGroups(); } }
 
 const lines = t => String(t || "").split("\n").map(l => l.trim()).filter(Boolean);
 function crew(){
@@ -1835,6 +2070,7 @@ function cover(){
 const PAGES = [["표지", "dark cover", cover],
   ["평가 요소", "", () => docElems().length ? `<div class="sstd">${stdHtml()}</div><ol class="se">${docElems().map((t, i) => `<li style="${ECOL(i)}"><i>${i + 1}</i><span>${esc(t)}</span></li>`).join("")}</ol>` : ""],
   ["평가 문항", "", () => S.s2.q.trim() ? `<div class="dbox">${itemBlock(docLinks())}</div>` : ""],
+  ["채점기준표", "", () => rubHtml(false)],
   ["탐구 질문", "", () => lines(S.s3.t).length ? `<ol class="sq">${lines(S.s3.t).map((t, i) => `<li><i>${i + 1}</i><span>${esc(t.replace(/^(?:[①-⑳]|\d+[.)])\s*/, ""))}</span></li>`).join("")}</ol>` : ""],
   ["질문 초점", "dark hero", () => S.s3.fo.trim() ? `<p class="hk">${esc(S.s3.kind.trim() || "질문 초점")}</p><div class="ht">${lines(S.s3.fo).map(t => `<p>${esc(t)}</p>`).join("")}</div>${S.s3.src.trim() ? `<p class="hs">${esc(S.s3.src)}</p>` : ""}` : ""],
   ["떠오른 질문", "", () => { const w = S.s3.w, on = w.filter(x => x.on).length; return w.length ? `${on ? `<p class="wn">질문 ${w.length}개 가운데 <b>${on}개</b>가 우리 문항으로 이어졌어요</p>` : ""}${wondHtml(false)}` : ""; }]];
