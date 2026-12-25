@@ -183,6 +183,10 @@ function row_(sh, k, id){
   return 0;
 }
 function write_(k, id, doc){
+  const lock = LockService.getUserLock(); lock.waitLock(20000);   // 시트에 쓰는 동안 다른 모둠의 주고받기를 막지 않게 따로 잠금. 두 사람이 한꺼번에 같은 모둠 줄을 새로 만들지 않게
+  try { doc = cached_(k, id) || doc; put_row_(k, id, doc); } finally { lock.releaseLock(); }
+}
+function put_row_(k, id, doc){
   const f = x => { const t = (doc.f[x] || [""])[0]; return t[0] === "s" ? t.slice(1) : ""; }, arr = x => { try { const a = JSON.parse((doc.f[x] || ["j[]"])[0].slice(1)); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
   const safe = t => { t = String(t).slice(0, CHUNK); return /^[=+\-@]/.test(t) ? "'" + t : t; };
   const js = JSON.stringify(doc);
@@ -191,9 +195,7 @@ function write_(k, id, doc){
     f("s2/q"), f("s2/d"), f("s2/c"), f("s3/t"), [f("s3/kind"), f("s3/fo"), f("s3/src")].filter(String).join("\n"),
     arr("s3/w").map((x, i) => (i + 1) + ". " + x.text + " (" + x.by + ")").join("\n")].map(safe));
   for (let i = 0; i < DATA_N; i++) { const s = js.slice(i * CHUNK, (i + 1) * CHUNK); row.push(s ? "~" + s : ""); }
-  const lock = LockService.getScriptLock(); lock.waitLock(12000);   // 두 사람이 한꺼번에 같은 모둠 줄을 새로 만들지 않게
-  try {
-    const sh = sheet_(SHEET, HEAD), i = row_(sh, k, id);
-    if (i) sh.getRange(i, 1, 1, row.length).setValues([row]); else { sh.appendRow(row); SpreadsheetApp.flush(); }
-  } finally { lock.releaseLock(); }
+  const sh = sheet_(SHEET, HEAD), i = row_(sh, k, id);
+  if (i) sh.getRange(i, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
+  SpreadsheetApp.flush();
 }
