@@ -322,6 +322,7 @@ details.ex .exfoot{display:flex;justify-content:space-between;align-items:center
   html,body,.wrap,.layout,main,#docWrap{display:block!important;background:#fff!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;max-width:none!important}
   .doc{border:0;box-shadow:none;padding:0;font-size:12.5pt}
   .doc .dsec{break-after:avoid}
+  .doc .wl{grid-template-columns:repeat(4,1fr);gap:6px}.doc .wl .w{padding:6px 9px;gap:2px;font-size:10pt;break-inside:avoid}
 }
 .pline.added .body{color:#c3303b}
 .pgrip{flex:none;cursor:grab;user-select:none;touch-action:none;display:grid;place-items:center;width:22px;height:26px;margin:0 2px 0 -6px;border:1px solid #e0d8c6;border-radius:6px;background:#f6f1e6;color:#8a8270;font-size:15px;line-height:1}
@@ -363,7 +364,7 @@ details.ex .exfoot{display:flex;justify-content:space-between;align-items:center
 .flags{display:flex;flex-wrap:wrap;gap:6px}.rubsum{margin-bottom:8px}
 [data-who]>.rbody{border-radius:4px;box-shadow:0 0 0 2px var(--wc)}
 .dsub{font-size:12px;color:var(--dm)}.dtab td.sc{white-space:nowrap}.dnotes{font-size:12.5px;color:var(--dm);margin-top:6px}
-@media (max-width:560px){.rpaper{padding:10px}.rtbl{font-size:13px}.rtbl th,.rtbl td{padding:5px 6px}.rtbl th{white-space:normal}.rtbl td.rel{min-width:78px}.rtbl td.rsc{width:44px;white-space:normal}}
+@media (max-width:560px){.dtab .sc{white-space:normal!important}.rpaper{padding:10px}.rtbl{font-size:13px}.rtbl th,.rtbl td{padding:5px 6px}.rtbl th{white-space:normal}.rtbl td.rel{min-width:78px}.rtbl td.rsc{width:44px;white-space:normal}}
 .show .dtab,.show .dsub{font-size:.8em}.show .dtab th,.show .dtab td{padding:.45em .7em;border-color:#8794a8}
 .aimemo p{white-space:pre-wrap}
 .aimemo{background:var(--warn-soft);border-radius:8px;padding:8px 12px;font-size:13.5px;margin-bottom:8px}.aimemo b{color:var(--warn);font-size:12.5px}
@@ -409,7 +410,7 @@ details.ex .exfoot{display:flex;justify-content:space-between;align-items:center
   .grid,.roles,.login{grid-template-columns:minmax(0,1fr)}
   .head h1{font-size:21px}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.show .stl .w{animation:none!important}*{transition:none!important}}
 /* 모둠 공동 작성 */
 .people{display:flex;flex-wrap:wrap;gap:6px}
 .pp{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600;white-space:nowrap}
@@ -447,6 +448,24 @@ details.ex .exfoot{display:flex;justify-content:space-between;align-items:center
 .w.k{background:#e3f3ea;border-color:#94cfab}.w p{font-weight:600}.w small{color:#4d5a6b}
 .wf{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
 .wb{all:unset;cursor:pointer;border:1px solid #c9bd8a;border-radius:7px;padding:3px 9px;font-size:12.5px;background:#fff;color:#1a2330}.w.k .wb[data-won]{border-color:#1e7a4c;color:#1e7a4c;font-weight:600}.wb.x{color:#c3303b}.wb:focus-visible{outline:2px solid var(--accent)}
+.fim{display:grid;gap:10px;justify-items:center;align-items:center}.fim.n2,.fim.n3,.fim.n4{grid-template-columns:1fr 1fr}.fim .vf.dimg{margin:0}.fim .vf.dimg img{border-radius:8px;max-height:420px}
+.focus.none{background:var(--bg);color:var(--muted);border:1.5px dashed var(--line);padding:48px 20px;font-size:14.5px}
+.ourq{background:var(--bg);border-radius:8px;padding:12px 14px;margin-bottom:12px;font-size:15px;line-height:1.6}.ourq small,.reveal small{display:block;font-size:13px;color:var(--muted)}
+.kinds{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.kind{all:unset;box-sizing:border-box;cursor:pointer;border:1.5px solid var(--line);border-radius:10px;padding:14px 12px;display:grid;gap:4px;align-content:start;justify-items:center;text-align:center;word-break:keep-all}
+.kind svg{width:30px;height:30px;fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.kind b{font-size:15.5px}.kind span{font-size:13px;color:var(--muted);line-height:1.45}
+.kind:hover{border-color:var(--accent)}.kind:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.kind[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.kind[aria-pressed=true] svg{stroke:var(--accent-ink)}.kind[aria-pressed=true] span{color:inherit;opacity:.9}
+.mk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}.mkl{display:grid;gap:12px}.mkr{position:sticky;top:90px}.mkt{font-weight:600;font-size:14px;margin:0 0 6px}
+.drop{border:2px dashed #9db4d8;border-radius:10px;background:var(--accent-soft);padding:20px 14px;display:grid;gap:8px;justify-items:center;text-align:center;font-size:14px}.drop b{font-size:16px}.drop.over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--surface))}.drop.busy{opacity:.6}
+.drop kbd{font:600 12.5px var(--font);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:var(--surface);padding:1px 6px}.dmsg{margin:0;color:var(--pen);font-weight:600}
+.ths{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.th{border:1px solid var(--line);border-radius:8px;padding:6px;display:grid;gap:6px;justify-items:center;align-content:space-between}.th .vf.dimg{margin:0}.th .vf.dimg img{max-height:84px}.th button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:none;border-radius:6px;padding:1px 10px;cursor:pointer;color:var(--pen)}
+.aid{border:1px solid var(--line);border-radius:10px;margin-top:14px}.aid>summary{cursor:pointer;padding:12px 14px;font-weight:600;color:var(--accent)}.aid>div{padding:0 14px 14px;display:grid;gap:12px}
+.cks{display:grid;gap:8px;margin-bottom:12px}.cks label{display:flex;gap:10px;align-items:center;font-size:16px;cursor:pointer}.cks input{width:20px;height:20px;accent-color:var(--ok);flex:none}
+.reveal{border:1.5px solid var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--surface));border-radius:10px;padding:14px 16px;display:grid;gap:3px;line-height:1.6}.reveal b{font-size:19px}.reveal b+small{margin-top:8px}.reveal p{margin:0;font-size:16px}
+.live{border:2px solid #12305f}.live.on{border-color:var(--ok)}.bh{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.bh b{font-size:19px}.bh span{font-size:13.5px;font-weight:600;background:#12305f;color:#fff;border-radius:6px;padding:3px 10px}.live.on .bh span{background:var(--ok)}
+.live .focus{padding:28px 20px}.live .focus .t{font-size:22px}.live #btIn{font-size:17px;padding:12px}.lbar{background:#12305f!important;border-color:#12305f!important;color:#fff}.lbar b{color:#ffd24a}.lbar .btn{background:#ffd24a;border-color:#ffd24a;color:#12305f;font-weight:700}
+.send>.wn{font-size:17px;margin:4px 0 0}.live>.wn{font-size:17px}.gc p.lock{color:var(--muted);font-size:13.5px}.dgoal{margin-top:10px}.dgoal>b{font-size:.92em}
+@media (prefers-reduced-motion:no-preference){.reveal{animation:up .5s both}}
+@media (max-width:900px){.kinds{grid-template-columns:1fr 1fr}.mk{grid-template-columns:1fr}.mkr{position:static}}
 .wadd{display:grid;grid-template-columns:1fr auto;gap:8px}
 .dinq{display:grid;gap:4px}
 /* 모둠별 설계안, 발표 화면 */
@@ -476,13 +495,19 @@ details.ex .exfoot{display:flex;justify-content:space-between;align-items:center
 .sq{gap:0}.sq li{display:flex;gap:.8em;align-items:baseline;font-size:1.55em;font-weight:600;line-height:1.45;padding:.65em 0;border-top:1px solid #cfd8e5}.sq li:last-child{border-bottom:1px solid #cfd8e5}.sq i{flex:none;font-style:normal;font-size:1.5em;font-weight:700;line-height:1;color:#1d4e9e;min-width:1em}
 .show .dbox,.show .dbox *{font-size:1em}.show .dbox{border-color:#8794a8;padding:1em 1.2em}.show .cap,.show .pcondh{font-weight:700}.show .edot{width:1.6em;height:1.6em;font-size:.8em}
 .hero .in{text-align:center;justify-items:center;gap:1em}.hk{color:var(--gd);font-weight:600;font-size:1.1em}.ht{font-size:2.5em;font-weight:700;line-height:1.45;letter-spacing:-.02em;text-wrap:balance;display:grid;gap:.1em}.hs{font-size:.75em;color:#b6c5de;overflow-wrap:anywhere}
+.hb{display:grid;gap:1em;justify-items:center;align-items:center}.hb.pic:has(.ht){grid-template-columns:1.15fr 1fr}.hb.pic .ht{font-size:1.7em;text-align:left}.show .fim .vf.dimg img{max-height:58vh}.show .fim:not(.n1) .vf.dimg img{max-height:31vh}.hs a{color:var(--gd)}
+.show .btn.rv{font-size:18px;font-weight:700;padding:12px 22px;margin-left:auto}
+.st{display:grid;gap:1.4em;width:100%;justify-items:center}.stf{display:grid;gap:.8em;justify-items:center;min-width:0}.stw{color:var(--gd);font-weight:600;font-size:1.15em}.st.q{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;justify-items:stretch}.st.q .ht{font-size:1.7em}.st.q .hb.pic{grid-template-columns:1fr}.st.q .hb.pic .ht{text-align:center;font-size:1.35em}.st.q .fim .vf.dimg img{max-height:44vh}
+.stq{text-align:left;min-width:0}.stn{font-weight:600;color:var(--gd);margin:0 0 .5em}.stn b{font-size:1.5em}.stl{display:grid;grid-template-columns:1fr 1fr;gap:.6em;max-height:64vh;overflow:auto;align-content:start}.show .stl .w{padding:.7em .85em;gap:.3em}.show .stl .w p{font-size:.92em;line-height:1.45}
+.show:not(.x) .stl .w{animation:pop .5s cubic-bezier(.2,.9,.3,1.2) both}@keyframes pop{from{opacity:0;transform:scale(.8)}}
+.goal{border-left:5px solid #1d4e9e;padding-left:1em;display:grid;gap:.1em}.goal small{color:#33455f;font-size:.8em}.goal b{font-size:1.5em;line-height:1.4}
 .wn{font-size:1.25em;font-weight:600}.wn b{color:#1a7a45;font-size:1.35em}.show .wl{grid-template-columns:repeat(auto-fill,minmax(min(100%,14em),1fr));gap:.7em}.show .w{padding:.9em 1em}.show .w p{font-size:1em;line-height:1.5}.show .w small{font-size:.65em}
 @keyframes fade{from{opacity:0}}@keyframes up{from{opacity:0;transform:translateY(.7em)}}@keyframes fall{0%{transform:none;opacity:1}85%{opacity:1}100%{transform:translate(var(--x),108vh) rotate(var(--r));opacity:0}}
 .cf{position:absolute;inset:0;overflow:hidden;pointer-events:none}.cf i{position:absolute;top:-3vh;width:10px;height:16px;border-radius:2px;animation:fall 3s cubic-bezier(.3,.2,.6,1) both}
 @media (prefers-reduced-motion:no-preference){.show:not(.still) :is(.cv>*,.sstd,.se li,.sq li,.ht p,.hk,.hs,.wn,.w,.dbox){animation:up .55s cubic-bezier(.2,.7,.2,1) both}
 .show:not(.still) :is(.cv>:nth-child(2),.se li:nth-child(1),.sq li:nth-child(1),.ht p:nth-child(1),.w:nth-child(1)){animation-delay:.12s}.show:not(.still) :is(.cv>:nth-child(3),.se li:nth-child(2),.sq li:nth-child(2),.ht p:nth-child(2),.w:nth-child(2)){animation-delay:.26s}.show:not(.still) :is(.cv>:nth-child(4),.se li:nth-child(n+3),.sq li:nth-child(n+3),.ht p:nth-child(n+3),.w:nth-child(n+3)){animation-delay:.4s}.show:not(.still) .cs{animation:fade .7s .6s both}}
 @media (prefers-reduced-motion:reduce){.cf{display:none}}
-@media (max-width:640px){.show nav button{font-size:0;padding:8px 0}.cv h1{font-size:1.9em}.ht{font-size:1.5em}.se li,.sq li{font-size:1.1em}.show .btn{white-space:nowrap}}
+@media (max-width:640px){.st.q{grid-template-columns:1fr}.stl{max-height:none}.show .btn.rv{font-size:15px;padding:10px 12px}.hb.pic:has(.ht){grid-template-columns:1fr}.show nav button{font-size:0;padding:8px 0}.cv h1{font-size:1.9em}.ht{font-size:1.5em}.se li,.sq li{font-size:1.1em}.show .btn{white-space:nowrap}}
 .login{grid-template-columns:1fr 1fr!important}.lg2{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media print{.show{display:none!important}.focus{background:#fff;color:#000;border:1.5px solid #000}.focus,.w{break-inside:avoid}.w,.w.k{background:#fff;border-color:#888}}
 @media (max-width:560px){.login{grid-template-columns:1fr!important}.cand-h .ct{flex-basis:200px}}
@@ -516,6 +541,7 @@ details.ex .exfoot{display:flex;justify-content:space-between;align-items:center
 </header>
 
 <div class="wrap" id="appWrap">
+  <div class="banner lbar" id="liveBar" role="status" hidden></div>
   <div class="banner" id="sampleBanner" hidden><span><b>예시 둘러보기</b> 통합사회2 장애인 고용 의무제도 수업의 설계안이에요. 고쳐도 저장되지 않아요. 왼쪽 단계를 눌러 살펴보세요.</span><button class="btn primary" type="button" id="bannerGo">로그인하고 시작하기</button></div>
   <div class="layout" style="margin-top:16px">
     <nav class="rail" id="rail" aria-label="실습 단계"></nav>
@@ -595,9 +621,13 @@ const blank = () => ({
   s0:{ level:"고등학교", grade:"1학년", subject:"", subjKey:"", area:"", q:"", picks:[], code:"", std:"", levels:"", context:"" },
   s1:{ ai:"", final:"", judge:{} },
   s2:{ type:"논술형", situation:"", points:"", ai:"", q:"", d:"", c:"", judge:{}, link:{}, linkSrc:"", linkAI:false, add:[], order:{}, etc:"", dimg:{}, pimg:{}, dmap:{} },
-  s3:{ ai:"", judge:{}, t:"", kind:"", fo:"", src:"", w:[], title:"", sent:"" },   // 질문 초점
+  /* 질문 초점: t 목표 질문, kind 형태, fo 글, im 사진, ck 점검, post 발표를 시작한 때, open 평가 설계안을 공개한 때,
+     bt 우리가 다른 모둠의 발표를 보고 쓴 질문, w 우리 질문 초점에 온 질문(g: 써 준 모둠), sig 다른 모둠의 발표 상태(누가 발표하고 공개했는지) */
+  s3:{ ai:"", judge:{}, t:"", kind:"", fo:"", src:"", im:[], ck:{}, post:"", open:"", bt:[], sig:"", w:[], title:"", sent:"" },
   s4:{ mode:"분석적", n:"3", ai:"", judge:{}, add:[], etc:"", final:"" }   // 채점기준표
 });
+/* 둘러보기에서 '지금 발표하는 모둠'으로 보여 줄 질문 초점 */
+const sampleNext = () => { const s = blank(); Object.assign(s.s3, { kind:"짧은 진술문", fo:"우리나라에는 아이를 낳을 수 있는 병원이 없는 지역이 있다.\n그곳의 임산부는 다른 지역의 병원으로 간다.", post:"1|예시 교사 4" }); return { g:4, names:[], st:s }; };
 /* 둘러보기 예시: 연수 PPT의 사례 (교육부·17개 시도교육청·한국교육과정평가원(2024) 예시 평가도구를 재구성) */
 const sample = () => {
   const s = blank(), it = stdPool().find(x => x.code === "10통사2-02-02");
@@ -650,19 +680,11 @@ const sample = () => {
 - 맞춤법과 띄어쓰기의 단순 실수는 감점하지 않음`;
   s.s4.judge = { e2l0:{ src:"제도 확대에 대한 입장을 밝히고 근거를 충분히 제시함", text:"제도 확대에 대한 입장을 밝히고, 선택한 관점에 기반한 근거 2가지가 모두 입장을 뒷받침함" } };
   s.s4.final = withS(s, rubText);
-  s.s3.ai = `■ 탐구 질문
-1. 자신이 선택하지 않은 결과에 대한 책임도 져야 하는가?
-2. 공동체를 위해 개인의 자유를 어디까지 제한할 수 있는가?
-3. 장애인 고용 의무제도를 확대하는 것은 정의로운가?
-■ 질문 초점 후보
-① 장애인 의무고용 대상 민간기업 과반수가 기준에 미달. 기업 인사 담당자는 의무고용의 부담을, 장애인 구직자는 일할 기회의 부족을 말한다. — 자료 종류: 통계와 인터뷰 — 이어지는 탐구 질문: 1, 2, 3
-② 장애인 의무고용제는 확대되어야 한다. — 자료 종류: 진술문 — 이어지는 탐구 질문: 3
-③ 장애인 고용 의무제도의 뜻과 역사를 정리한 글 — 자료 종류: 글 — 이어지는 탐구 질문: 3`;
-  const f = parseCands(s.s3.ai, "s3").map(x => x.text);
-  s.s3.judge = { 1:{ pick:"keep", src:f[0] }, 2:{ pick:"drop", src:f[1] }, 3:{ pick:"drop", src:f[2] } };
-  Object.assign(s.s3, { t:"1. 자신이 선택하지 않은 결과에 대한 책임도 져야 하는가?\n2. 공동체를 위해 개인의 자유를 어디까지 제한할 수 있는가?\n3. 장애인 고용 의무제도를 확대하는 것은 정의로운가?", kind:"통계와 인터뷰", title:"장애인 고용 의무제도, 확대해야 하는가?",
+  Object.assign(s.s3, { t:"장애인 고용 의무제도를 확대하는 것은 정의로운가?", kind:"기사·인터뷰", title:"장애인 고용 의무제도, 확대해야 하는가?",
     fo:"장애인 의무고용 대상 민간기업 과반수가 기준에 미달\n기업 인사 담당자는 의무고용의 부담을,\n장애인 구직자는 일할 기회의 부족을 말한다",
-    w:[["w1", "예시 교사 1", "기업이 부담을 느끼는데도 의무로 정해야 할까?", 1], ["w2", "예시 교사 2", "일할 기회가 부족한 것은 누구의 책임일까?", 1], ["w3", "예시 교사 3", "기준은 누가, 어떻게 정했을까?", 0], ["w4", "예시 교사 1", "의무고용이 다른 구직자에게는 공정할까?", 1]].map(([id, by, text, on]) => ({ id, by, text, on:!!on })) });
+    ck:{ a:true, b:true, c:true },
+    w:[["w1", "예시 교사 4", "기업이 부담을 느끼는데도 의무로 정해야 할까?", 1], ["w2", "예시 교사 5", "일할 기회가 부족한 것은 누구의 책임일까?", 1], ["w3", "예시 교사 6", "기준은 누가, 어떻게 정했을까?", 0], ["w4", "예시 교사 4", "의무고용이 다른 구직자에게는 공정할까?", 1]].map(([id, by, text, on]) => ({ id, by, g:4, text, on:!!on })),
+    bt:[["b1", "예시 교사 1", "병원이 없는 지역은 어떻게 정해진 걸까?"], ["b2", "예시 교사 2", "사는 곳 때문에 진료를 받기 어려운 것은 공정한가?"]].map(([id, by, text]) => ({ id, by, to:4, text })) });
   return s;
 };
 
@@ -789,34 +811,23 @@ ${v("s0.std","성취기준")}
 
 [생성 후 자체 검토]
 인접한 두 점수의 기준을 비교하세요. 같은 핵심 수행을 평가하는지, 실제 답안의 어떤 차이를 보고 두 점수를 구분할 수 있는지 확인하세요. 사고 과정이 핵심인데 포함된 내용의 개수만 달라지거나 두 수준의 경계가 모호하면 기준을 고치세요. 검토 결과는 수정한 채점기준표에 반영하고, 지정된 출력 형식을 유지하세요.`,
-  4: () => `아래 서·논술형 평가 문항에서 거꾸로 출발해, 이 문항과 이어지는 수업의 탐구 질문과 질문 초점 후보를 제안해 주세요.
-질문 초점(Question Focus)은 수업을 시작할 때 학생에게 보여 주는 자료나 장면입니다. 질문이 아니라 학생 스스로 질문을 만들게 하는 출발점입니다.
+  4: () => `아래 서·논술형 평가 문항과 이어지는 수업에서 쓸 질문 초점의 소재를 추천해 주세요.
+질문 초점(Question Focus)은 수업을 시작할 때 학생에게 보여 주는 자료나 장면입니다. 질문이 아니라 학생 스스로 질문을 만들게 하는 출발점입니다. 질문 초점은 교사가 직접 만들 것이므로, 완성본이 아니라 소재와 찾는 방법을 알려 주세요.
 
 [학교급·학년·과목] ${who() || "⟦학교급·학년·과목⟧"}
 [성취기준]
 ${v("s0.std","성취기준")}
-[평가 요소]
-${v("s1.final","1단계 확정 평가 요소")}
 [발문] ${v("s2.q","2단계 확정 발문")}
-[자료] ${v("s2.d","2단계 확정 자료")}
-[조건] ${v("s2.c","2단계 확정 조건")}
-[수업 맥락] ${v("s0.context","수업 맥락")}
+[목표 질문] ${v("s3.t","학생이 떠올렸으면 하는 질문")}
+[만들려는 형태] ${v("s3.kind","질문 초점의 형태")}
 
 요청
-1. 학생이 이 문항에 답하려면 수업에서 탐구해야 할 탐구 질문을 2~3개 쓰세요. 한 문장으로 답이 정해지지 않고, 자료를 찾고 생각을 나누어야 답할 수 있는 질문으로 쓰세요.
-2. 그 탐구 질문을 학생이 스스로 떠올리게 할 질문 초점 후보를 3개 제안하세요.
-   - 진술문, 통계, 사진이나 장면, 짧은 기사·인터뷰, 인용문 가운데 서로 다른 종류로 제안하세요.
-   - 학생에게 보여 줄 내용 그대로 쓰세요. 한눈에 읽을 수 있게 1~3문장으로 짧게 쓰세요.
-   - 질문의 형태로 쓰지 말고, 결론이나 논거를 미리 정리해 주지 마세요. 학생이 해석할 여백을 남기세요.
-   - 평가 문항에 나온 자료를 그대로 옮기지 마세요. 시험 문항이 미리 드러나면 안 됩니다.
-3. 확인하지 않은 수치나 발언을 실제인 것처럼 쓰지 마세요. 수치가 필요하면 [확인 필요]라고 표시하고, 어느 기관의 어떤 자료에서 찾을 수 있는지 적으세요.
+1. 학생이 [목표 질문]을 스스로 떠올리게 할 소재를 3개 추천하세요. 모두 [만들려는 형태]로 만들 수 있어야 합니다.
+2. 소재마다 어디에서 찾을 수 있는지(기관이나 언론사, 자료 이름, 검색어)를 쓰세요. 확인하지 않은 수치나 발언을 실제인 것처럼 쓰지 마세요. 수치가 필요하면 [확인 필요]라고 표시하세요.
+3. 결론이나 교사의 의견이 드러나는 소재는 피하고, 평가 문항에 나온 자료를 그대로 옮기지 마세요. 시험 문항이 미리 드러나면 안 됩니다.
 
-[출력 형식] 표를 쓰지 말고, 붙여 넣기 쉬운 줄글로 이렇게 쓰세요.
-■ 탐구 질문
-1. …
-2. …
-■ 질문 초점 후보
-① (학생에게 보여 줄 내용 그대로, 한 줄로) — 자료 종류: ○○ — 이어지는 탐구 질문: 1, 2
+[출력 형식] 표를 쓰지 말고 이렇게 쓰세요.
+① (소재 한 줄) — 찾을 곳과 검색어: ○○ — 학생이 떠올릴 만한 질문: ○○
 ② …`
 };
 
@@ -840,15 +851,14 @@ const howAI = to => `<div class="how"><p><b>이렇게 하세요</b> 이 앱에�
   <ol><li><b>프롬프트 복사</b><span>아래 프롬프트 상자의 [복사]를 눌러요.</span></li>
   <li><b>내가 쓰는 AI에 붙여 넣기</b><span>챗GPT, 제미나이, 클로드 등을 새 창으로 열어 대화 칸에 붙여 넣고 보내요. 학교나 교육청에서 허용한 AI를 쓰세요.</span></li>
   <li><b>AI의 답 복사</b><span>답이 끝나면 답 아래의 복사 단추를 눌러요.</span></li>
-  <li><b>이 화면에 붙여 넣기</b><span>돌아와서 ${to}번의 'AI가 준 답' 칸에 붙여 넣어요.</span></li></ol>${DOC === "m" ? "" : `<p>${SHARE}</p>`}</div>`;
-const promptCard = (n, k, extra) => card(n, "프롬프트 복사해서 AI에 붙여 넣기",
-  `${howAI(n + 1)}<p class="hint">앞에서 쓴 내용이 자동으로 들어가요. <span class="miss">[빨간 괄호]</span>는 아직 비어 있는 칸이에요.</p>${extra || ""}
-   <div class="prompt"><div class="bar">프롬프트<span class="pnote">연수 실습용 예시 프롬프트예요. 결과는 꼭 검토하고 고쳐 쓰세요.</span><button class="btn primary" type="button" data-copy="prompt">복사</button></div><pre id="promptText"></pre></div>`);
+  <li><b>이 화면에 붙여 넣기</b><span>돌아와서 ${to} 'AI가 준 답' 칸에 붙여 넣어요.</span></li></ol>${DOC === "m" ? "" : `<p>${SHARE}</p>`}</div>`;
+const promptBox = to => `${howAI(to)}<p class="hint">앞에서 쓴 내용이 자동으로 들어가요. <span class="miss">[빨간 괄호]</span>는 아직 비어 있는 칸이에요.</p>
+   <div class="prompt"><div class="bar">프롬프트<span class="pnote">연수 실습용 예시 프롬프트예요. 결과는 꼭 검토하고 고쳐 쓰세요.</span><button class="btn primary" type="button" data-copy="prompt">복사</button></div><pre id="promptText"></pre></div>`;
+const promptCard = n => card(n, "프롬프트 복사해서 AI에 붙여 넣기", promptBox(n + 1 + "번의"));
 const aiCard = (n, p, ph) => card(n, "AI 결과 붙여 넣기", `${field("AI가 준 답", p, { area:true, rows:8, ph })}<p class="hint">붙여 넣은 내용은 비교용 기록이에요. 확정본은 아래에서 교사가 직접 써요.</p>`);
 const nav = () => `<div class="nav">${S.step > 0 ? `<button class="btn" type="button" data-go="${S.step - 1}">← 이전 단계</button>` : "<span></span>"}${S.step < STEPS.length - 1 ? `<button class="btn primary" type="button" data-go="${S.step + 1}">다음 단계 →</button>` : ""}</div>`;
 const head = (eyebrow, title, lead, ai, me) => `<div class="head"><span class="eyebrow">${eyebrow}</span><h1>${title}</h1><p class="lead">${lead}</p>${ai ? `<div class="roles"><div class="role ai"><b>AI가 하는 일</b>${ai}</div><div class="role me"><b>교사가 판단할 일</b>${me}</div></div>` : ""}</div>`;
 
-const STG = () => STEPS[S.step].pk === 4 ? "s3" : "s1";   // 후보 판단이 있는 단계의 자료
 const SHARE = "모둠에서 <b>한 사람만</b> 하면 돼요. 붙여 넣은 답은 모둠원 모두의 화면에 나와요.";
 const WE = () => DOC === "m" ? "내가" : "우리 모둠이";
 const STEPS = [
@@ -864,33 +874,39 @@ const STEPS = [
       ${field("수업 맥락: 우리 모둠의 질문 중심 수업", "s0.context", { ex:true, area:true, rows:7, full:true, hint:"이미 설계한 수업이 있으면 그 흐름을, 없으면 어떻게 진행하고 싶은지 써 주세요", ph:"예)\n· 배운 내용: ○○에 대해 배운 후\n· 질문 생성하기: 학생이 어떤 자료를 보고 질문을 만드는지\n· 질문으로 학습 설계하기: 탐구 질문을 어떻게 고르고 다듬는지\n· 질문에 답 찾기: 무엇을 어떻게 탐구하는지\n· 내 말로 학습 종합하기: 배운 것을 어떻게 정리하는지" })}</div>`) +
     `<div class="warn"><b>시작 전에</b> 학생 이름·학번 같은 개인정보는 어떤 AI에도 넣지 않아요. AI 도구는 학교나 교육청에서 허용한 것을 쓰세요.</div>`, after:drawPicker },
   { t:"평가 요소 뽑기", pk:1, zone:"core", ai:true, after:drawJudge, r:() => head("AI 활용 ①", "성취기준에서 평가 요소 뽑기", "성취기준을 지식·이해, 과정·기능, 가치·태도로 나누고, 서·논술형으로 평가할 핵심 요소를 고릅니다.", "성취기준을 분해해 평가 요소 후보를 많이 내놓기", "후보 중 무엇을 평가할지 고르고, 수업에서 다룬 범위로 줄이기") +
-    promptCard(1, 1) + aiCard(2, "s1.ai", "AI가 준 평가 요소 후보를 붙여 넣으세요") + judgeCard(3) +
+    promptCard(1) + aiCard(2, "s1.ai", "AI가 준 평가 요소 후보를 붙여 넣으세요") + judgeCard(3) +
     card(4, `확정: ${WE()} 고른 평가 요소`, field("평가 요소 (2~4개)", "s1.final", { ex:true, area:true, rows:5, final:true, ph:"① …하기\n② …하기" })) },
   { t:"문항 초안", short:"문항 초안 만들기", pk:2, zone:"core", ai:true, after:drawItem, r:() => head("AI 활용 ②", "발문·자료·조건으로 문항 초안 만들기", "확정한 평가 요소로 문항의 세 부분(발문, 자료, 조건)을 짜고, 문항 검토 관점으로 고칩니다.", "발문·자료·조건 틀에 맞춘 초안과 변형 문항 만들기", "자료의 사실 확인, 정답 암시와 모호한 조건 걸러 내기") +
     card(1, "문항 설계 정보", `<div class="grid">${radios("문항 유형", "s2.type", ["서술형", "논술형"])}${field("배점", "s2.points", { ph:"예: 10" })}
       ${field("문항에 담고 싶은 것", "s2.situation", { full:true, area:true, rows:3, hint:"<b>구체적으로 쓸수록 문항이 좋아져요.</b> 상황·맥락, 다룰 사례, 자료의 종류·개수, 답안 분량을 적어 보세요. 비워 두면 AI가 방향을 정하고, 다른 방향 아이디어 2개도 함께 줘요", ph:"예: 시청에 낼 제안글 · 우리 지역 도서관 사례 · 제시문 2개(실제 원문 1, 문항용 가상 자료 1) · 900자 내외" })}</div>`) +
-    promptCard(2, 2) + aiCard(3, "s2.ai", "AI가 만든 문항 초안을 붙여 넣으세요") + itemCard(4) +
+    promptCard(2) + aiCard(3, "s2.ai", "AI가 만든 문항 초안을 붙여 넣으세요") + itemCard(4) +
     card(5, `확정: ${WE()} 고친 문항`, `${field("발문", "s2.q", { ex:true, area:true, rows:3, final:true })}${field("자료", "s2.d", { ex:true, area:true, rows:5, final:true })}<p class="hint" style="margin:-4px 0 10px">그래프·지도 같은 자료 그림은 위 시험지의 자료 상자에서 <b>[+ 그림]</b>으로 넣어요.</p>${field("조건", "s2.c", { ex:true, area:true, rows:4, final:true })}`) },
   { t:"채점기준표 만들기", pk:3, zone:"core", ai:true, after:drawRub, r:() => head("AI 활용 ③", "채점기준표 만들기", "확정한 평가 요소와 문항으로 채점 요소, 배점, 수준별 기준을 정합니다.", "채점 요소별 수준과 부분점수 기준 초안 쓰기", "수준이 겹치거나 빈 곳, 채점자마다 다르게 읽힐 말 고치기") +
     card(1, "채점 방식", `<div class="grid">${radios("채점 방식", "s4.mode", ["분석적", "총체적"])}${radios("수준 수", "s4.n", ["3", "4", "5"])}</div>
       <p class="hint">분석적 채점은 평가 요소마다 점수를 매겨 합산하고, 총체적 채점은 답안 전체를 한 번에 판단해요. 구체적인 피드백이 필요하면 분석적 채점이 알맞아요.</p>`) +
-    promptCard(2, 3) + aiCard(3, "s4.ai", "AI가 만든 채점기준표를 붙여 넣으세요") + rubCard(4) +
+    promptCard(2) + aiCard(3, "s4.ai", "AI가 만든 채점기준표를 붙여 넣으세요") + rubCard(4) +
     card(5, `확정: ${WE()} 고친 채점기준표`, field("채점기준표", "s4.final", { ex:true, area:true, rows:14, final:true })) },
-  { t:"질문 초점 찾기", short:"문항에 맞는 질문 초점 찾기", pk:4, zone:"core", ai:true, after:() => { drawJudge(); drawWond(); }, r:() => head("AI 활용 ④", "문항에 맞는 질문 초점 찾기", "완성한 문항에서 거꾸로 출발해, 학생이 탐구 질문을 스스로 만들게 할 질문 초점을 찾습니다.", "문항과 이어지는 탐구 질문과 질문 초점 후보 내놓기", "학생의 질문을 이끌어 내는지, 그 질문이 문항으로 이어지는지 판단하기") +
-    promptCard(1, 4) + aiCard(2, "s3.ai", "AI가 준 탐구 질문과 질문 초점 후보를 붙여 넣으세요") + focusJudge(3) +
-    card(4, `확정: ${WE()} 고른 탐구 질문과 질문 초점`, `${field("탐구 질문 (2~3개)", "s3.t", { ex:true, area:true, rows:3, final:true, hint:"문항에 답하려면 수업에서 탐구해야 할 질문", ph:"1. …\n2. …" })}${field("질문 초점", "s3.fo", { ex:true, area:true, rows:3, final:true, hint:"학생에게 보여 줄 내용 그대로. 사진이면 장면을 써요" })}
-      <div class="grid">${field("자료 종류", "s3.kind", { ph:"예: 통계, 사진, 인터뷰, 진술문" })}${field("출처나 링크", "s3.src", { hint:"(선택)", ph:"예: 기관명, 자료명, 연도, https://…" })}</div>`) +
-    card(5, "학생이 되어 질문 떠올려 보기", `<p class="hint">문항은 잠시 잊고, 질문 초점만 보고 떠오르는 질문을 ${DOC === "m" ? "" : "각자 "}적어 보세요. 그다음 우리 문항으로 이어지는 질문을 표시해요.</p><div id="wondBox"></div>
-      <div class="wadd"><input type="text" id="wondIn" maxlength="300" aria-label="떠오른 질문" placeholder="떠오른 질문을 쓰고 Enter"><button class="btn primary" type="button" data-wadd>붙이기</button></div>`) },
-  { t:"최종 설계안과 발표", short:"최종 설계안 확인하고 발표하기", pk:0, zone:"core", ai:false, after:drawGroups, r:() => head("실습 마무리", "최종 설계안 확인하고 발표하기", "1~4단계에서 확정한 내용이에요. 살펴본 뒤 최종 제출하면 발표 화면이 열려요.") + sendCard() + summaryHTML() +
-    `<section class="card"><div class="card-h"><h2>모둠별 설계안</h2><span class="sp"></span><button class="btn" type="button" data-gref>새로 고침</button></div><p class="hint">모둠마다 [발표 보기]를 누르면 발표 화면이 열려요. 개인 설계안은 여기에 나오지 않아요.</p><div id="groupList"></div></section>` + card("+", "프롬프트 모음", `<p class="hint">이번 설계에 쓴 프롬프트 4개를 한꺼번에 복사해 두고 다음 평가 때 다시 쓸 수 있어요.</p><div><button class="btn" type="button" data-copy="prompts">프롬프트 모음 복사</button></div>`) }
+  { t:"질문 초점 만들기", short:"문항에 맞는 질문 초점 만들기", pk:4, zone:"core", ai:false, r:() => head(DOC === "m" ? "직접 만들기" : "모둠이 함께 만들기", "문항에 맞는 질문 초점 만들기", `완성한 문항에서 거꾸로 출발해, 학생의 질문을 이끌어 낼 질문 초점을 직접 만들어요.`) +
+    card(1, "목표 질문 정하기", `${S.s2.q.trim() ? `<div class="ourq"><small>우리 평가 문항</small>${esc(S.s2.q)}</div>` : ""}${field("수업에서 학생이 스스로 떠올렸으면 하는 질문", "s3.t", { ex:true, area:true, rows:2, final:true, hint:"문항에 답하려면 탐구해야 할 질문", ph:"예: 이 제도를 확대하는 것은 정의로운가?" })}`) +
+    card(2, "질문 초점의 형태 고르기", `<div class="kinds">${KINDS.map(([k, d, , p]) => `<button type="button" class="kind" data-kind-pick="${k}" aria-pressed="${S.s3.kind === k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg><b>${k}</b><span>${d}</span></button>`).join("")}</div>`) +
+    card(3, "직접 만들기", `<div class="mk"><div class="mkl">
+      <div class="drop" id="foDrop"><b>사진이나 캡처를 여기에 끌어다 놓으세요</b><span>복사한 그림은 <kbd>Ctrl</kbd>+<kbd>V</kbd>로 붙여 넣어도 돼요.</span><button class="btn" type="button" data-fimg-add>파일 고르기</button></div><div id="foThumbs">${foThumbs()}</div>
+      <p class="hint">사진은 ${FIMG_N}장까지 넣을 수 있어요. PDF나 한글 파일은 화면을 캡처해서 붙여 넣으세요. 학생 얼굴이나 이름이 보이는 사진은 올리지 마세요.</p>
+      ${field("글", "s3.fo", { ex:true, area:true, rows:4, final:true, hint:"학생에게 보여 줄 내용 그대로", ph:(KINDS.find(x => x[0] === S.s3.kind) || KINDS[3])[2] })}${field("출처나 링크", "s3.src", { hint:"(선택)", ph:"예: 기관명, 자료명, 연도, https://…" })}</div>
+      <div class="mkr"><p class="mkt">학생이 볼 화면</p><div id="foView">${foView()}</div></div></div>
+      <details class="aid" id="aiHelp"><summary>막히면 AI에게 소재 추천받기</summary><div>${promptBox("바로 아래")}${field("AI가 준 답", "s3.ai", { area:true, rows:6, ph:"붙여 넣으면 모둠원이 함께 볼 수 있어요" })}</div></details>`) +
+    card(4, "점검하기", `<div class="cks">${CHECKS.map(([k, t]) => `<label><input type="checkbox" data-fck="${k}"${S.s3.ck[k] ? " checked" : ""}><span>${t}</span></label>`).join("")}</div>${DOC === "m" ? "" : `<p class="hint">발표할 때 이 화면을 가장 먼저 보여 줘요. 다른 모둠이 질문을 쓴 다음에 문항을 공개해요.</p>`}`) +
+    (DOC === "m" ? card(5, "학생이 되어 질문 떠올려 보기", `<p class="hint">문항은 잠시 잊고, 위 화면만 보고 떠오르는 질문을 적어 보세요. 그다음 문항으로 이어지는 질문을 표시해요.</p>${S.s3.w.length ? wondHtml(!PREVIEW) : ""}${wondIn()}`) : "") },
+  { t:"최종 설계안과 발표", short:"최종 설계안 확인하고 발표하기", pk:0, zone:"core", ai:false, after:drawGroups, r:() => head("실습 마무리", "최종 설계안 확인하고 발표하기", DOC === "m" ? "1~4단계에서 확정한 내용이에요. 살펴본 뒤 최종 제출하세요." : "설계안을 살펴본 뒤 최종 제출하세요. 발표는 질문 초점부터 보여 주고, 참여자의 질문을 받은 다음 평가 설계안을 공개해요.") + `<div id="liveBox">${liveBox()}</div>` + sendCard() + summaryHTML() +
+    `<section class="card"><div class="card-h"><h2>모둠별 설계안</h2><span class="sp"></span><button class="btn" type="button" data-gref>새로 고침</button></div><p class="hint">다른 모둠의 설계안은 그 모둠이 발표에서 공개한 다음에 볼 수 있어요. 개인 설계안은 여기에 나오지 않아요.</p><div id="groupList"></div></section>` + card("+", "프롬프트 모음", `<p class="hint">이번 설계에 쓴 프롬프트 4개를 한꺼번에 복사해 두고 다음 평가 때 다시 쓸 수 있어요.</p><div><button class="btn" type="button" data-copy="prompts">프롬프트 모음 복사</button></div>`) }
 ];
 
 /* ----- 설계안 요약 ----- */
 const PARTS = () => [
-  ["수업 정보", `${who()}\n${S.s0.std || ""}`.trim()], ["평가 요소", S.s1.final],
-  ["문항: 발문", S.s2.q], ["문항: 자료", S.s2.d], ["문항: 조건", S.s2.c], ["채점기준표", S.s4.final],
-  ["탐구 질문", S.s3.t], ["질문 초점", [S.s3.fo, S.s3.src && "출처: " + S.s3.src].filter(Boolean).join("\n")], ["질문 초점을 보고 떠오른 질문", S.s3.w.map(x => "· " + x.text).join("\n")]
+  ["수업 정보", `${who()}\n${S.s0.std || ""}`.trim()], 
+  ["질문 초점", [S.s3.kind, S.s3.fo, S.s3.im.length && `(사진 ${S.s3.im.length}장)`, S.s3.src && "출처: " + S.s3.src].filter(Boolean).join("\n")], ["목표 질문", S.s3.t],
+  ["평가 요소", S.s1.final], ["문항: 발문", S.s2.q], ["문항: 자료", S.s2.d], ["문항: 조건", S.s2.c], ["채점기준표", S.s4.final],
+  ["질문 초점을 보고 떠오른 질문", S.s3.w.map(x => "· " + x.text + (x.on ? " (문항으로 이어짐)" : "")).join("\n")]
 ];
 const summaryText = () => "서·논술형 평가 설계안\n\n" + PARTS().map(([h, b]) => `■ ${h}\n${String(b || "").trim() || "(비어 있음)"}`).join("\n\n");
 function summaryHTML(){
@@ -976,17 +992,16 @@ function teacherDoc(){
     <h1 class="dtitle">서·논술형 평가 설계안</h1>
     <table class="dtab dinfo"><tr><th>학교급·학년</th><td>${esc(`${S.s0.level || ""} ${S.s0.grade || ""}`.trim()) || "&nbsp;"}</td><th>과목</th><td>${esc(S.s0.subject || "") || "&nbsp;"}</td><th>유형·배점</th><td>${esc([S.s2.type, pts ? pts.replace(/점$/, "") + "점" : ""].filter(Boolean).join(" · ")) || "&nbsp;"}</td></tr></table>
     ${std ? `<div class="dstd">${std}</div>` : ""}
-    <h2 class="dsec">Ⅰ. 평가 요소</h2>
-    ${elemHtml() || dEmpty(1)}
-    <h2 class="dsec">Ⅱ. 문항 <small>오른쪽 동그라미는 평가 요소가 담긴 곳 (학생용 문항지에는 나오지 않아요)</small></h2>
-    <div class="dbox">${itemBlock(docLinks())}</div>
-    <h2 class="dsec">Ⅲ. 채점기준표${rubHead()}</h2>
-    ${rubHtml(true) || dEmpty(3)}
-    <h2 class="dsec">Ⅳ. 문항과 이어지는 탐구 질문</h2>
-    ${inqHtml() || dEmpty(4)}
-    <h2 class="dsec">Ⅴ. 문항에 맞는 질문 초점</h2>
+    <h2 class="dsec">Ⅰ. 질문 초점</h2>
     ${focusBox() || dEmpty(4)}
-    ${S.s3.w.length ? `<h2 class="dsec">Ⅵ. 질문 초점을 보고 떠오른 질문</h2>${wondHtml(false)}` : ""}
+    ${S.s3.t.trim() ? `<div class="dgoal"><b>목표 질문</b>${inqHtml()}</div>` : ""}
+    <h2 class="dsec">Ⅱ. 평가 요소</h2>
+    ${elemHtml() || dEmpty(1)}
+    <h2 class="dsec">Ⅲ. 문항 <small>오른쪽 동그라미는 평가 요소가 담긴 곳 (학생용 문항지에는 나오지 않아요)</small></h2>
+    <div class="dbox">${itemBlock(docLinks())}</div>
+    <h2 class="dsec">Ⅳ. 채점기준표${rubHead()}</h2>
+    ${rubHtml(true) || dEmpty(3)}
+    ${S.s3.w.length ? `<h2 class="dsec">Ⅴ. 질문 초점을 보고 떠오른 질문</h2>${wondHtml(false)}` : ""}
   </article>`;
 }
 /* 학생용 문항지: 조건에 '1. ○○ / 2. ○○'처럼 나눠 쓰라는 줄이 있으면 답안 칸도 그 제목대로 나눔 */
@@ -1150,9 +1165,9 @@ function drawPicked(){
 /* ----- 평가 요소 후보별 판단 ----- */
 const JPICK = { keep:"유지", edit:"변경", drop:"삭제" };
 const CIRC = "①②③④⑤⑥⑦⑧⑨⑩";
-function parseCands(t, stg = "s1"){
+function parseCands(t){
   // '■ 평가 요소 후보' 머리말이 있으면 그 아래만 봄 (위의 '지식·이해 / 과정·기능 / 가치·태도' 정리 줄이 후보로 잡히지 않게)
-  let lines = aiLines(t, 1); const hd = lines.findIndex(l => (stg === "s3" ? /질문\s*초점\s*후보/ : /평가\s*요소\s*후보/).test(l) && l.replace(/[■•#*:：\s]/g, "").length <= 12);
+  let lines = aiLines(t, 1); const hd = lines.findIndex(l => /평가\s*요소\s*후보/.test(l) && l.replace(/[■•#*:：\s]/g, "").length <= 12);
   if (hd >= 0) lines = lines.slice(hd + 1);
   lines = lines.filter(l => !/^[•■\s]*(?:지식\s*·?\s*이해|과정\s*·?\s*기능|가치\s*·?\s*태도)\s*[:：/]/.test(l));
   const out = [], NUM = /^\s*(?:[①-⑩]|\d{1,2}[.)])\s*\S/;
@@ -1165,28 +1180,25 @@ function parseCands(t, stg = "s1"){
     /* 원래 번호는 그대로 두고(이미 한 판단 유지) 겹친 줄만 '2-2'처럼 따로 */
     if (out.some(c => c.n === String(n))) { let k = 2; while (out.some(c => c.n === n + "-" + k)) k++; n = n + "-" + k; }
     const meta = parts.slice(1).join(" — ");
-    out.push({ n:String(n), text:parts[0].trim(), level:(meta.match(/사고 수준\s*[:：]\s*([^—–-]+)/) || [])[1]?.trim() || "", rote:(meta.match(/암기[^:：]*[:：]\s*(예|아니오)/) || [])[1] || "", info:parts.slice(1).map(x => x.trim()).join(" · ") });
+    out.push({ n:String(n), text:parts[0].trim(), level:(meta.match(/사고 수준\s*[:：]\s*([^—–-]+)/) || [])[1]?.trim() || "", rote:(meta.match(/암기[^:：]*[:：]\s*(예|아니오)/) || [])[1] || "" });
   });
   return out;
 }
 const judgeCard = n => card(n, "후보마다 판단하기", `<div class="qs"><b>판단 질문</b><ol><li>성취기준을 가르치려고 <b>수업에서 다룬 내용</b>인가?</li><li><b>서·논술형이어야만</b> 볼 수 있나? (선택형·단답형으로도 되면 삭제하거나 비교·적용으로 변경)</li><li>다른 후보와 <b>겹치지</b> 않나?</li></ol></div>
   <div id="judgeList"></div>
   <div class="nav"><span class="hint">유지·변경한 후보만 확정 칸으로 옮겨요. 변경한 후보는 고친 문장이 들어가요.</span><button class="btn primary" type="button" data-judge-apply>유지·변경한 후보를 확정 칸으로</button></div>`);
-const focusJudge = n => card(n, "후보마다 판단하기", `<div class="qs"><b>판단 질문</b><ol><li><b>해석의 여백</b>이 있는가? (결론이나 논거를 미리 알려 주지 않는가)</li><li><b>평가 요소</b>와 연결되는가?</li><li><b>한눈에 읽고</b> 궁금증이 생기는가?</li></ol></div>
-  <div id="judgeList"></div>
-  <div class="nav"><span class="hint">유지·변경한 후보를 확정 칸으로 옮겨요. 탐구 질문 칸이 비어 있으면 AI가 준 탐구 질문도 함께 옮겨요.</span><button class="btn primary" type="button" data-judge-apply>유지·변경한 후보를 확정 칸으로</button></div>`);
-function jget(n){ const g = STG(), c = parseCands(S[g].ai, g).find(x => String(x.n) === String(n)); return (S[g].judge[n] ||= { src:c ? c.text : "" }); }
+function jget(n){ const c = parseCands(S.s1.ai).find(x => String(x.n) === String(n)); return (S.s1.judge[n] ||= { src:c ? c.text : "" }); }
 function drawJudge(){
   const box = $("judgeList"); if (!box) return;
-  const g = STG(), cs = parseCands(S[g].ai, g), notes = String(S[g].ai || "").split("\n").filter(l => /^\s*※/.test(l));
+  const cs = parseCands(S.s1.ai), notes = String(S.s1.ai || "").split("\n").filter(l => /^\s*※/.test(l));
   if (!cs.length) { box.innerHTML = `<p class="hint">위 칸에 AI 답을 붙여 넣으면 ①, ② … 후보가 여기에 한 줄씩 나와요.</p>`; return; }
-  const J = S[g].judge;
+  const J = S.s1.judge;
   /* 판단은 후보 번호로 저장 → AI 답을 새로 붙여 넣어 같은 번호의 후보 문장이 바뀌면 앞 판단(고친 문장 등)은 지움 */
   cs.forEach(c => { const j = J[c.n]; if (!j) return;
     if (j.src !== undefined && j.src !== c.text) delete J[c.n];
     else if (j.src === undefined) { delete j.text; j.src = c.text; } });
   box.innerHTML = (notes.length ? `<div class="aimemo"><b>AI가 단 메모</b>${notes.map(l => `<p>${esc(l.trim())}</p>`).join("")}</div>` : "") + cs.map(c => {
-    const j = J[c.n] || {}, info = g === "s3" ? esc(c.info) : [c.level && `사고 수준: ${esc(c.level)}`, c.rote && `단순 암기: ${c.rote === "예" ? `<b>예</b>` : "아니오"}`].filter(Boolean).join(" · ");
+    const j = J[c.n] || {}, info = [c.level && `사고 수준: ${esc(c.level)}`, c.rote && `단순 암기: ${c.rote === "예" ? `<b>예</b>` : "아니오"}`].filter(Boolean).join(" · ");
     return `<div data-key="cand${c.n}" class="cand${j.pick ? " " + j.pick : ""}"><div class="cand-h"><span class="code">${CIRC[+c.n - 1] || c.n}</span><span class="ct">${esc(c.text)}${info ? `<span class="jinfo">${info}</span>` : ""}</span>
       <div class="seg3" role="radiogroup" aria-label="판단">${Object.entries(JPICK).map(([k, t]) => `<label><input type="radio" name="jp${c.n}" data-jpick="${c.n}" value="${k}"${j.pick === k ? " checked" : ""}${PREVIEW ? " disabled" : ""}>${t}</label>`).join("")}</div></div>
       ${j.pick === "edit" ? `<input type="text" class="final" aria-label="${c.n}번 고친 문장" data-jtext="${c.n}" value="${esc(j.text || c.text)}"${PREVIEW ? " readonly" : ""}>` : ""}</div>`;
@@ -1218,22 +1230,24 @@ function applyPimg(parts, keep){
   S.s2.dimg = D; S.s2.dmap = M;
 }
 let PIMG_KEY = "";
+/* 사진을 시트 한 줄에 들어가게(34만 글자 아래) 줄여 서버에 올리고 번호를 받음 */
+async function sendImage(file){
+  if (!login || !SERVER_URL) throw new Error("로그인하면 넣을 수 있어요.");
+  if (!/^image\/(png|jpeg|webp|gif)$/i.test(file.type)) throw new Error("PNG나 JPG 사진만 넣을 수 있어요. 아이폰 사진(HEIC)은 JPG로 바꾸고, PDF나 한글 파일은 화면을 캡처해 주세요.");
+  const url = URL.createObjectURL(file), im = new Image(); im.src = url;
+  try { await im.decode(); } catch (e) { throw new Error("이 파일은 열 수 없어요. 다른 사진으로 해 주세요."); }
+  let file64 = "";
+  for (let mx = 1400, q = 0.85; mx > 300; mx *= 0.8, q -= 0.06) {
+    const k = Math.min(1, mx / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas"), g = c.getContext("2d");
+    c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+    file64 = c.toDataURL("image/jpeg", Math.max(q, 0.5)).split(",")[1]; if (file64.length < 340000) break;
+  }
+  URL.revokeObjectURL(url);
+  return (await api("img", { file:file64, mime:"image/jpeg" })).id;
+}
 async function pimgUpload(file){
-  const key = PIMG_KEY;
-  if (!login || !SERVER_URL) return setStatus("로그인하면 그림을 넣을 수 있어요.", "err");
-  if (!/^image\/(png|jpeg|webp)$/i.test(file.type)) return setStatus("PNG, JPG, WEBP 그림만 넣을 수 있어요. 아이폰 사진(HEIC)은 JPG로 바꿔 주세요.", "err");
-  setStatus("그림을 올리는 중…");
-  try {
-    const url = URL.createObjectURL(file), im = new Image(); im.src = url; await im.decode();
-    let file64 = "";   // 시트 한 줄에 들어가게 34만 글자 아래가 될 때까지 줄임
-    for (let mx = 1400, q = 0.85; mx > 300; mx *= 0.8, q -= 0.06) {
-      const k = Math.min(1, mx / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas"), g = c.getContext("2d");
-      c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
-      file64 = c.toDataURL("image/jpeg", Math.max(q, 0.5)).split(",")[1]; if (file64.length < 340000) break;
-    }
-    URL.revokeObjectURL(url);
-    const j = await api("img", { file:file64, mime:"image/jpeg" });
-    setPimg(key, { id:j.id, name:"자료 그림" }); touched(); drawItem();
+  const key = PIMG_KEY; setStatus("그림을 올리는 중…");
+  try { const id = await sendImage(file); setPimg(key, { id, name:"자료 그림" }); touched(); drawItem();
     setStatus("그림을 넣었어요. 확정에 반영된 자료라면 최종 설계안과 PDF에도 바로 보여요.", "ok");
   } catch (e) { setStatus("그림을 넣지 못했어요: " + e.message, "err"); }
 }
@@ -1628,7 +1642,7 @@ function drawRail(){
 }
 
 function draw(){
-  $("sampleBanner").hidden = !PREVIEW;
+  $("sampleBanner").hidden = !PREVIEW; drawLiveBar();
   drawRail();
   $("rail").hidden = CHOOSE; if (CHOOSE) { $("main").innerHTML = chooseCard(); return; }
   if (mineEmpty()) { $("main").innerHTML = mineCard(); return; }
@@ -1715,19 +1729,20 @@ document.addEventListener("change", e => {
 });
 document.addEventListener("input", e => {
   const t = e.target;
+  if (t.dataset.fck) { S.s3.ck[t.dataset.fck] = t.checked; touched(); return; }
   if (t.dataset.jpick != null) { jget(t.dataset.jpick).pick = t.value; drawJudge(); touched(); return; }
   if (t.dataset.jtext != null) { jget(t.dataset.jtext).text = t.value; touched(); return; }
   if (t.matches("[data-std-q]")) { S.s0.q = t.value; drawPicker(); return; }
   if (t.dataset.pickText != null) { const p = S.s0.picks[+t.dataset.pickText]; if (p) { p.text = t.value; derive(S); touched(); } return; }
   const b = t.dataset.bind; if (!b) return;
   const was = String(get(b) ?? ""); set(b, t.value);
-  if (b === "s1.ai" || b === "s3.ai") drawJudge();
+  if (b === "s1.ai") drawJudge();
   if (b === "s2.ai") drawItem();
   if (b === "s4.ai") { if (was.trim() && !/^(insertText|insertComp|delete)/.test(e.inputType || "")) { S.s4.add = []; S.s4.etc = ""; } drawRub(); }   // 고친 답을 새로 붙여 넣음: 더한 것과 기타는 이미 반영됨
   if (b === "s4.etc") { const x = $("rubFix"); if (x) x.innerHTML = rubFixBox(rubFixPrompt()); }
 
   if (b === "s2.etc") { const x = $("itemFix"); if (x) x.innerHTML = fixBox(itemFixPrompt()); }
-  if (/^s3\.(fo|kind|src)$/.test(b)) drawWond();
+  if (/^s3\.(fo|src)$/.test(b)) paint("foView", foView());
   touched();
 });
 document.addEventListener("click", e => {
@@ -1744,11 +1759,11 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-rub-apply]")) return applyRub();
   if (e.target.closest("[data-judge-apply]")) {
     if (PREVIEW) return;
-    const g = STG(), J = S[g].judge, keep = parseCands(S[g].ai, g).filter(c => ["keep", "edit"].includes((J[c.n] || {}).pick)), old = g === "s1" ? S.s1.final : S.s3.fo;
+    const J = S.s1.judge, keep = parseCands(S.s1.ai).filter(c => ["keep", "edit"].includes((J[c.n] || {}).pick)), old = S.s1.final;
     if (!keep.length) { e.target.closest("[data-judge-apply]").textContent = "먼저 유지할 후보를 고르세요"; return; }
     if (old.trim() && !confirm("확정 칸에 이미 쓴 내용이 있어요. 고른 후보로 바꿀까요?")) return;
-    if (g === "s1") S.s1.final = keep.map((c, i) => `${CIRC[i]} ${(J[c.n].pick === "edit" && J[c.n].text) || c.text}`).join("\n"); else applyFocus(keep);
-    touched(); draw(); const f = $(g === "s1" ? "f_s1_final" : "f_s3_fo"); if (f) f.scrollIntoView({ block:"center" }); return;
+    S.s1.final = keep.map((c, i) => `${CIRC[i]} ${(J[c.n].pick === "edit" && J[c.n].text) || c.text}`).join("\n");
+    touched(); draw(); const f = $("f_s1_final"); if (f) f.scrollIntoView({ block:"center" }); return;
   }
   const cx = e.target.closest("[data-copy-ex]");
   if (cx) { copy(exVal(cx.dataset.copyEx), cx); return; }
@@ -1829,7 +1844,7 @@ async function sync(){
     const r = await api("sync", body(ops)); if (ep !== EPOCH) return;
     const was = S.s3.sent, ch = take(r); fails = 0; if (S.s3.sent && !was) cheer();
     r.full ? setStatus("기록이 너무 길어서 더 저장하지 못해요. 긴 자료를 줄여 주세요.", "err") : pending().length ? setStatus("저장하는 중…") : setStatus("자동 저장됨", "ok");
-    if (ch) repaint(); drawPeople();
+    if (ch) { repaint(); refreshShow(); } drawPeople();
   } catch (e) { if (ep !== EPOCH) return; fails++; setStatus(e.server ? e.message : "연결이 끊겼어요. 쓴 글은 이 기기에 남아 있고, 연결되면 다시 저장돼요.", "err"); }
   finally { if (ep === EPOCH) { busy = false;
     if (login && !PREVIEW) plan(fails ? Math.min(3000 * fails, 15000) : pending().length ? 150 : document.hidden ? 12000 : DOC === "m" ? 15000 : Date.now() - moved < 90000 ? 1500 : 4000); } }
@@ -1855,7 +1870,7 @@ function take(r){
 /* ----- 다른 사람이 고친 내용을 화면에: 새로 그린 것과 견주어 달라진 곳만 바꾸고, 내가 치고 있는 칸은 건드리지 않음 ----- */
 let composing = false, WAIT = false;
 const field$ = a => { if (!a || !a.dataset) return ""; const d = a.dataset;
-  if (d.bind) return d.bind.replace(/\./g, "/"); if (d.jtext) return STG() + "/judge/" + d.jtext + "/text";
+  if (d.bind) return d.bind.replace(/\./g, "/"); if (d.jtext) return "s1/judge/" + d.jtext + "/text";
   if (d.pickText != null) { const p = S.s0.picks[+d.pickText]; return p ? "s0/pt/" + (p.code || "_" + d.pickText) : ""; }
   if (d.pedit) return (S.s2.add.some(x => x.id === d.pedit) ? "s2/at/" + d.pedit : "s2/judge/" + d.pedit + "/text");
   if (d.redit) return S.s4.add.some(x => x.id === d.redit) ? "s4/at/" + d.redit : "s4/judge/" + d.redit + "/text"; return ""; };
@@ -1865,7 +1880,7 @@ function repaint(){
   if (CHOOSE) { draw(); return; }
   if (composing || PDOWN || DRAG) { WAIT = true; return; } WAIT = false;
   const R = document.createElement("main"); ROOT = R;
-  try { R.innerHTML = STEPS[S.step].r() + nav(); if (STEPS[S.step].after) STEPS[S.step].after(); refresh(); } finally { ROOT = null; }
+  try { R.innerHTML = STEPS[S.step].r() + nav(); if (STEPS[S.step].after) STEPS[S.step].after(); refresh(); hydrateFiles(R); } finally { ROOT = null; }
   morph($("main"), R); drawRail(); marks();
 }
 const mkey = n => n.nodeType !== 1 ? "" : n.id || n.dataset.unit || n.dataset.key || n.dataset.bind || n.dataset.pedit || n.dataset.redit || "";
@@ -2000,37 +2015,121 @@ $("loginForm").addEventListener("submit", async e => {
 });
 $("btnLogin").onclick = () => { beacon(true); const k = storeKey(), done = !pending().length; resetDoc("g"); login = null; GROUPDOC = null; CHOOSE = false; MINE_START = false; GR.list = null; try { sessionStorage.removeItem(KEY + "-login"); sessionStorage.removeItem(KEY + "-doc"); if (done) localStorage.removeItem(k); } catch (e) {} S = blank(); syncUI(); draw(); openGate(); };
 
-/* ----- 질문 초점 찾기 ----- */
-const inquiryLines = () => { const ls = aiLines(S.s3.ai, 1), a = ls.findIndex(l => /^[■•#*\s]*탐구\s*질문\s*[:：]?$/.test(l)); if (a < 0) return []; const b = ls.findIndex((l, i) => i > a && /^\s*■|질문\s*초점\s*후보/.test(l));
-  return ls.slice(a + 1, b < 0 ? undefined : b).map(l => l.trim().replace(/^(?:[①-⑩•]|\d{1,2}[.)])\s*/, "")).filter(Boolean); };
-function applyFocus(keep){
-  const j = c => S.s3.judge[c.n] || {}; S.s3.fo = keep.map(c => (j(c).pick === "edit" && j(c).text) || c.text).join("\n"); S.s3.kind = keep.map(c => (c.info.match(/자료 종류\s*[:：]\s*([^·]+)/) || [])[1] || "").map(x => x.trim()).filter(Boolean).join(", ");
-  if (!S.s3.t.trim()) S.s3.t = inquiryLines().map((l, i) => `${i + 1}. ${l}`).join("\n");
+/* ----- 질문 초점 만들기 ----- */
+const KINDS = [
+  ["사진·그림", "한 장면에서 궁금증이 생기게 해요", "사진만으로 충분하면 비워 두어도 돼요", "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9.5h.01"],
+  ["통계·그래프", "수치의 차이가 까닭을 묻게 해요", "예: ○○의 비율, 가 지역 72%, 나 지역 31% (○○부, 연도)", "M4 4v16h16M8 16v-4M12 16V8M16 16v-6"],
+  ["기사·인터뷰", "서로 다른 목소리를 나란히 놓아요", "예: 기업 담당자는 …라고 말한다.\n구직자는 …라고 말한다.", "M4 5h11v9H9l-4 3v-3H4zM18 9h2v8h-1v3l-3-3h-4"],
+  ["짧은 진술문", "한 문장으로 생각이 갈리게 해요", "예: ○○ 제도는 확대되어야 한다.", "M5 7h14M5 12h14M5 17h8"],
+  ["영상", "짧은 영상의 주소를 넣어요", "영상에서 볼 장면을 한 줄로 써요. 주소는 아래 '출처나 링크' 칸에 넣어요.", "M4 6h16v12H4zM10 9.5v5l4.5-2.5z"]
+];
+const CHECKS = [["a", "질문이 아니라 자료나 진술로 되어 있다"], ["b", "정답이나 교사의 의견이 드러나지 않는다"], ["c", "한눈에 들어온다"]], FIMG_N = 4;
+const srcUrl = () => (S.s3.src.match(/https?:\/\/[^\s]+/) || [])[0];
+const hasFocus = () => !!(S.s3.fo.trim() || S.s3.im.length || srcUrl());
+const focusBox = () => { if (!hasFocus()) return ""; const u = srcUrl(), f = S.s3.fo.trim(), n = S.s3.im.length;
+  return `<div class="focus">${n ? `<div class="fim n${n}">${S.s3.im.map(ownFig).join("")}</div>` : ""}${f ? `<div class="t">${esc(f)}</div>` : ""}${S.s3.src.trim() ? `<small>${esc(u ? S.s3.src.replace(u, "").trim() : S.s3.src)}${u ? ` <a href="${esc(u)}" target="_blank" rel="noopener">${S.s3.kind === "영상" ? "영상 보기" : "자료 열기"}</a>` : ""}</small>` : ""}</div>`; };
+const foView = () => focusBox() || `<div class="focus none">사진이나 글을 넣으면 여기에 보여요</div>`;
+const foThumbs = () => S.s3.im.length ? `<div class="ths">${S.s3.im.map(im => `<div class="th" data-key="th${esc(im.id)}">${ownFig(im)}${PREVIEW ? "" : `<button type="button" data-fimg-del="${esc(im.id)}" aria-label="사진 빼기">빼기</button>`}</div>`).join("")}</div>` : "";
+/* 상자 하나만 새로 그림. 치고 있는 칸은 그대로 둠 */
+function paint(id, html){ const b = $(id); if (!b) return; const n = document.createElement("div"); n.innerHTML = html; hydrateFiles(n); morph(b, n); }
+async function addFocusImages(files){
+  if (PREVIEW || !login) return; const ep = EPOCH; let err = "";
+  for (const f of files) {
+    if (S.s3.im.length >= FIMG_N) { err = `사진은 ${FIMG_N}장까지 넣을 수 있어요.`; break; }
+    setStatus("사진을 올리는 중…"); $("foDrop")?.classList.add("busy");
+    try { const id = await sendImage(f); if (ep !== EPOCH) return; S.s3.im.push({ id }); touched(); repaint(); } catch (e) { err = "사진을 넣지 못했어요. " + e.message; }
+  }
+  $("foDrop")?.classList.remove("busy"); err ? setStatus(err, "err") : setStatus("사진을 넣었어요.", "ok"); if (err) say(err);
 }
-const focusBox = () => { const f = S.s3.fo.trim(); if (!f) return ""; const u = (S.s3.src.match(/https?:\/\/[^\s]+/) || [])[0];
-  return `<div class="focus"><small>질문 초점${S.s3.kind.trim() ? " · " + esc(S.s3.kind) : ""}</small><div class="t">${esc(f)}</div>${S.s3.src.trim() ? `<small>${esc(u ? S.s3.src.replace(u, "").trim() : S.s3.src)}${u ? ` <a href="${esc(u)}" target="_blank" rel="noopener">자료 열기</a>` : ""}</small>` : ""}</div>`; };
-const wondHtml = edit => `<div class="wl">${S.s3.w.map(x => `<div class="w${x.on ? " k" : ""}" data-key="${esc(x.id)}"><p>${esc(x.text)}</p><div class="wf"><small>${esc(short(x.by))}</small>${edit ? `<button type="button" class="wb" data-won="${esc(x.id)}" aria-pressed="${!!x.on}">${x.on ? "✓ 문항으로 이어짐" : "문항으로 이어지나요?"}</button>${login && x.by === login.name ? `<button type="button" class="wb x" data-wdel="${esc(x.id)}">지우기</button>` : ""}` : x.on ? "<small><b>✓ 문항으로 이어짐</b></small>" : ""}</div></div>`).join("")}</div>`;
-function drawWond(){
-  const box = $("wondBox"); if (!box) return;
-  box.innerHTML = !S.s3.fo.trim() ? `<p class="hint">위 확정 칸에 질문 초점을 쓰면 여기에 크게 보여요.</p>` : focusBox() + (S.s3.w.length ? wondHtml(!PREVIEW) + `<p class="hint">문항으로 이어지는 질문이 거의 없으면 질문 초점을 고쳐 보세요.</p>` : "");
+/* 올리지 못한 까닭은 끌어다 놓는 상자 안에 바로 보여 줌 */
+function say(t){ const d = $("foDrop"); if (!d) return; let p = d.querySelector(".dmsg"); if (!p) { p = document.createElement("p"); p.className = "dmsg"; p.setAttribute("role", "alert"); d.append(p); } p.textContent = t; }
+const onFocusStep = () => !PREVIEW && !!login && !!$("foDrop") && $("loginModal").hidden;
+{ const i = document.createElement("input"); i.type = "file"; i.id = "fimgIn"; i.accept = "image/png,image/jpeg,image/webp,image/gif"; i.multiple = true; i.hidden = true; document.body.appendChild(i);
+  i.addEventListener("change", () => { const f = [...i.files]; i.value = ""; if (f.length) addFocusImages(f); }); }
+document.addEventListener("dragover", e => { if (!onFocusStep() || ![...e.dataTransfer.types].some(t => t === "Files" || t === "text/uri-list")) return; e.preventDefault(); $("foDrop").classList.add("over"); });
+document.addEventListener("dragleave", e => { if (!e.relatedTarget) $("foDrop")?.classList.remove("over"); });
+document.addEventListener("drop", e => { if (!onFocusStep()) return; const f = [...e.dataTransfer.files], web = e.dataTransfer.types.includes("text/uri-list"); if (!f.length && !web) return;
+  e.preventDefault(); $("foDrop").classList.remove("over"); f.length ? addFocusImages(f) : say("다른 누리집의 그림은 바로 끌어올 수 없어요. 그림을 복사해서 붙여 넣어 주세요."); });
+document.addEventListener("paste", e => { if (!onFocusStep() || !e.clipboardData) return; const f = [...e.clipboardData.files].filter(x => /^image\//.test(x.type)); if (!f.length || e.clipboardData.getData("text/plain").trim()) return; e.preventDefault(); addFocusImages(f); });
+
+/* ----- 발표에서 질문 주고받기 -----
+   발표하는 모둠이 시작하면(post) 같은 기수의 모든 화면에 질문 초점만 나오고, 참여자가 질문을 씀. 발표하는 쪽에서 단추를 눌러야(open) 문항이 공개됨.
+   질문은 쓴 모둠의 기록(bt)에 저장하고, 발표하는 모둠이 가져와 w에 담음 */
+const others = () => PREVIEW ? [sampleNext()] : (GR.list || []).filter(x => x.g !== login.g);
+const at = t => +String(t || 0).split("|")[0] || 0;
+const isLive = s => !!s.post && !s.open;
+const liveNow = () => others().filter(x => isLive(x.st.s3)).sort((a, b) => at(b.st.s3.post) - at(a.st.s3.post));
+let PICK = 0;   // 여러 모둠이 한꺼번에 발표할 때 내가 고른 모둠
+/* 지금 볼 모둠: 고른 모둠, 발표하고 있는 모둠, 방금 공개한 모둠 차례 */
+function liveCur(){
+  const L = liveNow(), done = others().filter(x => x.st.s3.open).sort((a, b) => at(b.st.s3.open) - at(a.st.s3.open));
+  return L.find(x => x.g === PICK) || L[0] || done[0];
 }
-function addWond(){ const i = $("wondIn"), t = i.value.trim(); if (!t || PREVIEW || !login) return; S.s3.w.push({ id:"w" + Date.now().toString(36) + CID.slice(0, 3), by:login.name, text:t, on:false }); i.value = ""; drawWond(); touched(); i.focus(); }
+const wondIn = () => `<div class="wadd"><input type="text" id="wondIn" maxlength="300" aria-label="떠오른 질문" placeholder="떠오른 질문을 쓰고 Enter"><button class="btn primary" type="button" data-wadd>붙이기</button></div>`;
+const wondCard = (x, foot) => `<div class="w${x.on ? " k" : ""}" data-key="${esc(x.id)}"><p>${esc(x.text)}</p><div class="wf"><small>${x.g ? x.g + "모둠 " : ""}${esc(short(x.by))}</small>${foot}</div></div>`;
+const wondHtml = edit => `<div class="wl">${S.s3.w.map(x => wondCard(x, edit ? `<button type="button" class="wb" data-won="${esc(x.id)}" aria-pressed="${!!x.on}">${x.on ? "✓ 문항으로 이어짐" : "문항으로 이어지나요?"}</button>${!x.g && login && x.by === login.name ? `<button type="button" class="wb x" data-wdel="${esc(x.id)}">지우기</button>` : ""}` : x.on ? "<small><b>✓ 문항으로 이어짐</b></small>" : "")).join("")}</div>`;
+const hitLine = (n, hit, us) => hit === 0 ? `<p class="wn">${us} ${n}개</p>` : `<p class="wn">${us} ${n}개 가운데 <b>${hit}개</b>가 문항으로 이어졌어요</p>`;
+/* 참여자 화면: 발표하는 모둠의 질문 초점에 질문 쓰기 */
+function liveBox(){
+  if (DOC === "m" || !PREVIEW && !login) return "";
+  const cur = liveCur(); if (!cur) return "";
+  const L = liveNow(), st = cur.st.s3, on = !!st.open, qs = S.s3.bt.filter(x => x.to === cur.g).map(x => Object.assign({}, x, { on:on && !!(st.w.find(y => y.id === x.id) || {}).on }));
+  return `<section class="card live${on ? " on" : ""}" data-key="lv${cur.g}"><div class="bh"><b>${cur.g}모둠의 질문 초점</b><span>${on ? "평가 설계안을 공개했어요" : "지금 발표하고 있어요"}</span></div>
+    ${L.length > 1 ? `<div class="chips">${L.map(x => `<button type="button" class="chip${x.g === cur.g ? " on" : ""}" data-lpick="${x.g}">${x.g}모둠</button>`).join("")}</div>` : ""}${withS(cur.st, focusBox)}
+    ${on ? `<div class="reveal"><small>${cur.g}모둠의 목표 질문</small><b>${esc(st.t || "(쓰지 않음)")}</b><small>평가 문항</small><p>${esc(cur.st.s2.q || "(쓰지 않음)")}</p></div>${qs.length ? hitLine(qs.length, qs.filter(x => x.on).length, "우리 모둠이 쓴 질문") : ""}`
+      : `<p class="hint">학생이 되어 떠오르는 질문을 되도록 많이 적어 보세요. 어떤 문항으로 이어지는지는 잠시 뒤에 공개돼요.</p><div class="wadd"><input type="text" id="btIn" data-to="${cur.g}" maxlength="300" aria-label="${cur.g}모둠의 질문 초점을 보고 떠오른 질문" placeholder="떠오른 질문을 쓰고 Enter"><button class="btn primary" type="button" data-badd>보내기</button></div>`}
+    ${qs.length ? `<div class="wl">${qs.map(x => wondCard({ id:x.id, by:x.by, text:x.text, on:x.on }, on ? (x.on ? "<small><b>✓ 문항으로 이어짐</b></small>" : "") : login && x.by === login.name ? `<button type="button" class="wb x" data-bdel="${esc(x.id)}">지우기</button>` : "")).join("")}</div>` : ""}
+    ${on && !PREVIEW ? `<div class="nav"><span></span><button class="btn" type="button" data-show="${cur.g}">설계안 보기</button></div>` : ""}</section>`;
+}
+/* 다른 단계를 보고 있을 때: 발표가 시작되었다고 위에 알림 */
+function drawLiveBar(){
+  const b = $("liveBar"), L = PREVIEW || !login || DOC === "m" || CHOOSE || S.step === STEPS.length - 1 ? [] : liveNow(); b.hidden = !L.length;
+  if (L.length) b.innerHTML = `<span><b>${L.map(x => x.g + "모둠").join(", ")}</b>이 발표하고 있어요. 질문 초점을 보고 떠오른 질문을 써 주세요.</span><button class="btn primary" type="button" data-go="${STEPS.length - 1}">질문 쓰러 가기</button>`;
+}
+const newId = p => p + Date.now().toString(36) + CID.slice(0, 3);
+function addWond(){ const i = $("wondIn"), t = i.value.trim(); if (!t || PREVIEW || !login) return; S.s3.w.push({ id:newId("w"), by:login.name, text:t, on:false }); i.value = ""; touched(); repaint(); i.focus(); }
+function addBlind(){ const i = $("btIn"), t = i.value.trim(), to = +i.dataset.to; if (!t || PREVIEW || !login) return; S.s3.bt.push({ id:newId("b"), by:login.name, to, text:t }); PICK = to; i.value = ""; touched(); repaint(); i.focus(); }
+/* 다른 모둠의 소식: 모둠마다 한 사람(마지막 단계를 보는 사람 먼저, 이름 차례)이 자주 받아 우리 기록에 옮기고, 나머지는 그 표시가 바뀔 때 받음 (서버가 붐비지 않게).
+   발표하는 화면은 질문이 바로 떠오르도록 더 자주 받음 */
+const LAST = () => STEPS.length - 1;
+const rank = (step, n) => (step === LAST() ? "0" : "1") + n;
+const leader = () => !PEOPLE.some(p => rank(p.s, p.n) < rank(S.step, login.name));
+const onStage = () => !!SH && SH.mode === "live";
+const sigOf = () => others().filter(x => x.st.s3.post).map(x => x.g + (x.st.s3.open ? "o" : "p") + at(x.st.s3.open || x.st.s3.post).toString(36).slice(-4)).join(",");
+function onGroups(){
+  if (PREVIEW || !login || DOC !== "g" || !GR.list) return;
+  if (leader() || onStage()) {
+    const inc = [], before = JSON.stringify([S.s3.w, S.s3.sig]);
+    others().forEach(x => x.st.s3.bt.forEach(q => { if (q.to === login.g) inc.push({ id:q.id, by:q.by, g:x.g, text:q.text }); }));
+    if (S.s3.post) inc.forEach(q => { if (!S.s3.w.some(x => x.id === q.id)) S.s3.w.push(Object.assign(q, { on:false })); });
+    if (isLive(S.s3)) { const here = others().map(x => x.g); S.s3.w = S.s3.w.filter(x => !x.g || !here.includes(x.g) || inc.some(q => q.id === x.id)); }   // 써 준 모둠이 지운 질문
+    S.s3.sig = sigOf(); if (JSON.stringify([S.s3.w, S.s3.sig]) !== before) touched();
+  }
+  const i = $("btIn"); if (i && i === document.activeElement && others().some(x => x.g === +i.dataset.to && !isLive(x.st.s3))) i.blur();   // 쓰는 사이에 문항이 공개됨
+  drawLiveBar(); if (S.step === LAST()) repaint(); refreshShow();
+}
+setInterval(() => {
+  if (PREVIEW || !login || DOC !== "g" || CHOOSE || GR.busy || document.hidden && !leader()) return;
+  const age = Date.now() - GR.at, gap = onStage() ? 3000 : leader() ? (S.step === LAST() ? 6000 : 12000) : S.step === LAST() ? 25000 : 60000;
+  if (!GR.list || age > gap || age > 2000 && !leader() && S.s3.sig !== sigOf()) loadGroups();
+}, 1000);
 
 /* ----- 최종 설계안과 발표 ----- */
 const GR = { list:null, at:0 };
 const withS = (st, fn) => { const o = S; S = st; try { return fn(); } finally { S = o; } };
 async function loadGroups(){
-  if (PREVIEW || !login) return;
+  if (PREVIEW || !login) return; const ep = EPOCH; GR.busy = true;
   try { GR.list = (await api("all")).groups.map(x => ({ g:x.g, names:x.names, st:unflatten(x.f) })); GR.err = ""; } catch (e) { GR.err = "다른 모둠의 설계안을 불러오지 못했어요. 새로 고침을 눌러 주세요."; }
-  GR.at = Date.now(); drawGroups();
+  GR.busy = false; GR.at = Date.now(); if (ep !== EPOCH) return; drawGroups(); onGroups();
 }
 function drawGroups(){
   const box = $("groupList"); if (!box) return;
   if (PREVIEW) { box.innerHTML = `<p class="hint">로그인하면 같은 기수 모둠들의 설계안이 여기에 보여요.</p>`; return; }
   if (!GR.list) { box.innerHTML = `<p class="hint">${GR.err || "불러오는 중…"}</p>`; if (!ROOT && !GR.err && Date.now() - GR.at > 3000) { GR.at = Date.now(); loadGroups(); } return; }
   const ls = [...GR.list].sort((a, b) => !!b.st.s3.sent - !!a.st.s3.sent || a.g - b.g);
-  box.innerHTML = ls.length ? `<div class="gl">${ls.map(x => { const on = x.st.s3.sent; return `<article class="gc${on ? " on" : ""}" data-key="g${x.g}"><h3><span>${x.g}모둠</span>${on ? `<em>제출 완료</em>` : `<small>작성 중</small>`}</h3><p class="gt">${esc(withS(x.st, showTitle))}</p><small>${esc(x.names.map(short).join(", "))}</small><button class="btn${on ? " primary" : ""}" type="button" data-show="${x.g}">발표 보기</button></article>`; }).join("")}</div>` : `<p class="hint">아직 올라온 설계안이 없어요.</p>`;
-  if (SH && !SH.p) { const u = $("show").querySelector(".cn"); if (u) u.innerHTML = crewHtml(); }
+  box.innerHTML = ls.length ? `<div class="gl">${ls.map(x => { const s = x.st.s3, see = s.open || x.g === login.g, t = s.open ? "발표 완료" : s.post ? "발표하는 중" : s.sent ? "제출 완료" : "";
+    return `<article class="gc${t ? " on" : ""}" data-key="g${x.g}"><h3><span>${x.g}모둠</span>${t ? `<em>${t}</em>` : `<small>작성 중</small>`}</h3><p class="gt">${see ? esc(withS(x.st, showTitle)) : ""}</p><small>${esc(x.names.map(short).join(", "))}</small>${see ? `<button class="btn primary" type="button" data-show="${x.g}">설계안 보기</button>` : `<p class="lock">발표에서 공개한 다음에 볼 수 있어요</p>`}</article>`; }).join("")}</div>` : `<p class="hint">아직 올라온 설계안이 없어요.</p>`;
+  if (SH) { const u = $("show").querySelector(".cn"); if (u) u.innerHTML = crewHtml(); }
 }
 let SH = null;
 const elemHtml = () => { const e = docElems(); return e.length ? `<div class="delems">${e.map((t, i) => `<div>${ddot(i)}<span>${esc(t)}</span></div>`).join("")}</div>` : ""; };
@@ -2040,60 +2139,85 @@ const inqHtml = () => S.s3.t.trim() ? `<div class="dinq">${S.s3.t.trim().split("
 const showTitle = () => S.s3.title.trim() || `${S.s0.subject || "질문 중심 수업과 연계한"} 서·논술형 평가 설계`;
 const sentInfo = () => { const [t, n] = String(S.s3.sent || "").split("|"); return t ? { at:new Date(+t).toLocaleString("ko-KR", { month:"long", day:"numeric", hour:"numeric", minute:"2-digit" }), by:short(n || "") } : null; };
 function sendCard(){
-  const i = sentInfo();
-  return `<section class="card send${i ? " done" : ""}" id="sendCard"><div class="card-h"><h2>${i ? "✓ 최종 제출을 마쳤어요" : DOC === "m" ? "내 설계안 최종 제출" : "우리 모둠 설계안 최종 제출"}</h2></div>
-    ${i ? `<p class="hint">${esc(i.at)}, ${esc(i.by)} 선생님이 제출했어요. 이후에 고친 내용도 발표 화면에 바로 들어가요.</p>` : `<p class="hint">제출하면 설계안이 발표 화면으로 바뀌어요. 제출한 뒤에도 고칠 수 있어요.</p>`}
-    ${field("발표 제목", "s3.title", { hint:"발표 첫 화면에 크게 나와요", ph:"예: 장애인 고용 의무제도, 확대해야 하는가?" })}
-    <div class="sendgo">${i ? `<button class="btn primary" type="button" data-show-mine>발표 시작하기</button><button class="btn un" type="button" data-unsend>제출 취소</button>` : `<button class="btn primary" type="button" data-send>최종 제출</button>`}</div></section>`;
+  const i = sentInfo(), g = DOC === "g", s = S.s3, B = (a, t, c = "un") => `<button class="btn ${c}" type="button" ${a}>${t}</button>`;
+  const go = !i ? B("data-send", "최종 제출", "primary") : !g ? B("data-show-mine", "발표 화면 보기", "primary") + B("data-unsend", "제출 취소")
+    : s.open ? B("data-stage", "발표 화면 다시 열기", "primary") + B("data-unpost", "처음부터 다시 발표하기") : s.post ? B("data-stage", "발표 화면 열기", "primary") + B("data-unpost", "발표 멈추기")
+    : B("data-stage", "발표 시작하기", "primary") + B("data-show-mine", "미리 보기") + B("data-unsend", "제출 취소");
+  return `<section class="card send${i ? " done" : ""}" id="sendCard"><div class="card-h"><h2>${!i ? (g ? "우리 모둠 설계안 최종 제출" : "내 설계안 최종 제출") : g && s.open ? "✓ 발표에서 평가 설계안을 공개했어요" : g && s.post ? "지금 우리 모둠이 발표하고 있어요" : "✓ 최종 제출을 마쳤어요"}</h2></div>
+    <p class="hint">${i ? `${esc(i.at)}, ${esc(i.by)} 선생님이 제출했어요. 이후에 고친 내용도 발표 화면에 바로 들어가요.` : "제출하면 발표할 수 있어요. 제출한 뒤에도 고칠 수 있어요."}</p>
+    ${field("발표 제목", "s3.title", { hint:"평가 설계안을 공개할 때 크게 나와요", ph:"예: 장애인 고용 의무제도, 확대해야 하는가?" })}
+    <div class="sendgo">${go}</div>${i && g && !s.post ? `<p class="hint">발표 차례가 되면 한 사람이 앞 화면에서 [발표 시작하기]를 누르세요. 같은 기수의 모든 화면에 우리 질문 초점이 나와요.</p>` : ""}
+    ${i && g && s.post && s.w.length ? hitLine(s.w.length, s.w.filter(x => x.on).length, "받은 질문") + wondHtml(!!s.open && !PREVIEW) : ""}</section>`;
 }
 function send(){
-  if (PREVIEW) return openShow(0, true); if (!login) return;
-  const no = [["평가 요소", S.s1.final], ["발문", S.s2.q], ["채점기준표", S.s4.final], ["탐구 질문", S.s3.t], ["질문 초점", S.s3.fo]].filter(x => !x[1].trim()).map(x => x[0]);
+  if (PREVIEW) return openShow(0, "view"); if (!login) return;
+  const no = [["평가 요소", S.s1.final], ["발문", S.s2.q], ["채점기준표", S.s4.final], ["목표 질문", S.s3.t], ["질문 초점", hasFocus() ? "있음" : ""]].filter(x => !x[1].trim()).map(x => x[0]);
   if (no.length && !confirm(`아직 비어 있는 칸이 있어요: ${no.join(", ")}\n비어 있는 내용은 발표 화면에 나오지 않아요. 그래도 제출할까요?`)) return;
-  S.s3.sent = Date.now() + "|" + login.name; touched(); draw(); GR.list = null; openShow(DOC === "g" ? login.g : 0, true); loadGroups();
+  S.s3.sent = Date.now() + "|" + login.name; touched(); draw(); openShow(DOC === "g" ? login.g : 0, "cheer"); loadGroups();
 }
+/* 발표 시작: 이때부터 다른 모둠 화면에 우리 질문 초점이 나옴 */
+function stage(){
+  if (PREVIEW || !login) return;
+  if (!S.s3.post) {
+    if (!hasFocus()) return alert("질문 초점이 비어 있어요. 4단계에서 먼저 만들어 주세요.");
+    const L = liveNow(); if (L.length && !confirm(`지금 ${L.map(x => x.g + "모둠").join(", ")}이 발표하고 있어요. 그래도 시작할까요?`)) return;
+    S.s3.post = Date.now() + "|" + login.name; touched(); repaint();
+  }
+  openShow(login.g, "live"); loadGroups();
+}
+function reveal(){ S.s3.open = String(Date.now()); SH.p = 1; SH.party = true; touched(); repaint(); drawShow(); }
 /* 제출 표시만 지움. 쓴 내용은 그대로 */
 async function unsend(){
   if (PREVIEW || !login || !confirm("최종 제출을 취소할까요?\n제출 전 상태로 돌아가고, 쓴 내용은 그대로 남아요.")) return;
-  S.s3.sent = ""; touched(); draw(); await sync(); loadGroups();   // 취소가 저장된 뒤에 모둠 목록을 새로 받음
+  S.s3.sent = S.s3.post = S.s3.open = ""; touched(); draw(); await sync(); loadGroups();   // 취소가 저장된 뒤에 모둠 목록을 새로 받음
 }
 /* 모둠원 한 명이 제출하면 마지막 단계를 보고 있는 모둠원 화면에도 함께 열림 */
-function cheer(){ if (S.step === STEPS.length - 1 && !SH && !focusKey()) { openShow(DOC === "g" ? login.g : 0, true); loadGroups(); } }
+function cheer(){ if (S.step === STEPS.length - 1 && !SH && !focusKey()) { openShow(DOC === "g" ? login.g : 0, "cheer"); } }
 
 const lines = t => String(t || "").split("\n").map(l => l.trim()).filter(Boolean);
 function crew(){
   if (SH.g) { const x = (GR.list || []).find(y => y.g === SH.g); if (x) return x.names; }
-  if (PREVIEW) return [...new Set(S.s3.w.map(x => x.by))];
+  if (PREVIEW) return ["예시 교사 1", "예시 교사 2", "예시 교사 3"];
   return login ? [login.name].concat(SH.g ? PEOPLE.map(p => p.n) : []) : [];
 }
 const crewHtml = () => crew().map(x => { const m = x.match(/^(.*?)\((.*)\)$/); return `<li><b>${esc(m ? m[1] : x)}</b>${m ? `<span>${esc(m[2])}</span>` : ""}</li>`; }).join("");
 function cover(){
-  const pts = S.s2.points.trim().replace(/점$/, ""), n = [["평가 요소", docElems().length, "개"], [S.s2.type || "문항", pts, "점"], ["탐구 질문", lines(S.s3.t).length, "개"], ["떠오른 질문", S.s3.w.length, "개"]].filter(x => +x[1]);
-  return `<div class="cv"><p class="cvk">${SH.cheer ? "최종 제출 완료" : "서·논술형 평가 설계 발표"}</p>${SH.g ? `<p class="cg">${SH.g}모둠</p>` : ""}<h1>${esc(showTitle())}</h1>
+  const pts = S.s2.points.trim().replace(/점$/, ""), n = [["평가 요소", docElems().length, "개"], [S.s2.type || "문항", pts, "점"], ["떠오른 질문", S.s3.w.length, "개"]].filter(x => +x[1]);
+  return `<div class="cv"><p class="cvk">${SH.mode === "cheer" ? "최종 제출 완료" : "서·논술형 평가 설계 발표"}</p>${SH.g ? `<p class="cg">${SH.g}모둠</p>` : ""}<h1>${esc(showTitle())}</h1>
     <ul class="cn">${crewHtml()}</ul></div>
     ${n.length ? `<dl class="cs">${n.map(x => `<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}<small>${x[2]}</small></dd></div>`).join("")}</dl>` : ""}`;
 }
-const PAGES = [["표지", "dark cover", cover],
+/* 발표 순서: 질문 초점만 보여 주고 질문을 받은 다음, [평가 설계안 공개하기]를 눌러야 나머지가 나옴 */
+const focusPage = () => { const n = S.s3.im.length, u = srcUrl(), w = S.s3.w, wait = SH.mode === "live" && isLive(S.s3); if (!hasFocus()) return "";
+  return `<div class="st${w.length ? " q" : ""}"><div class="stf"><div class="hb${n ? " pic" : ""}">${n ? `<div class="fim n${n}">${S.s3.im.map(ownFig).join("")}</div>` : ""}${S.s3.fo.trim() ? `<div class="ht">${lines(S.s3.fo).map(t => `<p>${esc(t)}</p>`).join("")}</div>` : ""}</div>${S.s3.src.trim() ? `<p class="hs">${esc(u ? S.s3.src.replace(u, "").trim() : S.s3.src)}${u ? ` <a href="${esc(u)}" target="_blank" rel="noopener">${S.s3.kind === "영상" ? "영상 보기" : "자료 열기"}</a>` : ""}</p>` : ""}</div>
+    ${w.length ? `<div class="stq"><p class="stn">떠오른 질문 <b>${w.length}</b></p><div class="stl">${[...w].reverse().map(x => `<div class="w" data-key="${esc(x.id)}"><p>${esc(x.text)}</p><small>${x.g ? x.g + "모둠 " : ""}${esc(short(x.by))}</small></div>`).join("")}</div></div>` : wait ? `<p class="stw">학생이 되어, 떠오르는 질문을 앱에 써 주세요</p>` : ""}</div>`; };
+const linkPage = () => { const w = S.s3.w, t = lines(S.s3.t); if (!w.length && !t.length) return "";
+  return `${t.length ? `<div class="goal"><small>우리의 목표 질문</small>${t.map(x => `<b>${esc(x.replace(/^(?:[①-⑳]|\d+[.)])\s*/, ""))}</b>`).join("")}</div>` : ""}${w.length ? hitLine(w.length, w.filter(x => x.on).length, "질문") + wondHtml(SH.mode === "live") : ""}`; };
+const PAGES = [["질문 초점", "dark hero", focusPage], ["표지", "dark cover", cover],
   ["평가 요소", "", () => docElems().length ? `<div class="sstd">${stdHtml()}</div><ol class="se">${docElems().map((t, i) => `<li style="${ECOL(i)}"><i>${i + 1}</i><span>${esc(t)}</span></li>`).join("")}</ol>` : ""],
   ["평가 문항", "", () => S.s2.q.trim() ? `<div class="dbox">${itemBlock(docLinks())}</div>` : ""],
   ["채점기준표", "", () => rubHtml(false)],
-  ["탐구 질문", "", () => lines(S.s3.t).length ? `<ol class="sq">${lines(S.s3.t).map((t, i) => `<li><i>${i + 1}</i><span>${esc(t.replace(/^(?:[①-⑳]|\d+[.)])\s*/, ""))}</span></li>`).join("")}</ol>` : ""],
-  ["질문 초점", "dark hero", () => S.s3.fo.trim() ? `<p class="hk">${esc(S.s3.kind.trim() || "질문 초점")}</p><div class="ht">${lines(S.s3.fo).map(t => `<p>${esc(t)}</p>`).join("")}</div>${S.s3.src.trim() ? `<p class="hs">${esc(S.s3.src)}</p>` : ""}` : ""],
-  ["떠오른 질문", "", () => { const w = S.s3.w, on = w.filter(x => x.on).length; return w.length ? `${on ? `<p class="wn">질문 ${w.length}개 가운데 <b>${on}개</b>가 우리 문항으로 이어졌어요</p>` : ""}${wondHtml(false)}` : ""; }]];
+  ["이어진 질문", "", linkPage]];
 const showS = () => SH.st || S;
-const pagesOf = () => withS(showS(), () => PAGES.map(p => [p[0], p[1], p[2]()]).filter(p => p[2]));
-function openShow(g, cheer){
-  const x = g && (GR.list || []).find(y => y.g === g); SH = { g, cheer, p:0, st:x && !(DOC === "g" && login && g === login.g) ? x.st : null };
+const pagesOf = () => withS(showS(), () => (SH.mode === "cheer" ? [PAGES[1]] : SH.mode === "live" && isLive(S.s3) ? [PAGES[0]] : PAGES).map(p => [p[0], p[1], p[2]()]).filter(p => p[2]));
+/* mode: cheer 제출 축하, live 발표, view 살펴보기 */
+function openShow(g, mode){
+  const x = g && (GR.list || []).find(y => y.g === g); SH = { g, mode, p:0, party:mode === "cheer", st:x && !(DOC === "g" && login && g === login.g) ? x.st : null };
   drawShow(); $("show").focus(); const el = document.documentElement; if (el.requestFullscreen && navigator.userActivation?.isActive) el.requestFullscreen().catch(() => {});
+}
+/* 보고 있는 장에 새 질문이나 표시만 더함. 공개되어 장 수가 달라졌으면 새로 그림 */
+function refreshShow(){
+  if (!SH) return; const ps = pagesOf(), a = $("show").querySelector(".in"); if (!a || ps.length !== SH.n) return drawShow();
+  const n = document.createElement("div"); n.innerHTML = ps[SH.p][2]; if (a.dataset.h === ps[SH.p][2]) return; a.dataset.h = ps[SH.p][2]; hydrateFiles(n); $("show").classList.add("still"); morph(a, n); fitShow();
 }
 function drawShow(){
   const el = $("show"); el.hidden = !SH; document.body.style.overflow = SH ? "hidden" : ""; if (!SH) { el.innerHTML = ""; return; }
-  const ps = pagesOf(); SH.n = ps.length; SH.p = Math.min(SH.p, ps.length - 1); const [t, cls, h] = ps[SH.p], dark = /dark/.test(cls), key = SH.p + t, same = el.dataset.at === key;
+  const ps = pagesOf(), wait = SH.mode === "live" && isLive(S.s3); if (!ps.length) return closeShow(); SH.n = ps.length; SH.p = Math.min(SH.p, ps.length - 1); const [t, cls, h] = ps[SH.p], dark = /dark/.test(cls), key = SH.p + t, same = el.dataset.at === key;
   el.className = `show ${cls}${same ? " still" : ""}`; el.dataset.at = key;
-  el.innerHTML = `<header><b>${SH.p ? `${SH.g ? `<span class="shg">${SH.g}모둠</span>` : ""}${t}` : ""}</b><button class="btn" type="button" data-sh="x">닫기</button></header><div class="pg doc"><div class="in">${h}</div></div>
-    <footer><button class="btn" type="button" data-sh="-1"${SH.p ? "" : " disabled"}>← 이전</button><nav aria-label="발표 순서">${ps.map((p, i) => `<button type="button" data-shp="${i}"${i === SH.p ? ' aria-current="page"' : ""}${i < SH.p ? ' class="past"' : ""}>${p[0]}</button>`).join("")}</nav><button class="btn${dark ? " gold" : " primary"}" id="shNext" type="button" data-sh="1"${SH.p < ps.length - 1 ? "" : " disabled"}>다음 →</button></footer>
-    ${SH.cheer && !SH.p && !same ? `<div class="cf" aria-hidden="true">${Array.from({ length:90 }, (_, i) => `<i style="left:${Math.random() * 100}%;--x:${(Math.random() * 24 - 12).toFixed(1)}vw;--r:${Math.round(Math.random() * 900 - 450)}deg;animation-delay:${(Math.random() * 1.2).toFixed(2)}s;animation-duration:${(2.6 + Math.random() * 1.8).toFixed(2)}s;background:${["#ffd24a", "#fff", "#7db1ff", "#ff8a65", "#6fd6a0"][i % 5]}${i % 3 ? "" : ";border-radius:50%;height:10px"}"></i>`).join("")}</div>` : ""}`;
-  hydrateFiles(el); fitShow(); el.querySelectorAll("img").forEach(m => { m.onload = fitShow; });
+  el.innerHTML = `<header><b>${t !== "표지" ? `${SH.g ? `<span class="shg">${SH.g}모둠</span>` : ""}${t}` : ""}</b><button class="btn" type="button" data-sh="x">닫기</button></header><div class="pg doc"><div class="in">${h}</div></div>
+    <footer><button class="btn" type="button" data-sh="-1"${SH.p ? "" : " disabled"}>← 이전</button><nav aria-label="발표 순서">${(ps.length > 1 ? ps : []).map((p, i) => `<button type="button" data-shp="${i}"${i === SH.p ? ' aria-current="page"' : ""}${i < SH.p ? ' class="past"' : ""}>${p[0]}</button>`).join("")}</nav>${wait ? `<button class="btn gold rv" type="button" data-reveal>평가 설계안 공개하기</button>` : `<button class="btn${dark ? " gold" : " primary"}" id="shNext" type="button" data-sh="1"${SH.p < ps.length - 1 ? "" : " disabled"}>다음 →</button>`}</footer>
+    ${SH.party && t === "표지" && !same ? `<div class="cf" aria-hidden="true">${Array.from({ length:90 }, (_, i) => `<i style="left:${Math.random() * 100}%;--x:${(Math.random() * 24 - 12).toFixed(1)}vw;--r:${Math.round(Math.random() * 900 - 450)}deg;animation-delay:${(Math.random() * 1.2).toFixed(2)}s;animation-duration:${(2.6 + Math.random() * 1.8).toFixed(2)}s;background:${["#ffd24a", "#fff", "#7db1ff", "#ff8a65", "#6fd6a0"][i % 5]}${i % 3 ? "" : ";border-radius:50%;height:10px"}"></i>`).join("")}</div>` : ""}`;
+  el.querySelector(".in").dataset.h = h; hydrateFiles(el); fitShow(); el.querySelectorAll("img").forEach(m => { m.onload = fitShow; });
 }
 /* 글이 길면 한 화면에 들어올 때까지 글자를 줄임 (너무 작아지면 멈추고 아래로 넘겨 봄) */
 function fitShow(){ const pg = $("show").querySelector(".pg"); if (!pg) return; let z = 1; do { pg.style.setProperty("--z", z); z -= .06; } while (z > .5 && pg.scrollHeight > pg.clientHeight + 1); }
@@ -2103,19 +2227,33 @@ const turn = d => { if (d === "x") return closeShow(); SH.p = Math.max(0, Math.m
 document.addEventListener("click", e => {
   const c = s => e.target.closest(s); let b;
   if ((b = c("[data-doc]"))) return switchDoc(b.dataset.doc);
-  if ((b = c("[data-mine]"))) { MINE_START = true; if (b.dataset.mine === "copy") { S = unflatten(GROUPDOC, S.step); S.s3.sent = ""; } touched(); draw(); return; }
-  if (c("[data-show-mine]")) return openShow(DOC === "g" && login && !PREVIEW ? login.g : 0);
-  if ((b = c("[data-show]"))) return openShow(+b.dataset.show);
+  if ((b = c("[data-mine]"))) { MINE_START = true; if (b.dataset.mine === "copy") { S = unflatten(GROUPDOC, S.step); Object.assign(S.s3, { sent:"", post:"", open:"", bt:[], sig:"" }); } touched(); draw(); return; }
+  if (c("[data-show-mine]")) return openShow(DOC === "g" && login && !PREVIEW ? login.g : 0, "view");
+  if (c("[data-stage]")) return stage();
+  if (c("[data-reveal]")) return reveal();
+  if ((b = c("[data-lpick]"))) { PICK = +b.dataset.lpick; repaint(); return; }
+  if ((b = c("[data-show]"))) return openShow(+b.dataset.show, "view");
   if (c("[data-send]")) return send();
   if (c("[data-unsend]")) return unsend();
   if ((b = c("[data-shp]"))) { SH.p = +b.dataset.shp; return drawShow(); }
   if ((b = c("[data-sh]"))) return turn(b.dataset.sh);
   if (c("[data-gref]")) { GR.list = null; GR.err = ""; GR.at = Date.now(); drawGroups(); return loadGroups(); }
   if (c("[data-wadd]")) return addWond();
-  if ((b = c("[data-won],[data-wdel]"))) { if (PREVIEW) return; const { won, wdel } = b.dataset; if (won) { const x = S.s3.w.find(y => y.id === won); x.on = !x.on; } else S.s3.w = S.s3.w.filter(y => y.id !== wdel); drawWond(); touched(); }
+  if ((b = c("[data-won],[data-wdel],[data-bdel],[data-kind-pick],[data-fimg-del],[data-unpost]"))) {
+    if (PREVIEW || !login) return; const d = b.dataset, F = S.s3;
+    if (d.won) { const x = F.w.find(y => y.id === d.won); x.on = !x.on; }
+    if (d.wdel) F.w = F.w.filter(y => y.id !== d.wdel);
+    if (d.bdel) F.bt = F.bt.filter(y => y.id !== d.bdel);
+    if (d.kindPick) F.kind = F.kind === d.kindPick ? "" : d.kindPick;
+    if (d.fimgDel) F.im = F.im.filter(y => y.id !== d.fimgDel);
+    if (d.unpost != null) { if (!confirm(F.open ? "질문 초점부터 다시 발표할까요? 지금까지 받은 질문은 그대로 남아요." : "발표를 멈출까요? 지금까지 받은 질문은 그대로 남아요.")) return; F.post = F.open = ""; }
+    touched(); repaint(); refreshShow(); return;
+  }
+  if (c("[data-fimg-add]")) { if (!PREVIEW && login) $("fimgIn").click(); return; }
+  if (c("[data-badd]")) return addBlind();
 });
 document.addEventListener("keydown", e => {
-  if (e.target.id === "wondIn" && e.key === "Enter" && !e.isComposing) { e.preventDefault(); addWond(); return; }
+  if (/^(wondIn|btIn)$/.test(e.target.id) && e.key === "Enter" && !e.isComposing) { e.preventDefault(); e.target.id === "btIn" ? addBlind() : addWond(); return; }
   if (SH) { if (e.key === "Escape") turn("x"); if (/^(ArrowRight|PageDown| )$/.test(e.key) && !(e.key === " " && e.target.closest("button"))) { e.preventDefault(); if (SH) turn(1); } if (SH && /^(ArrowLeft|PageUp)$/.test(e.key)) turn(-1); return; }
   if (e.key === "Escape") { $("copyModal").hidden = true; $("qrModal").hidden = true; }
 });
