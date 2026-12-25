@@ -433,6 +433,8 @@ details.ex .exfoot{display:flex;justify-content:space-between;align-items:center
 @media print{.show{display:none!important}.focus{background:#fff;color:#000;border:1.5px solid #000}.focus,.w{break-inside:avoid}.w,.w.k{background:#fff;border-color:#888}}
 @media (max-width:560px){.login{grid-template-columns:1fr!important}.cand-h .ct{flex-basis:200px}}
 .modal{z-index:40}.dinq{break-inside:avoid}
+@media screen and (max-width:560px){.pline{flex-wrap:wrap}.pline .pb{flex:1 1 calc(100% - 40px)}.pline>.ptags,.pline>.ptools{margin-left:auto}
+.dinfo,.dinfo tbody{display:block}.dinfo tr{display:grid;grid-template-columns:7em 1fr}.dinfo th,.dinfo td{width:auto;display:block}}
 </style>
 </head>
 <body>
@@ -471,7 +473,7 @@ details.ex .exfoot{display:flex;justify-content:space-between;align-items:center
 <div class="modal" id="loginModal" hidden>
   <form class="box" id="loginForm">
     <h2 style="font-size:19px">모둠 서·논술형 AI 설계 실습 들어가기</h2>
-    <p class="hint">같은 기수, 같은 모둠 번호로 들어온 선생님들이 한 설계안을 함께 써요. 다른 사람이 쓴 내용도 바로 보여요.</p>
+    <p class="hint">같은 기수, 같은 모둠 번호로 들어온 선생님들이 한 설계안을 함께 써요. 다른 사람이 쓴 내용은 몇 초 안에 내 화면에도 보여요.</p>
     <p class="disclaim">이 앱의 프롬프트는 연수에서 문항 설계를 연습하기 위한 예시이며, 공식 지침이 아닙니다. AI가 만든 결과물은 교사가 반드시 검토하고 고쳐 쓰세요.</p>
     <div class="login">
       <div class="lg2"><div class="f"><label for="lgK">기수</label><input type="text" id="lgK" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="예: 1"></div>
