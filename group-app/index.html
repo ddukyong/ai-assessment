@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>모둠 서·논술형 AI 설계 실습</title>
+<title>2026 질문 중심 수업 연수 모둠별 서·논술형 평가 AI 설계 실습</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="질문 중심 수업과 연계한 서·논술형 평가. 성취기준에서 질문 초점까지, AI는 초안을 만들고 판단은 교사가">
 <!-- 카카오톡 등 링크 공유 미리보기: og:image가 있으면 본문 첫 이미지(QR) 대신 이것을 보여 줌 -->
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="AI 평가설계 실습">
-<meta property="og:title" content="AI 평가설계 실습">
+<meta property="og:site_name" content="2026 질문 중심 수업 연수 모둠별 서·논술형 평가 AI 설계 실습">
+<meta property="og:title" content="2026 질문 중심 수업 연수 모둠별 서·논술형 평가 AI 설계 실습">
 <meta property="og:description" content="질문 중심 수업과 연계한 서·논술형 평가. 성취기준에서 질문 초점까지, AI는 초안을 만들고 판단은 교사가">
 <meta property="og:url" content="https://ddukyong.github.io/ai-assessment/group-app/">
 <meta property="og:image" content="https://ddukyong.github.io/ai-assessment/group-app/og-image.png">
@@ -458,6 +458,11 @@ details.ex .exfoot{display:flex;justify-content:space-between;align-items:center
 @media screen and (max-width:560px){.pline{flex-wrap:wrap}.pline .pb{flex:1 1 calc(100% - 40px)}.pline>.ptags,.pline>.ptools{margin-left:auto}
 .dinfo,.dinfo tbody{display:block}.dinfo tr{display:grid;grid-template-columns:7em 1fr}.dinfo th,.dinfo td{width:auto;display:block}}
 #lgErr{z-index:50}.lgerr{width:min(420px,100%)!important;padding:20px!important;border-top:4px solid #c62f3b}.lgerr h2{font-size:18px}.lgerr p,.lgerr li{font-size:16px;line-height:1.6;word-break:keep-all}.lgerr p{margin:0}.lgerr ol{margin:0;padding-left:1.3em;display:grid;gap:6px}
+.sbjs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sbj{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;border:1.5px solid var(--line);border-radius:10px;padding:16px;font-size:18px;font-weight:600}.sbj:hover{border-color:var(--accent);background:var(--accent-soft)}.sbj.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.sbj:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.how{margin-top:12px;background:var(--accent-soft);border-radius:10px;padding:16px;display:grid;gap:12px;font-size:14.5px;line-height:1.6;word-break:keep-all}.how p{margin:0}.how>p:first-child b{display:block;font-size:16px;color:var(--accent)}
+.how ol{list-style:none;counter-reset:h;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.how li{counter-increment:h;background:var(--surface);border-radius:8px;padding:12px;display:grid;gap:4px;align-content:start}.how li::before{content:counter(h);width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;font-size:13px}.how li span{color:var(--muted);font-size:13.5px}
+@media (max-width:900px){.how ol{grid-template-columns:1fr 1fr}}@media (max-width:560px){.how ol{grid-template-columns:1fr}.how li{grid-template-columns:24px 1fr;column-gap:10px}.how li span{grid-column:2}}
+.brand .byr{color:var(--accent);font-weight:600}.lgt{font-size:20px}.lgt small{display:block;font-size:14px;color:var(--accent);font-weight:600}
 </style>
 </head>
 <body>
@@ -466,7 +471,7 @@ details.ex .exfoot{display:flex;justify-content:space-between;align-items:center
   <div class="top-in">
     <div class="brand">
       <span class="mark" aria-hidden="true">서</span>
-      <div><b>모둠 서·논술형 AI 설계 실습</b><small>성취기준에서 질문 초점까지, AI는 초안을 만들고 판단은 교사가</small></div>
+      <div><small class="byr">2026 질문 중심 수업 연수</small><b>모둠별 서·논술형 평가 AI 설계 실습</b></div>
     </div>
     <div class="sync">
       <div class="people" id="people" hidden></div>
@@ -495,7 +500,7 @@ details.ex .exfoot{display:flex;justify-content:space-between;align-items:center
 
 <div class="modal" id="loginModal" hidden>
   <form class="box" id="loginForm">
-    <h2 style="font-size:19px">모둠 서·논술형 AI 설계 실습 들어가기</h2>
+    <h2 class="lgt"><small>2026 질문 중심 수업 연수</small>모둠별 서·논술형 평가 AI 설계 실습</h2>
     <p class="hint">같은 기수, 같은 모둠 번호로 들어온 선생님들이 한 설계안을 함께 써요. 다른 사람이 쓴 내용은 몇 초 안에 내 화면에도 보여요.</p>
     <p class="disclaim">이 앱의 프롬프트는 연수에서 문항 설계를 연습하기 위한 예시이며, 공식 지침이 아닙니다. AI가 만든 결과물은 교사가 반드시 검토하고 고쳐 쓰세요.</p>
     <div class="login">
@@ -555,7 +560,7 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&l
 /* ----- 상태: 화면은 S 하나만 고치고, 바뀐 칸은 아래 '함께 쓰기'가 찾아서 주고받음 ----- */
 const blank = () => ({
   step:0,
-  s0:{ level:"고등학교", grade:"", subject:"", subjKey:"", area:"", q:"", group:"", picks:[], code:"", std:"", levels:"", context:"" },
+  s0:{ level:"고등학교", grade:"1학년", subject:"", subjKey:"", area:"", q:"", group:"", picks:[], code:"", std:"", levels:"", context:"" },
   custom:[],
   s1:{ ai:"", final:"", judge:{} },
   s2:{ type:"논술형", situation:"", points:"", ai:"", q:"", d:"", c:"", judge:{}, link:{}, linkSrc:"", linkAI:false, add:[], order:{}, etc:"", dimg:{}, pimg:{}, dmap:{} },
@@ -612,19 +617,11 @@ const sample = () => {
 /* ----- 성취기준 ----- */
 const STD = (window.STANDARDS && window.STANDARDS.subjects) || [];
 const sKey = x => x.level + "|" + x.name;
-/* 교과 묶음: 자료가 교육과정 순서라 교과가 시작되는 과목만 적어 둠 */
-const GROUP_START = {
-  "중학교": [["국어","국어"],["사회","사회(지리)"],["도덕","도덕"],["수학","수학"],["과학","과학"],["기술·가정/정보","기술·가정"],["체육","체육"],["예술","음악"],["영어","영어"],["한문","한문"],["교양","환경"],["제2외국어","생활 독일어"],["교양","보건"]],
-  "고등학교": [["국어","공통국어1"],["사회","한국사1"],["도덕","현대사회와 윤리"],["수학","공통수학1"],["과학","통합과학1"],["기술·가정/정보","기술⋅가정"],["체육","체육1"],["예술","음악"],["영어","공통영어1"],["제2외국어","독일어"],["한문","한문"],["교양","진로와 직업"]]
-};
-const SUBJ_GROUP = {};
-(() => { const cur = {}; STD.forEach(x => { const st = (GROUP_START[x.level] || []).find(g => g[1] === x.name); if (st) cur[x.level] = st[0]; SUBJ_GROUP[sKey(x)] = cur[x.level] || "기타"; }); })();
-const groupsOf = lv => [...new Set(STD.filter(x => x.level === lv).map(x => SUBJ_GROUP[sKey(x)]))].sort((a, b) => (a === "교양") - (b === "교양"));
-let SUBJ_Q = "";
 const areaNo = code => (String(code).match(/(\d{2})-\d{2}$/) || [])[1] || "";
 const stdPool = st => STD.flatMap(x => x.items.map(it => ({ code:it.code, text:it.text, subj:`${x.name} (${x.level === "중학교" ? "중" : "고"})`, key:sKey(x) })))
   .concat(((st || (typeof S === "object" && S) || {}).custom || []).map(it => ({ code:it.code, text:it.text, subj:"붙여 넣은 성취기준", key:"custom" })));
 /* 과목(또는 학교급)을 바꾸면 앞 과목에서 고른 성취기준은 지움 */
+function pickSubj(k){ const f = STD.find(x => sKey(x) === k); if (f) { S.s0.subjKey = k; S.s0.subject = f.name; } }
 function clearPicks(){ S.s0.picks = []; derive(S); }
 function derive(st){
   const p = st.s0.picks || [];
@@ -768,37 +765,33 @@ const exBox = p => { const t = exVal(p).trim(); if (!t) return "";
 const radios = (label, p, opts) => `<div class="f"><span style="font-size:13.5px;font-weight:600">${label}</span><div class="seg" role="radiogroup" aria-label="${label}">${opts.map(o =>
   `<label><input type="radio" name="${p}" data-bind="${p}" value="${esc(o)}"${get(p) === o ? " checked" : ""}>${esc(o)}</label>`).join("")}</div></div>`;
 const card = (n, title, body, extra = "") => `<section class="card"><div class="card-h"><span class="n">${n}</span><h2>${title}</h2>${extra}</div>${body}</section>`;
+const howAI = to => `<div class="how"><p><b>이렇게 하세요</b> 이 앱에는 AI가 들어 있지 않아요. 선생님이 평소 쓰는 AI에 프롬프트를 붙여 넣고, 받은 답을 이 화면으로 가져와요.</p>
+  <ol><li><b>프롬프트 복사</b><span>위의 [복사]를 눌러요.</span></li>
+  <li><b>내가 쓰는 AI에 붙여 넣기</b><span>챗GPT, 제미나이, 클로드 등을 새 창으로 열어 대화 칸에 붙여 넣고 보내요. 학교나 교육청에서 허용한 AI를 쓰세요.</span></li>
+  <li><b>AI의 답 복사</b><span>답이 끝나면 답 아래의 복사 단추를 눌러요.</span></li>
+  <li><b>이 화면에 붙여 넣기</b><span>돌아와서 바로 아래 ${to}번의 'AI가 준 답' 칸에 붙여 넣어요.</span></li></ol>${DOC === "m" ? "" : `<p>${SHARE}</p>`}</div>`;
 const promptCard = (n, k, extra) => card(n, "프롬프트 복사해서 AI에 붙여 넣기",
-  `<p class="hint">앞에서 쓴 내용이 자동으로 들어가요. <span class="miss">[빨간 괄호]</span>는 아직 비어 있는 칸이에요. 학교나 교육청에서 허용한 AI 도구를 쓰세요.${DOC === "m" ? "" : " " + SHARE}</p>${extra || ""}
-   <div class="prompt"><div class="bar">프롬프트<span class="pnote">연수 실습용 예시 프롬프트예요. 결과는 꼭 검토하고 고쳐 쓰세요.</span><button class="btn primary" type="button" data-copy="prompt">복사</button></div><pre id="promptText"></pre></div>`);
+  `<p class="hint">앞에서 쓴 내용이 자동으로 들어가요. <span class="miss">[빨간 괄호]</span>는 아직 비어 있는 칸이에요.</p>${extra || ""}
+   <div class="prompt"><div class="bar">프롬프트<span class="pnote">연수 실습용 예시 프롬프트예요. 결과는 꼭 검토하고 고쳐 쓰세요.</span><button class="btn primary" type="button" data-copy="prompt">복사</button></div><pre id="promptText"></pre></div>${howAI(n + 1)}`);
 /* 화면을 끌어서 복사한 수식(KaTeX)은 P(A∣B)P(A \mid B)처럼 겹쳐 붙고 분수 줄이 사라져 앱이 되살릴 수 없음 → 다시 복사하라고 알림 */
 const texDrag = t => /[∣​]/.test(String(t || ""));
 const texWarn = p => `<p class="flag warn" style="margin:6px 0;padding:6px 10px" data-texwarn="${p}"${texDrag(get(p)) ? "" : " hidden"}>수식이 겹쳐 붙은 것 같아요. 화면을 끌어서 복사하면 수식이 깨져요. AI 답 아래의 복사 단추로 다시 복사해 덮어 붙여 넣으세요.</p>`;
-const aiCard = (n, p, ph) => card(n, "AI 결과 붙여 넣기", `${field("AI가 준 답", p, { area:true, rows:8, ph })}${texWarn(p)}<p class="hint">붙여 넣은 내용은 비교용 기록이에요. 확정본은 아래에서 교사가 직접 씁니다. AI 답은 답 아래의 <b>복사 단추</b>로 복사하세요. 화면을 끌어서 복사하면 수식이 두세 번 겹쳐 붙을 수 있어요.</p>`);
+const aiCard = (n, p, ph) => card(n, "AI 결과 붙여 넣기", `${field("AI가 준 답", p, { area:true, rows:8, ph })}${texWarn(p)}<p class="hint">붙여 넣은 내용은 비교용 기록이에요. 확정본은 아래에서 교사가 직접 써요.</p>`);
 const nav = () => `<div class="nav">${S.step > 0 ? `<button class="btn" type="button" data-go="${S.step - 1}">← 이전 단계</button>` : "<span></span>"}${S.step < STEPS.length - 1 ? `<button class="btn primary" type="button" data-go="${S.step + 1}">다음 단계 →</button>` : ""}</div>`;
 const head = (eyebrow, title, lead, ai, me) => `<div class="head"><span class="eyebrow">${eyebrow}</span><h1>${title}</h1><p class="lead">${lead}</p>${ai ? `<div class="roles"><div class="role ai"><b>AI가 하는 일</b>${ai}</div><div class="role me"><b>교사가 판단할 일</b>${me}</div></div>` : ""}</div>`;
 
 const STG = () => S.step === 3 ? "s3" : "s1";   // 후보 판단이 있는 단계의 자료
-const SHARE = "모둠에서 <b>한 사람만</b> 프롬프트를 복사해 AI에 넣고 받은 답을 붙여 넣으면, 모둠원 모두의 화면에 나와요.";
+const SHARE = "모둠에서 <b>한 사람만</b> 하면 돼요. 붙여 넣은 답은 모둠원 모두의 화면에 나와요.";
 const WE = () => DOC === "m" ? "내가" : "우리 모둠이";
 const STEPS = [
   { t:"수업 정보", short:"수업 정보 입력하기", pk:0, zone:"start", ai:false, r:() => head("시작", "수업 정보와 성취기준", "과목을 고르고 성취기준을 체크하면 모든 단계의 프롬프트에 자동으로 들어가요. <span class=\"ver\">2022 개정 교육과정</span>") +
-    card(1, "과목", `<div class="grid">
-      <div class="f"><label for="stdLevel">학교급</label><select id="stdLevel" data-std-level>${["중학교", "고등학교"].map(l => `<option${S.s0.level === l ? " selected" : ""}>${l}</option>`).join("")}</select></div>
-      ${field("학년", "s0.grade", { ph:"예: 1학년" })}
-      </div>
-      <div class="subj-pick" id="subjBox">
-      </div>`) +
+    card(1, "과목", `<div class="sbjs" id="subjBox"></div>`) +
     card(2, "성취기준 고르기", `<div class="std-tools"><input type="text" id="stdQ" data-std-q value="${esc(S.s0.q)}" placeholder="찾기: 낱말이나 코드 (예: 불평등, 02-03)" aria-label="성취기준 찾기"></div>
       <div class="chips" id="stdAreas"></div>
       <div class="std-list" id="stdList"></div>
       <div class="card-h"><h2 style="font-size:15px">고른 성취기준</h2><span class="count sp" id="stdCount"></span></div>
       <div class="picked" id="stdPicked"></div>
       <p class="hint">고른 뒤에도 문구를 다듬을 수 있어요. 성취기준의 내용을 빼지는 않도록 주의하세요.</p>`) +
-    `<section class="card"><details class="paste"${!STD.some(x => x.level === S.s0.level) ? " open" : ""}><summary>목록에 없는 과목이라면: 교육과정 문서에서 붙여 넣기</summary>
-      <div class="f"><label for="stdPaste">교육과정 문서의 성취기준 부분을 코드까지 함께 복사해 붙여 넣으세요</label><textarea id="stdPaste" rows="6" placeholder="[10통사2-02-03] 사회 및 공간 불평등 현상의 사례를 조사하고, …"></textarea></div>
-      <div class="nav" style="margin-top:10px"><span class="hint" id="pasteMsg">여러 개를 한꺼번에 붙여 넣어도 코드마다 나눠서 목록으로 만들어요.</span><button class="btn primary" type="button" data-parse>목록으로 만들기</button></div>
-    </details></section>` +
     card(3, "성취수준과 수업 맥락", `<div class="grid">${field("성취수준", "s0.levels", { area:true, rows:3, full:true, hint:"있으면 붙여 넣기 (선택)" })}
       ${field("수업 맥락: 우리 모둠의 질문 중심 수업", "s0.context", { ex:true, area:true, rows:7, full:true, hint:"이미 설계한 수업이 있으면 그 흐름을, 없으면 어떻게 진행하고 싶은지 써 주세요", ph:"예)\n· 수업 소재와 질문 초점: \n· 질문 생성하기: 학생이 어떤 자료를 보고 질문을 만드는지\n· 질문으로 학습 설계하기: 탐구 질문을 어떻게 고르고 다듬는지\n· 질문에 답 찾기: 무엇을 어떻게 탐구하는지\n· 내 말로 학습 종합하기: 배운 것을 어떻게 정리하는지" })}</div>`) +
     `<div class="warn"><b>시작 전에</b> 학생 이름·학번 같은 개인정보는 어떤 AI에도 넣지 않아요. AI 도구는 학교나 교육청에서 허용한 것을 쓰세요.</div>`, after:drawPicker },
@@ -1030,48 +1023,16 @@ function aiLines(text, stage){
   return result;
 }
 
-function subjOptions(){
-  const list = STD.filter(x => x.level === S.s0.level);
-  return `<option value="">${list.length || S.custom.length ? "과목을 고르세요" : "아직 넣은 과목이 없어요"}</option>` +
-    list.map(x => `<option value="${esc(sKey(x))}"${S.s0.subjKey === sKey(x) ? " selected" : ""}>${esc(x.name)} (${x.items.length}개)</option>`).join("") +
-    (S.custom.length ? `<option value="custom"${S.s0.subjKey === "custom" ? " selected" : ""}>붙여 넣은 성취기준 (${S.custom.length}개)</option>` : "");
-}
 /* 성취기준의 기능(서술어)에 밑줄: 맨 끝 서술어 + 앞 절을 잇는 서술어(~하고, ~하며, 쉼표 앞 ~고/~며).
    '~하여' 꾸밈말(활용하여, 고려하여)과 형용사(간단하고, 안전하고), 내용 서술(발생하고)은 뺌 */
 const NOT_FN = /^([가-힣]*(간단|안전|건강|친숙|쾌적|편리|행복|다양|정확|풍부|적절|유창|원활|자유|소중|필요|중요|분명|명확|발생|팽창|출현|증대|유의|고려)하(고|며)|(있|없|되|하|보)(고|며)|[가-힣]*되(고|며))$/;
 const verbs = t => t
   .replace(/([가-힣]+하(?:고|며))(?=[\s,])|([가-힣]*(?:읽|쓰|듣)(?:고|며))(?=\s)|([가-힣]+(?:고|며))(?=,)/g, m => NOT_FN.test(m) ? m : `<span class="vb">${m}</span>`)
   .replace(/([가-힣]+\s+수\s+있다|[가-힣]+다)(\.?\s*)$/, '<span class="vb">$1</span>$2');
-let SUBJ_OPEN = false, SUBJ_MANUAL = false;
-const subjFromList = () => { const f = STD.find(x => sKey(x) === S.s0.subjKey); return f && f.name === S.s0.subject ? f : null; };
+/* 이 연수에서는 통합사회1, 통합사회2만 고름 */
 function drawSubj(){
   const box = $("subjBox"); if (!box) return;
-  if (S.s0.subject && !SUBJ_OPEN) {
-    const f = subjFromList(), g = f ? SUBJ_GROUP[sKey(f)] : "";
-    box.innerHTML = `<span class="subj-lbl">과목</span><div class="subj-sel"><span class="subj-ck">✓</span><span class="subj-path">${g ? `<span class="hint">${esc(g)} ›</span> ` : ""}<b>${esc(S.s0.subject)}</b>${f ? "" : ' <span class="hint">(직접 입력)</span>'}</span><button class="btn" type="button" data-subj-open>바꾸기</button></div>`;
-    return;
-  }
-  box.innerHTML = `<span class="subj-lbl">과목 고르기</span>
-    <div class="subj-tabs" id="subjGroups" role="group" aria-label="교과"></div>
-    <p class="hint subj-note">2022 개정 교육과정의 교과 분류예요.</p>
-    <div class="subj-search"><span aria-hidden="true">🔍</span><input type="search" id="subjQ" data-subj-q value="${esc(SUBJ_Q)}" placeholder="과목 이름으로 찾기 (예: 한국사, 미적분, 윤리)" aria-label="과목 이름으로 찾기"></div>
-    <div class="subj-box"><div class="chips" id="subjList" role="group" aria-label="과목"></div>
-      <div class="subj-own">${SUBJ_MANUAL ? `<input type="text" id="f_s0_subject" data-bind="s0.subject" value="${esc(S.s0.subject)}" placeholder="과목 이름 쓰기" aria-label="과목 이름 직접 쓰기"><button class="btn" type="button" data-subj-close>확인</button>` : `<button class="linkbtn" type="button" data-subj-manual>목록에 없어요 · 직접 쓰기</button>`}</div></div>
-    ${S.s0.subject && !SUBJ_MANUAL ? `<div class="nav"><span></span><button class="btn" type="button" data-subj-close>닫기</button></div>` : ""}`;
-  drawSubjList();
-}
-function drawSubjList(){
-  const gBox = $("subjGroups"), sBox = $("subjList"); if (!gBox) return;
-  const lv = S.s0.level, groups = groupsOf(lv);
-  const grp = groups.includes(S.s0.group) ? S.s0.group : (SUBJ_GROUP[S.s0.subjKey] || groups[0] || "");
-  const q = SUBJ_Q.replace(/\s+/g, "").toLowerCase();
-  gBox.innerHTML = groups.map(g => `<button type="button" class="subj-tab${!q && g === grp ? " on" : ""}" data-subj-grp="${esc(g)}" aria-pressed="${!q && g === grp}">${esc(g)}</button>`).join("") || `<span class="hint">이 학교급은 목록이 없어요. 아래에서 붙여 넣어 주세요.</span>`;
-  let list = STD.filter(x => x.level === lv);
-  list = q ? list.filter(x => x.name.replace(/\s+/g, "").toLowerCase().includes(q)) : list.filter(x => SUBJ_GROUP[sKey(x)] === grp);
-  let html = list.map(x => { const on = S.s0.subjKey === sKey(x) && S.s0.subject === x.name;
-    return `<button type="button" class="chip${on ? " on" : ""}" data-subj="${esc(sKey(x))}" aria-pressed="${on}">${on ? "✓ " : ""}${esc(x.name)}${q ? ` <span class="subj-grp">${esc(SUBJ_GROUP[sKey(x)])}</span>` : ""}</button>`; }).join("");
-  if (S.custom.length) html += `<button type="button" class="chip${S.s0.subjKey === "custom" ? " on" : ""}" data-subj="custom" aria-pressed="${S.s0.subjKey === "custom"}">붙여 넣은 성취기준 (${S.custom.length}개)</button>`;
-  sBox.innerHTML = html || `<span class="hint">${q ? `‘${esc(SUBJ_Q.trim())}’이(가) 들어간 과목이 없어요.` : "위에서 교과를 고르거나 과목 이름으로 찾아 보세요."}</span>`;
+  box.innerHTML = STD.map(x => { const on = S.s0.subjKey === sKey(x); return `<button type="button" class="sbj${on ? " on" : ""}" data-subj="${esc(sKey(x))}" aria-pressed="${on}">${on ? "✓ " : ""}${esc(x.name)}</button>`; }).join("");
 }
 function drawPicker(){
   drawSubj();
@@ -1089,7 +1050,7 @@ function drawPicker(){
   let last = null, html = "";
   pool.forEach(x => { const g = groupName(x); if (g && g !== last) { html += `<div class="std-group">${esc(g)}</div>`; last = g; }
     html += `<label class="std-item${picked.has(x.code) ? " on" : ""}"><input type="checkbox" data-pick="${esc(x.code)}"${picked.has(x.code) ? " checked" : ""}><span><span class="code">[${esc(x.code)}]</span> ${hl(x.text)}</span></label>`; });
-  list.innerHTML = html || `<div class="std-empty">${q ? `‘${esc(q)}’이(가) 들어간 성취기준이 없어요. 다른 낱말로 찾거나 아래에서 붙여 넣어 주세요.` : S.s0.subjKey ? "이 영역에 성취기준이 없어요." : "과목을 고르거나 찾기 칸에 낱말을 넣어 보세요."}</div>`;
+  list.innerHTML = html || `<div class="std-empty">${q ? `‘${esc(q)}’이(가) 들어간 성취기준이 없어요. 다른 낱말로 찾아 보세요.` : S.s0.subjKey ? "이 영역에 성취기준이 없어요." : "위에서 과목을 고르면 성취기준이 나와요."}</div>`;
   drawPicked();
 }
 function drawPicked(){
@@ -1515,11 +1476,9 @@ document.addEventListener("paste", e => {
 });
 document.addEventListener("change", e => {
   const t = e.target;
-  if (t.matches("[data-std-level]")) { if (S.s0.level !== t.value) clearPicks(); S.s0.level = t.value; S.s0.subjKey = S.custom.length ? "custom" : ""; S.s0.group = ""; SUBJ_Q = ""; SUBJ_OPEN = true; S.s0.area = ""; touched(); draw(); }
-  else if (t.matches("[data-std-subj]")) { if (S.s0.subjKey !== t.value) clearPicks(); S.s0.subjKey = t.value; const f = STD.find(x => sKey(x) === t.value); if (f) S.s0.subject = f.name; S.s0.area = ""; touched(); draw(); }
-  else if (t.matches("[data-pick]")) {
+  if (t.matches("[data-pick]")) {
     const code = t.dataset.pick;
-    if (t.checked) { const it = stdPool().find(x => x.code === code); if (it && !S.s0.picks.some(p => p.code === code)) S.s0.picks.push({ code, text:it.text }); }
+    if (t.checked) { const it = stdPool().find(x => x.code === code); if (it && !S.s0.picks.length && it.key !== S.s0.subjKey) { pickSubj(it.key); drawSubj(); } if (it && !S.s0.picks.some(p => p.code === code)) S.s0.picks.push({ code, text:it.text }); }
     else S.s0.picks = S.s0.picks.filter(p => p.code !== code);
     t.closest(".std-item").classList.toggle("on", t.checked);
     derive(S); drawPicked(); touched();
@@ -1530,7 +1489,6 @@ document.addEventListener("input", e => {
   if (t.dataset.jpick != null) { jget(t.dataset.jpick).pick = t.value; drawJudge(); touched(); return; }
   if (t.dataset.jtext != null) { jget(t.dataset.jtext).text = t.value; touched(); return; }
   if (t.matches("[data-std-q]")) { S.s0.q = t.value; drawPicker(); return; }
-  if (t.matches("[data-subj-q]")) { SUBJ_Q = t.value; drawSubjList(); return; }
   if (t.dataset.pickText != null) { const p = S.s0.picks[+t.dataset.pickText]; if (p) { p.text = t.value; derive(S); touched(); } return; }
   const b = t.dataset.bind; if (!b) return;
   set(b, t.value);
@@ -1545,24 +1503,12 @@ document.addEventListener("click", e => {
   if (itemClick(e)) return;
   const go = e.target.closest("[data-go]");
   if (go) { S.step = +go.dataset.go; if (S.step === 4) GR.list = null; draw(); window.scrollTo({ top:0 }); soon(); return; }
-  const sg = e.target.closest("[data-subj-grp]");
-  if (sg) { S.s0.group = sg.dataset.subjGrp; SUBJ_Q = ""; const qi = $("subjQ"); if (qi) qi.value = ""; drawSubjList(); return; }
   const sj = e.target.closest("[data-subj]");
-  if (sj) { const k = sj.dataset.subj, f = STD.find(x => sKey(x) === k); if (S.s0.subjKey !== k) clearPicks(); S.s0.subjKey = k; if (f) { S.s0.subject = f.name; S.s0.group = SUBJ_GROUP[k]; } S.s0.area = ""; SUBJ_Q = ""; SUBJ_OPEN = false; SUBJ_MANUAL = false; touched(); draw(); return; }
-  if (e.target.closest("[data-subj-open]")) { SUBJ_OPEN = true; SUBJ_MANUAL = false; drawSubj(); const q = $("subjQ"); if (q) q.focus(); return; }
-  if (e.target.closest("[data-subj-close]")) { SUBJ_OPEN = false; SUBJ_MANUAL = false; SUBJ_Q = ""; draw(); return; }
-  if (e.target.closest("[data-subj-manual]")) { if (PREVIEW) return; SUBJ_MANUAL = true; drawSubj(); const f = $("f_s0_subject"); if (f) f.focus(); return; }
+  if (sj) { if (PREVIEW) return; const k = sj.dataset.subj; if (S.s0.subjKey === k) return; if (S.s0.picks.length && !confirm("과목을 바꾸면 고른 성취기준이 지워져요. 바꿀까요?")) return; clearPicks(); pickSubj(k); S.s0.area = ""; S.s0.q = ""; touched(); draw(); return; }
   const ar = e.target.closest("[data-std-area]");
   if (ar) { S.s0.area = ar.dataset.stdArea; drawPicker(); return; }
   const un = e.target.closest("[data-unpick]");
   if (un) { S.s0.picks.splice(+un.dataset.unpick, 1); derive(S); drawPicker(); touched(); return; }
-  if (e.target.closest("[data-parse]")) {
-    const found = parseStd($("stdPaste").value);
-    if (!found.length) { $("pasteMsg").textContent = "성취기준 코드(예: [10통사2-02-03])를 찾지 못했어요. 코드까지 함께 복사해 붙여 넣어 주세요."; return; }
-    const have = new Set(S.custom.map(x => x.code)); found.forEach(x => { if (!have.has(x.code)) S.custom.push(x); });
-    S.s0.subjKey = "custom"; S.s0.area = ""; S.s0.q = ""; touched(); draw();
-    $("pasteMsg").textContent = `성취기준 ${found.length}개를 목록으로 만들었어요. 위에서 체크해 고르세요.`; return;
-  }
   if (e.target.closest("[data-item-apply]")) { if (!PREVIEW) applyItem(); return; }
   if (e.target.closest("[data-judge-apply]")) {
     if (PREVIEW) return;
@@ -1667,7 +1613,7 @@ function take(r){
     BASE[k] = now; delete SENT[k];
   });
   if (changed) { const keep = { step:S.step, area:S.s0.area, q:S.s0.q, group:S.s0.group, sk:S.s0.subjKey }; S = unflatten(L, keep.step); S.s0.area = keep.area; S.s0.q = keep.q; S.s0.group = keep.group;
-    if (keep.sk !== S.s0.subjKey) { S.s0.area = ""; S.s0.group = SUBJ_GROUP[S.s0.subjKey] || keep.group; } moved = Date.now(); }
+    if (keep.sk !== S.s0.subjKey) S.s0.area = ""; moved = Date.now(); }
   SINCE = r.v; PEOPLE = r.who || []; if (r.solo !== undefined && r.solo !== SOLO) { SOLO = r.solo; syncUI(); if (CHOOSE) changed = true; } saveLocal(); return changed;
 }
 
@@ -1915,7 +1861,7 @@ const turn = d => { if (d === "x") return closeShow(); SH.p = Math.max(0, Math.m
 document.addEventListener("click", e => {
   const c = s => e.target.closest(s); let b;
   if ((b = c("[data-doc]"))) return switchDoc(b.dataset.doc);
-  if ((b = c("[data-mine]"))) { MINE_START = true; if (b.dataset.mine === "copy") { S = unflatten(GROUPDOC, S.step); S.s3.sent = ""; S.s0.group = SUBJ_GROUP[S.s0.subjKey] || ""; } touched(); draw(); return; }
+  if ((b = c("[data-mine]"))) { MINE_START = true; if (b.dataset.mine === "copy") { S = unflatten(GROUPDOC, S.step); S.s3.sent = ""; } touched(); draw(); return; }
   if (c("[data-show-mine]")) return openShow(DOC === "g" && login && !PREVIEW ? login.g : 0);
   if ((b = c("[data-show]"))) return openShow(+b.dataset.show);
   if (c("[data-send]")) return send();
