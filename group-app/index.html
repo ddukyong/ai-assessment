@@ -435,6 +435,7 @@ details.ex .exfoot{display:flex;justify-content:space-between;align-items:center
 .modal{z-index:40}.dinq{break-inside:avoid}
 @media screen and (max-width:560px){.pline{flex-wrap:wrap}.pline .pb{flex:1 1 calc(100% - 40px)}.pline>.ptags,.pline>.ptools{margin-left:auto}
 .dinfo,.dinfo tbody{display:block}.dinfo tr{display:grid;grid-template-columns:7em 1fr}.dinfo th,.dinfo td{width:auto;display:block}}
+#lgErr{z-index:50}.lgerr{width:min(420px,100%)!important;padding:20px!important;border-top:4px solid #c62f3b}.lgerr h2{font-size:18px}.lgerr p,.lgerr li{font-size:16px;line-height:1.6;word-break:keep-all}.lgerr p{margin:0}.lgerr ol{margin:0;padding-left:1.3em;display:grid;gap:6px}
 </style>
 </head>
 <body>
@@ -490,6 +491,14 @@ details.ex .exfoot{display:flex;justify-content:space-between;align-items:center
   </form>
 </div>
 
+<div class="modal" id="lgErr" hidden>
+  <div class="box lgerr" role="alertdialog" aria-modal="true" aria-labelledby="lgErrT" aria-describedby="lgErrB">
+    <h2 id="lgErrT">들어갈 수 없어요</h2>
+    <div id="lgErrB"></div>
+    <div class="nav"><span></span><button class="btn primary" type="button" id="lgErrOk">확인</button></div>
+  </div>
+</div>
+
 <div class="modal qrmodal" id="qrModal" hidden>
   <div class="box qrbox" role="dialog" aria-label="접속 QR">
     <h2>QR을 찍어 들어오세요</h2>
@@ -534,7 +543,7 @@ const blank = () => ({
 const sample = () => {
   const s = blank(), it = stdPool().find(x => x.code === "10통사2-02-02");
   Object.assign(s.s0, { grade:"1학년", subject:"통합사회2", subjKey:"고등학교|통합사회2", group:"사회", area:"02", picks:it ? [{ code:it.code, text:it.text }] : [],
-    context:"장애인 고용 의무제도를 소재로 두 정의관(자유주의, 공동체주의)의 제시문을 읽고 비교했다. 학생이 만든 질문으로 모둠 탐구를 한 뒤, 제도 확대에 대한 자신의 입장을 논술한다." });
+    context:"장애인 고용 의무제도를 소재로 한 질문 중심 수업\n· 질문 생성하기: 의무고용 이행 실태 통계와 인터뷰를 보고 질문을 만든다.\n· 질문으로 학습 설계하기: 질문을 분류하고 다듬어 모둠의 탐구 질문을 정한다.\n· 질문에 답 찾기: 두 정의관(자유주의, 공동체주의)의 제시문을 비교하고, 제도가 정의로운지 모둠별로 탐구한다.\n· 내 말로 학습 종합하기: 제도 확대에 대한 자신의 입장을 정리하여 논술한다." });
   derive(s);
   s.s1.ai = `■ 지식·이해: 개인과 공동체의 관계를 보는 다양한 정의관
 ■ 과정·기능: 정의관 비교하기, 구체적인 사례에 적용하여 설명하기
@@ -769,7 +778,7 @@ const STEPS = [
       <div class="nav" style="margin-top:10px"><span class="hint" id="pasteMsg">여러 개를 한꺼번에 붙여 넣어도 코드마다 나눠서 목록으로 만들어요.</span><button class="btn primary" type="button" data-parse>목록으로 만들기</button></div>
     </details></section>` +
     card(3, "성취수준과 수업 맥락", `<div class="grid">${field("성취수준", "s0.levels", { area:true, rows:3, full:true, hint:"있으면 붙여 넣기 (선택)" })}
-      ${field("수업 맥락", "s0.context", { ex:true, area:true, rows:4, full:true, hint:"어떤 수업 뒤에 보는 평가인지, AI를 어디까지 쓰는지" })}</div>`) +
+      ${field("수업 맥락: 우리 모둠의 질문 중심 수업", "s0.context", { ex:true, area:true, rows:7, full:true, hint:"이미 설계한 수업이 있으면 그 흐름을, 없으면 어떻게 진행하고 싶은지 써 주세요", ph:"예)\n· 수업 소재와 질문 초점: \n· 질문 생성하기: 학생이 어떤 자료를 보고 질문을 만드는지\n· 질문으로 학습 설계하기: 탐구 질문을 어떻게 고르고 다듬는지\n· 질문에 답 찾기: 무엇을 어떻게 탐구하는지\n· 내 말로 학습 종합하기: 배운 것을 어떻게 정리하는지" })}</div>`) +
     `<div class="warn"><b>시작 전에</b> 학생 이름·학번 같은 개인정보는 어떤 AI에도 넣지 않아요. AI 도구는 학교나 교육청에서 허용한 것을 쓰세요.</div>`, after:drawPicker },
   { t:"평가 요소 뽑기", pk:1, zone:"core", ai:true, after:drawJudge, r:() => head("AI 활용 ①", "성취기준에서 평가 요소 뽑기", "성취기준을 지식·이해, 과정·기능, 가치·태도로 나누고, 서·논술형으로 평가할 핵심 요소를 고릅니다.", "성취기준을 분해해 평가 요소 후보를 많이 내놓기", "후보 중 무엇을 평가할지 고르고, 수업에서 다룬 범위로 줄이기") +
     promptCard(1, 1) + aiCard(2, "s1.ai", "AI가 준 평가 요소 후보를 붙여 넣으세요") + judgeCard(3) +
@@ -1750,15 +1759,41 @@ function openGate(){
 }
 async function enter(l, back){ login = l; CHOOSE = !back; PREVIEW = false; S = blank(); await openDoc("g"); try { sessionStorage.setItem(KEY + "-login", JSON.stringify(l)); localStorage.setItem(KEY + "-who", JSON.stringify({ k:l.k, g:l.g, name:l.name })); } catch (e) {}
   $("loginModal").hidden = true; syncUI(); draw(); drawPeople(); setStatus("자동 저장됨", "ok"); if (back === "m" && SOLO) await switchDoc("m"); }
+/* 들어가지 못한 까닭을 팝업으로: [까닭, 고칠 칸] 여러 개 */
+let errAt = "";
+function loginError(list){
+  $("lgErrB").innerHTML = list.length > 1 ? `<ol>${list.map(x => `<li>${esc(x[0])}</li>`).join("")}</ol>` : `<p>${esc(list[0][0])}</p>`;
+  errAt = list[0][1]; $("lgErr").hidden = false; $("lgErrOk").focus();
+}
+$("lgErrOk").onclick = () => { $("lgErr").hidden = true; if (errAt) { $(errAt).focus(); $(errAt).select(); } };
+$("lgErr").addEventListener("keydown", e => { if (e.key === "Escape") $("lgErrOk").click(); if (e.key === "Tab") e.preventDefault(); });
+function loginCheck(l){
+  const k = $("lgK").value.trim(), g = $("lgG").value.trim(), out = [], num = t => /^\d+$/.test(t) ? +t : NaN;
+  if (!k) out.push(["기수가 비어 있어요. 숫자로 써 주세요. (예: 1)", "lgK"]);
+  else if (!(num(k) >= 1 && num(k) <= 30 || num(k) === 99)) out.push([`기수 '${k}'은(는) 쓸 수 없어요. 1~30 가운데 숫자만 써 주세요.`, "lgK"]);
+  if (!g) out.push(["모둠 번호가 비어 있어요. 숫자로 써 주세요. (예: 3)", "lgG"]);
+  else if (!(num(g) >= 1 && num(g) <= 20)) out.push([`모둠 번호 '${g}'은(는) 쓸 수 없어요. 1~20 가운데 숫자만 써 주세요.`, "lgG"]);
+  if (!l.name) out.push(["이름(학교)이 비어 있어요. '홍길동(○○고)'처럼 써 주세요.", "lgName"]);
+  else if (!/\(.+\)$/.test(l.name)) out.push(["이름 뒤에 괄호로 학교를 함께 써 주세요. (예: 홍길동(○○고))", "lgName"]);
+  else if (!/^[가-힣]{2,6}\([^()|]{1,15}\)$/.test(l.name)) out.push(["이름은 한글 2~6자, 학교는 괄호 안에 15자까지 쓸 수 있어요. (예: 홍길동(○○고))", "lgName"]);
+  if (!l.pin) out.push(["비밀번호가 비어 있어요. 처음이면 숫자 4자리를 정해서 써 주세요.", "lgPin"]);
+  else if (!/^\d{4}$/.test(l.pin)) out.push(["비밀번호는 숫자 4자리여야 해요.", "lgPin"]);
+  return out;
+}
+const loginWhy = e => {
+  if (e.server) return /비밀번호/.test(e.message) ? ["이 이름으로 처음 들어올 때 정한 비밀번호와 달라요. 다시 써 보고, 잊었다면 강사에게 초기화를 부탁해 주세요.", "lgPin"] : [e.message, /기수/.test(e.message) ? "lgK" : /모둠 번호/.test(e.message) ? "lgG" : /이름/.test(e.message) ? "lgName" : ""];
+  if (!navigator.onLine) return ["인터넷에 연결되어 있지 않아요. 와이파이나 데이터 연결을 확인하고 다시 눌러 주세요.", ""];
+  if (e.name === "AbortError") return ["서버의 답이 늦어지고 있어요. 잠시 뒤에 [들어가기]를 다시 눌러 주세요.", ""];
+  return ["서버에 연결하지 못했어요. 잠시 뒤에 다시 눌러 주세요. 계속 안 되면 학교 인터넷이 구글 접속을 막고 있을 수 있으니, 휴대전화 데이터로 연결해 보세요.", ""];
+};
 $("loginForm").addEventListener("submit", async e => {
   e.preventDefault(); const msg = t => { $("lgMsg").textContent = t; };
   const l = { k:parseInt($("lgK").value, 10), g:parseInt($("lgG").value, 10), name:$("lgName").value.replace(/\s+/g, "").replace(/（/g, "(").replace(/）/g, ")"), pin:$("lgPin").value.trim() };
-  if (!l.k || !l.g || !l.name || !/^\d{4}$/.test(l.pin)) return msg("기수, 모둠 번호, 이름(학교), 숫자 4자리 비밀번호를 모두 써 주세요.");
-  if (!/^[가-힣]{2,6}\([^()|]{1,15}\)$/.test(l.name)) return msg("이름은 '홍길동(수도여고)'처럼 이름(학교) 형태로 써 주세요.");
-  if (!SERVER_URL) return msg("아직 서버에 연결되지 않았어요. 예시 설계안만 둘러볼 수 있어요.");
-  $("lgGo").disabled = true; msg("들어가는 중…");
-  try { await enter(l); msg(""); } catch (err) { resetDoc("g"); login = null; S = blank(); msg(err.server ? err.message : "서버에 연결할 수 없어요. 인터넷 연결을 확인하고 다시 눌러 주세요."); }
-  $("lgGo").disabled = false;
+  const bad = loginCheck(l); if (bad.length) return loginError(bad);
+  if (!SERVER_URL) return loginError([["아직 서버에 연결되지 않았어요. 예시 설계안만 둘러볼 수 있어요.", ""]]);
+  $("lgGo").disabled = true; msg("들어가는 중…"); let why = null;
+  try { await enter(l); } catch (err) { resetDoc("g"); login = null; S = blank(); why = loginWhy(err); }
+  msg(""); $("lgGo").disabled = false; if (why) loginError([why]);
 });
 $("btnLogin").onclick = () => { beacon(true); const k = storeKey(), done = !pending().length; resetDoc("g"); login = null; GROUPDOC = null; CHOOSE = false; MINE_START = false; GR.list = null; try { sessionStorage.removeItem(KEY + "-login"); sessionStorage.removeItem(KEY + "-doc"); if (done) localStorage.removeItem(k); } catch (e) {} S = blank(); syncUI(); draw(); openGate(); };
 
@@ -1833,7 +1868,7 @@ $("bannerGo").onclick = () => { PREVIEW = false; S = blank(); syncUI(); draw(); 
   if (new URL(location.href).searchParams.has("demo")) return startPreview();
   let l = null, d = "g"; try { l = JSON.parse(sessionStorage.getItem(KEY + "-login")); d = sessionStorage.getItem(KEY + "-doc") || ""; } catch (e) {}
   if (!l || !SERVER_URL) return openGate();
-  setStatus("설계안을 여는 중…"); try { await enter(l, d); } catch (e) { resetDoc("g"); login = null; S = blank(); syncUI(); draw(); openGate(); }
+  setStatus("설계안을 여는 중…"); try { await enter(l, d); } catch (e) { resetDoc("g"); login = null; S = blank(); syncUI(); draw(); setStatus(""); openGate(); setTimeout(() => loginError([loginWhy(e)]), 0); }
 })();
 </script>
 </body>
