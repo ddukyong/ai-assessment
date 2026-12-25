@@ -454,7 +454,8 @@ details.ex .exfoot{display:flex;justify-content:space-between;align-items:center
 .gc{border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:8px;align-content:start}
 .gc h3{font-size:15.5px}.gc h3 small{font-weight:400;color:var(--muted);font-size:12.5px}.gc b{font-size:12.5px;color:var(--accent)}.gc p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;white-space:pre-line}
 .gc.on{border:2px solid var(--accent);padding:13px}.gc h3{display:flex;justify-content:space-between;align-items:center;font-size:18px}.gc em{font:600 12.5px var(--font);background:var(--accent);color:var(--accent-ink);border-radius:6px;padding:2px 9px}.gc .gt{font-size:15.5px;font-weight:600;line-height:1.5}.gc>small{color:var(--muted);font-size:13px}.gc .btn{align-self:end}
-.send{border:2px solid var(--accent)}.send h2{font-size:19px}.send.done{border-color:var(--ok)}.send.done h2{color:var(--ok)}.sendgo{display:flex}.sendgo .btn{flex:1;font-size:18px;font-weight:700;padding:14px;justify-content:center}
+.send{border:2px solid var(--accent)}.send h2{font-size:19px}.send.done{border-color:var(--ok)}.send.done h2{color:var(--ok)}.sendgo{display:flex;gap:10px}.sendgo .btn{flex:1;font-size:18px;font-weight:700;padding:14px;justify-content:center}
+.sendgo .btn.un{flex:none;font-size:15px;font-weight:600;padding:14px 20px}
 /* 발표 화면 */
 .show{--ny:#0e2a57;--gd:#ffd24a;position:fixed;inset:0;z-index:60;background:#fff;color:#14233b;color-scheme:light;display:grid;grid-template-rows:auto minmax(0,1fr) auto;outline:0;font-family:var(--font);word-break:keep-all}
 .show[hidden]{display:none}.show.dark{background:var(--ny);color:#fff}
@@ -2043,13 +2044,18 @@ function sendCard(){
   return `<section class="card send${i ? " done" : ""}" id="sendCard"><div class="card-h"><h2>${i ? "✓ 최종 제출을 마쳤어요" : DOC === "m" ? "내 설계안 최종 제출" : "우리 모둠 설계안 최종 제출"}</h2></div>
     ${i ? `<p class="hint">${esc(i.at)}, ${esc(i.by)} 선생님이 제출했어요. 이후에 고친 내용도 발표 화면에 바로 들어가요.</p>` : `<p class="hint">제출하면 설계안이 발표 화면으로 바뀌어요. 제출한 뒤에도 고칠 수 있어요.</p>`}
     ${field("발표 제목", "s3.title", { hint:"발표 첫 화면에 크게 나와요", ph:"예: 장애인 고용 의무제도, 확대해야 하는가?" })}
-    <div class="sendgo">${i ? `<button class="btn primary" type="button" data-show-mine>발표 시작하기</button>` : `<button class="btn primary" type="button" data-send>최종 제출</button>`}</div></section>`;
+    <div class="sendgo">${i ? `<button class="btn primary" type="button" data-show-mine>발표 시작하기</button><button class="btn un" type="button" data-unsend>제출 취소</button>` : `<button class="btn primary" type="button" data-send>최종 제출</button>`}</div></section>`;
 }
 function send(){
   if (PREVIEW) return openShow(0, true); if (!login) return;
   const no = [["평가 요소", S.s1.final], ["발문", S.s2.q], ["채점기준표", S.s4.final], ["탐구 질문", S.s3.t], ["질문 초점", S.s3.fo]].filter(x => !x[1].trim()).map(x => x[0]);
   if (no.length && !confirm(`아직 비어 있는 칸이 있어요: ${no.join(", ")}\n비어 있는 내용은 발표 화면에 나오지 않아요. 그래도 제출할까요?`)) return;
   S.s3.sent = Date.now() + "|" + login.name; touched(); draw(); GR.list = null; openShow(DOC === "g" ? login.g : 0, true); loadGroups();
+}
+/* 제출 표시만 지움. 쓴 내용은 그대로 */
+async function unsend(){
+  if (PREVIEW || !login || !confirm("최종 제출을 취소할까요?\n제출 전 상태로 돌아가고, 쓴 내용은 그대로 남아요.")) return;
+  S.s3.sent = ""; touched(); draw(); await sync(); loadGroups();   // 취소가 저장된 뒤에 모둠 목록을 새로 받음
 }
 /* 모둠원 한 명이 제출하면 마지막 단계를 보고 있는 모둠원 화면에도 함께 열림 */
 function cheer(){ if (S.step === STEPS.length - 1 && !SH && !focusKey()) { openShow(DOC === "g" ? login.g : 0, true); loadGroups(); } }
@@ -2101,6 +2107,7 @@ document.addEventListener("click", e => {
   if (c("[data-show-mine]")) return openShow(DOC === "g" && login && !PREVIEW ? login.g : 0);
   if ((b = c("[data-show]"))) return openShow(+b.dataset.show);
   if (c("[data-send]")) return send();
+  if (c("[data-unsend]")) return unsend();
   if ((b = c("[data-shp]"))) { SH.p = +b.dataset.shp; return drawShow(); }
   if ((b = c("[data-sh]"))) return turn(b.dataset.sh);
   if (c("[data-gref]")) { GR.list = null; GR.err = ""; GR.at = Date.now(); drawGroups(); return loadGroups(); }
