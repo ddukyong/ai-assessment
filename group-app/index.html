@@ -318,11 +318,15 @@ details.ex .exfoot{display:flex;justify-content:space-between;align-items:center
 .dans-p b{display:block;font-size:13.5px;break-after:avoid}
 .dlines i{display:block;height:32px;border-bottom:1px solid #c9c5bb;break-inside:avoid}
 @page{size:A4;margin:14mm 14mm 16mm}
+#resultDoc{display:none}
 @media print{
-  .top,.rail,.banner,.foot,.modal,#main>*:not(#docWrap),#docWrap>*:not(#doc){display:none!important}
-  html,body,.wrap,.layout,main,#docWrap{display:block!important;background:#fff!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;max-width:none!important}
+  .top,.rail,.banner,.foot,.modal,#main>*:not(#docWrap):not(#focusWrap),#docWrap>*:not(#doc),#focusWrap>.hint,#focusWrap.noprint{display:none!important}
+  html,body,.wrap,.layout,main,#docWrap,#focusWrap:not(.noprint){display:block!important;background:#fff!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;max-width:none!important}
   .doc{border:0;box-shadow:none;padding:0;font-size:12.5pt}
   .doc .dsec{break-after:avoid}
+  body.result>*:not(#resultDoc){display:none!important}body.result>#resultDoc{display:block;color:#1a2330}
+  .rhead{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #1a2330;padding-bottom:6px;margin-bottom:14px;font-size:11pt}.rhead b{white-space:nowrap}.rpg{break-before:page}.rpg h1{font-size:17pt;margin:0 0 14px}.rpg .wn{font-size:12pt;margin:0 0 10px}.rpg .doc .wl{grid-template-columns:repeat(3,1fr);gap:8px}.rpg .doc .wl .w{padding:9px 11px;font-size:11pt}
+  #focusWrap{break-before:page}#focusWrap>.card-h h2{font-size:17pt;color:#1a2330;margin-bottom:12px}
   .doc .wl{grid-template-columns:repeat(4,1fr);gap:6px}.doc .wl .w{padding:6px 9px;gap:2px;font-size:10pt;break-inside:avoid}
 }
 .pline.added .body{color:#c3303b}
@@ -464,7 +468,7 @@ details.ex .exfoot{display:flex;justify-content:space-between;align-items:center
 .reveal{border:1.5px solid var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--surface));border-radius:10px;padding:14px 16px;display:grid;gap:3px;line-height:1.6}.reveal b{font-size:19px}.reveal b+small{margin-top:8px}.reveal p{margin:0;font-size:16px}
 .live{border:2px solid var(--accent)}.live.on{border-color:var(--ok)}.bh{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.bh b{font-size:19px}.bh span{font-size:13.5px;font-weight:600;background:#12305f;color:#fff;border-radius:6px;padding:3px 10px}.live.on .bh span{background:var(--ok)}
 .live .focus{padding:28px 20px}.live .focus .t{font-size:22px}.live #btIn{font-size:17px;padding:12px}.lbar{background:#12305f!important;border-color:#12305f!important;color:#fff}.lbar b{color:#ffd24a}.lbar .btn{background:#ffd24a;border-color:#ffd24a;color:#12305f;font-weight:700}
-.send>.wn{font-size:17px;margin:4px 0 0}.live>.wn{font-size:17px}.gc p.lock{color:var(--muted);font-size:13.5px}.dgoal{margin-top:10px}.dgoal>b{font-size:.92em}
+.send>.wn{font-size:17px;margin:4px 0 0}.live>.wn{font-size:17px}.gc p.lock{color:var(--muted);font-size:13.5px}
 @media (prefers-reduced-motion:no-preference){.reveal{animation:up .5s both}}
 @media (max-width:900px){.kinds{grid-template-columns:1fr 1fr}.mk{grid-template-columns:1fr}.mkr{position:static}}
 .wadd{display:grid;grid-template-columns:1fr auto;gap:8px}
@@ -605,6 +609,7 @@ details.ex .exfoot{display:flex;justify-content:space-between;align-items:center
   </div>
 </div>
 
+<div id="resultDoc" aria-hidden="true"></div>
 <div class="show" id="show" tabindex="-1" hidden role="dialog" aria-modal="true" aria-label="발표 화면"></div>
 <script src="standards.js?v=2"></script>
 <script>
@@ -905,16 +910,15 @@ const STEPS = [
   { t:"최종 설계안 제출", short:"최종 설계안 제출하기", pk:0, zone:"end", ai:false, r:() => head("실습 마무리", "최종 설계안 제출하기", "1~4단계에서 확정한 내용이 설계안으로 정리되었어요. 살펴본 뒤 아래에서 최종 제출하세요.") + summaryHTML() + sendCard() +
     card("+", "프롬프트 모음", `<p class="hint">이번 설계에 쓴 프롬프트 4개를 한꺼번에 복사해 두고 다음 평가 때 다시 쓸 수 있어요.</p><div><button class="btn" type="button" data-copy="prompts">프롬프트 모음 복사</button></div>`) },
   { t:"발표", short:DOC => DOC === "m" ? "발표 화면 보기" : "모둠별 발표하기", pk:0, zone:"end", ai:false, after:drawGroups, r:() => { const live = `<div id="liveBox">${liveBox()}</div>`, first = DOC === "g" && liveNow().length && !isLive(S.s3);
-    return head("나눔", DOC === "m" ? "발표 화면 보기" : "모둠별 발표하기", DOC === "m" ? "내 설계안을 발표 화면으로 볼 수 있어요." : "질문 초점부터 보여 주고, 참여자의 질문을 받은 다음 평가 설계안을 공개해요.") + (first ? live + stageCard() : stageCard() + live) +
+    return head("나눔", DOC === "m" ? "발표 화면 보기" : "모둠별 발표하기", DOC === "m" ? "내 설계안을 발표 화면으로 볼 수 있어요." : "질문 초점부터 보여 주고, 참여자의 질문을 받은 다음 평가 설계안을 공개해요.") + (first ? live + stageCard() : stageCard() + live) + resultCard() +
     `<section class="card" id="groupCard"><div class="card-h"><h2>모둠별 설계안</h2><span class="sp"></span><button class="btn" type="button" data-gref>새로 고침</button></div><p class="hint">다른 모둠의 설계안은 그 모둠이 발표에서 공개한 다음에 볼 수 있어요. 개인 설계안은 여기에 나오지 않아요.</p><div id="groupList"></div></section>`; } }
 ];
 
 /* ----- 설계안 요약 ----- */
 const PARTS = () => [
   ["수업 정보", `${who()}\n${S.s0.std || ""}`.trim()], 
-  ["질문 초점", [S.s3.kind, S.s3.fo, S.s3.im.length && `(사진 ${S.s3.im.length}장)`, S.s3.src && "출처: " + S.s3.src].filter(Boolean).join("\n")], ["목표 질문", S.s3.t],
   ["평가 요소", S.s1.final], ["문항: 발문", S.s2.q], ["문항: 자료", S.s2.d], ["문항: 조건", S.s2.c], ["채점기준표", S.s4.final],
-  ["질문 초점을 보고 떠오른 질문", S.s3.w.map(x => "· " + x.text + (x.on ? " (문항으로 이어짐)" : "")).join("\n")]
+  ["질문 초점", [S.s3.kind, S.s3.fo, S.s3.im.length && `(사진 ${S.s3.im.length}장)`, S.s3.src && "출처: " + S.s3.src].filter(Boolean).join("\n")], ["목표 질문", S.s3.t]
 ];
 const summaryText = () => "서·논술형 평가 설계안\n\n" + PARTS().map(([h, b]) => `■ ${h}\n${String(b || "").trim() || "(비어 있음)"}`).join("\n\n");
 function summaryHTML(){
@@ -923,7 +927,8 @@ function summaryHTML(){
       <button class="btn" type="button" data-copy="summary">전체 복사</button>
       <button class="btn" type="button" data-print id="btnPrint">${DOCV === "s" ? "학생용 문항지 PDF" : "설계안 전체 PDF"}</button></div>
       <p class="hint">PDF 단추를 누르면 인쇄 창이 열려요. 대상(프린터)에서 <b>PDF로 저장</b>을 고르면 A4로 저장돼요. 화면의 단추·메뉴는 PDF에 나오지 않아요.</p>
-      <div id="doc">${DOCV === "s" ? studentDoc() : teacherDoc()}</div></section>`;
+      <div id="doc">${DOCV === "s" ? studentDoc() : teacherDoc()}</div></section>
+    <section class="card${DOCV === "s" ? " noprint" : ""}" id="focusWrap"><div class="card-h"><h2>수업을 여는 질문 초점</h2></div><p class="hint">이 평가로 이어지는 수업에서 학생에게 가장 먼저 보여 줄 자료예요. PDF에는 설계안 다음 쪽에 나와요.</p>${focusDoc()}</section>`;
 }
 /* ----- 최종 설계안: 평가 계획서(교사용)와 학생용 문항지 모양. 확정 칸 내용만 씀 ----- */
 let DOCV = "t";
@@ -1000,18 +1005,17 @@ function teacherDoc(){
     <h1 class="dtitle">서·논술형 평가 설계안</h1>
     <table class="dtab dinfo"><tr><th>학교급·학년</th><td>${esc(`${S.s0.level || ""} ${S.s0.grade || ""}`.trim()) || "&nbsp;"}</td><th>과목</th><td>${esc(S.s0.subject || "") || "&nbsp;"}</td><th>유형·배점</th><td>${esc([S.s2.type, pts ? pts.replace(/점$/, "") + "점" : ""].filter(Boolean).join(" · ")) || "&nbsp;"}</td></tr></table>
     ${std ? `<div class="dstd">${std}</div>` : ""}
-    <h2 class="dsec">Ⅰ. 질문 초점</h2>
-    ${focusBox() || dEmpty(4)}
-    ${S.s3.t.trim() ? `<div class="dgoal"><b>목표 질문</b>${inqHtml()}</div>` : ""}
-    <h2 class="dsec">Ⅱ. 평가 요소</h2>
+    <h2 class="dsec">Ⅰ. 평가 요소</h2>
     ${elemHtml() || dEmpty(1)}
-    <h2 class="dsec">Ⅲ. 문항 <small>오른쪽 동그라미는 평가 요소가 담긴 곳 (학생용 문항지에는 나오지 않아요)</small></h2>
+    <h2 class="dsec">Ⅱ. 문항 <small>오른쪽 동그라미는 평가 요소가 담긴 곳 (학생용 문항지에는 나오지 않아요)</small></h2>
     <div class="dbox">${itemBlock(docLinks())}</div>
-    <h2 class="dsec">Ⅳ. 채점기준표${rubHead()}</h2>
+    <h2 class="dsec">Ⅲ. 채점기준표${rubHead()}</h2>
     ${rubHtml(true) || dEmpty(3)}
-    ${S.s3.w.length ? `<h2 class="dsec">Ⅴ. 질문 초점을 보고 떠오른 질문</h2>${wondHtml(false)}` : ""}
   </article>`;
 }
+/* 질문 초점은 평가 설계안과 나누어 따로 보여 줌. 인쇄하면 설계안 다음 쪽에 나옴 */
+const focusDoc = () => `<article class="doc">${focusBox() || dEmpty(4)}
+    ${S.s3.t.trim() ? `<h2 class="dsec">목표 질문</h2>${inqHtml()}` : ""}</article>`;
 /* 학생용 문항지: 조건에 '1. ○○ / 2. ○○'처럼 나눠 쓰라는 줄이 있으면 답안 칸도 그 제목대로 나눔 */
 function answerParts(){
   const c = docConds().find(x => /나누어|나눠|부분/.test(x) && /\d\.\s*\S/.test(x)); if (!c) return [];
@@ -1028,18 +1032,38 @@ function studentDoc(){
     <div class="dans"><div class="dans-h">답안</div>${parts.length ? parts.map((p, i) => `<div class="dans-p"><b>${i + 1}. ${esc(p)}</b><div class="dlines">${"<i></i>".repeat(parts.length > 3 ? 8 : 10)}</div></div>`).join("") : `<div class="dans-p"><div class="dlines">${"<i></i>".repeat(30)}</div></div>`}</div>
   </article>`;
 }
-function printDoc(){
-  const t = document.title, subj = S.s0.subject || "";
-  document.title = (DOCV === "s" ? "학생용 문항지" : "서논술형 평가 설계안") + (subj ? "_" + subj : "");
-  document.body.classList.add("printing");
+function printDoc(){ document.body.classList.remove("result"); const subj = S.s0.subject || ""; printAs((DOCV === "s" ? "학생용 문항지" : "서논술형 평가 설계안") + (subj ? "_" + subj : "")); }
+function printAs(name){
+  const t = document.title;
+  document.title = name; document.body.classList.add("printing");
   const done = () => { document.title = t; document.body.classList.remove("printing"); window.removeEventListener("afterprint", done); };
   window.addEventListener("afterprint", done);
   window.print();
   setTimeout(() => { if (!matchMedia("print").matches) done(); }, 1000);
 }
 document.addEventListener("change", e => { const v = e.target.dataset && e.target.dataset.docv; if (!v) return;
-  DOCV = v; const d = $("doc"), b = $("btnPrint"); if (d) { d.innerHTML = DOCV === "s" ? studentDoc() : teacherDoc(); hydrateFiles(d); } if (b) b.textContent = DOCV === "s" ? "학생용 문항지 PDF" : "설계안 전체 PDF"; });
-document.addEventListener("click", e => { if (e.target.closest("[data-print]")) printDoc(); });
+  DOCV = v; const d = $("doc"), b = $("btnPrint"); if (d) { d.innerHTML = DOCV === "s" ? studentDoc() : teacherDoc(); hydrateFiles(d); } if ($("focusWrap")) $("focusWrap").classList.toggle("noprint", DOCV === "s"); if (b) b.textContent = DOCV === "s" ? "학생용 문항지 PDF" : "설계안 전체 PDF"; });
+/* 활동 결과 PDF: 설계안, 질문 초점, 다른 모둠이 남긴 질문을 한 파일로 묶음 */
+const resultCard = () => { const g = DOC === "g", n = S.s3.w.length; return `<section class="card" id="resultCard"><div class="card-h"><h2>${g ? "모둠" : "내"} 활동 결과 PDF</h2></div>
+    <p class="hint">${g ? "우리 모둠의 설계안, 질문 초점(사진 포함), 다른 모둠이 남긴 질문을 한 파일로 받아요. 발표를 마친 뒤에 받으면 질문까지 모두 들어가요." : "내 설계안, 질문 초점(사진 포함), 떠오른 질문을 한 파일로 받아요."} ${n ? `지금까지 모인 질문은 <b>${n}개</b>예요.` : "아직 모인 질문이 없어요."}</p>
+    <div><button class="btn primary" type="button" data-result>활동 결과 PDF 받기</button></div><p class="hint">인쇄 창이 열리면 대상(프린터)에서 <b>PDF로 저장</b>을 고르세요.</p></section>`; };
+function resultDoc(){
+  const g = DOC === "g", w = S.s3.w, me = g && login && (GR.list || []).find(x => x.g === login.g);
+  const names = PREVIEW ? ["예시 교사 1", "예시 교사 2", "예시 교사 3"] : me ? me.names : [login.name].concat(g ? PEOPLE.map(p => p.n) : []);
+  return `<div class="rhead"><b>${g ? "모둠" : "개인"} 활동 결과</b><span>${esc([login && !PREVIEW ? `${login.k}기${g ? ` ${login.g}모둠` : ""}` : "예시", names.join(", ")].join(" · "))}</span></div>${teacherDoc()}
+    <section class="rpg"><h1>수업을 여는 질문 초점</h1>${focusDoc()}</section>
+    <section class="rpg"><h1>${g ? "다른 모둠이 남긴 질문" : "질문 초점을 보고 떠오른 질문"}</h1><article class="doc">${w.length ? hitLine(w.length, w.filter(x => x.on).length, "질문") + wondHtml(false) : `<p class="hint">아직 모인 질문이 없어요.</p>`}</article></section>`;
+}
+async function printResult(btn){
+  const el = $("resultDoc"), t = btn.textContent; btn.disabled = true; btn.textContent = "PDF 준비하는 중…";
+  el.innerHTML = resultDoc(); hydrateFiles(el);
+  for (let i = 0; i < 60 && (el.querySelector("[data-fid]") || [...el.querySelectorAll("img")].some(m => !m.complete)); i++) await new Promise(r => setTimeout(r, 200));   // 사진을 다 받은 뒤에 인쇄 창을 엶
+  btn.disabled = false; btn.textContent = t;
+  document.body.classList.add("result"); printAs(`활동 결과_${PREVIEW ? "예시" : `${login.k}기 ` + (DOC === "g" ? `${login.g}모둠` : short(login.name))}`);
+}
+/* 휴대전화는 인쇄 미리 보기를 만드는 동안에도 화면이 계속 움직이므로, 다음에 화면을 누를 때 원래대로 돌림 */
+document.addEventListener("pointerdown", () => document.body.classList.remove("result"), true);
+document.addEventListener("click", e => { if (e.target.closest("[data-print]")) printDoc(); const r = e.target.closest("[data-result]"); if (r) printResult(r); });
 
 const ZONES = { core:["평가 설계 실습", ""], end:["제출과 발표", ""] };
 
