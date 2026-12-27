@@ -1530,7 +1530,7 @@ function drawRub(){
   }).join("");
   const adds = (S.s4.add || []).map(a => `<div class="radd-l">${a.kind === "e" ? "채점 요소 추가" : "유의점 추가"}: ${rcell(a.id, a.text || "", null, { ph:a.kind === "e" ? "채점 요소를 쓰거나, 필요한 것을 말로 적어요" : "유의점을 쓰거나, 필요한 것을 말로 적어요" })} ${PREVIEW ? "" : `<button type="button" class="padd" data-rdel="${a.id}">지우기</button>`}</div>`).join("");
   const fix = rubFixPrompt();
-  box.innerHTML = (unread.length ? '<details class="more"><summary>표에 반영되지 않은 원문 확인 (' + unread.length + '줄)</summary><pre>' + esc(unread.join("\n")) + '</pre></details>' : "") + `<div class="plook"><b>볼 것</b><span>채점 요소가 평가 요소와 하나씩 맞나?</span><span>수준마다 답안에 무엇이 있어야 하는지 보이나?</span><span>점수 간격이 고른가?</span></div>` +
+  box.innerHTML = (unread.length ? '<details class="more"><summary>표에 반영되지 않은 원문 확인 (' + unread.length + '줄)</summary><pre>' + esc(unread.join("\n")) + '</pre></details>' : "") + `<div class="plook"><b>볼 것</b><span>채점 요소가 평가 요소와 문항의 조건에 맞나?</span><span>수준마다 답안에 무엇이 있어야 하는지 보이나?</span><span>점수 간격이 고른가?</span></div>` +
     `<div class="flags rubsum">${want ? (total === want ? FO(`배점 합 ${total}점 = 문항 배점`) : FW(`배점 합 ${total}점 ≠ 문항 배점 ${want}점`)) : FO(`배점 합 ${total}점`)}</div>` +
     `<div class="rpaper"><div class="rtw"><table class="rtbl"><thead><tr><th>채점 요소</th><th>점수 (수준)</th><th>답안에 있어야 할 내용</th></tr></thead><tbody>${rows}</tbody></table></div>` +
     (R.notes.length ? `<div class="rnotes"><b>채점 시 유의점</b>${R.notes.map(x => `<div class="${x.drop ? "rdropped" : ""}">· ${rcell(x.k, x.text, x.o)} ${PREVIEW ? "" : `<span class="rtools">${tools(x.k, x.drop)}</span>`}</div>`).join("")}</div>` : "") +
