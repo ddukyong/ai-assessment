@@ -523,6 +523,7 @@ details.ex .exfoot{display:flex;justify-content:space-between;align-items:center
 #lgErr{z-index:50}.lgerr{width:min(420px,100%)!important;padding:20px!important;border-top:4px solid #c62f3b}.lgerr h2{font-size:18px}.lgerr p,.lgerr li{font-size:16px;line-height:1.6;word-break:keep-all}.lgerr p{margin:0}.lgerr ol{margin:0;padding-left:1.3em;display:grid;gap:6px}
 .sbjs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sbjs.many{grid-template-columns:1fr;gap:0}.sbg{display:grid;grid-template-columns:76px 1fr;gap:10px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}.sbg:first-child{border-top:0;padding-top:0}.sbg>b{font-size:14.5px;padding-top:9px}.sbg>div{display:flex;flex-wrap:wrap;gap:8px}.sbj{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;border:1.5px solid var(--line);border-radius:10px;padding:16px;font-size:18px;font-weight:600}.sbj:hover{border-color:var(--accent);background:var(--accent-soft)}.sbj.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.sbj:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .sbg .sbj{padding:8px 14px;font-size:15px;border-radius:8px}@media (max-width:560px){.sbg{grid-template-columns:1fr;gap:6px}.sbg>b{padding-top:0}}
+#foView{word-break:keep-all;overflow-wrap:anywhere}
 .how{background:var(--accent-soft);border-radius:10px;padding:16px;display:grid;gap:12px;font-size:14.5px;line-height:1.6;word-break:keep-all}.how p{margin:0}.how>p:first-child b{display:block;font-size:16px;color:var(--accent)}
 .how ol{list-style:none;counter-reset:h;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.how li{counter-increment:h;background:var(--surface);border-radius:8px;padding:12px;display:grid;gap:4px;align-content:start}.how li::before{content:counter(h);width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;font-size:13px}.how li span{color:var(--muted);font-size:13.5px}
 @media (max-width:900px){.how ol{grid-template-columns:1fr 1fr}}@media (max-width:560px){.how ol{grid-template-columns:1fr}.how li{grid-template-columns:24px 1fr;column-gap:10px}.how li span{grid-column:2}}
@@ -710,7 +711,7 @@ const sample = () => {
   s.s4.judge = { e2l0:{ src:"제도 확대에 대한 입장을 밝히고 근거를 충분히 제시함", text:"제도 확대에 대한 입장을 밝히고, 선택한 관점에 기반한 근거 2가지가 모두 입장을 뒷받침함" } };
   s.s4.final = withS(s, rubText);
   Object.assign(s.s3, { t:"장애인 고용 의무제도를 확대하는 것은 정의로운가?", kind:"기사·인터뷰", title:"장애인 고용 의무제도, 확대해야 하는가?",
-    fo:"장애인 의무고용 대상 민간기업 과반수가 기준에 미달\n기업 인사 담당자는 의무고용의 부담을,\n장애인 구직자는 일할 기회의 부족을 말한다",
+    fo:"민간기업 중 100인 미만은 장애인 고용률 2.13%, 기준은 3.1%\n기업 인사 담당자는 의무고용의 부담을,\n장애인 구직자는 일할 기회의 부족을 말한다",
     ck:{ a:true, b:true, c:true },
     w:[["w1", "예시 교사 4", "기업이 부담을 느끼는데도 의무로 정해야 할까?", 1], ["w2", "예시 교사 5", "일할 기회가 부족한 것은 누구의 책임일까?", 1], ["w3", "예시 교사 6", "기준은 누가, 어떻게 정했을까?", 0], ["w4", "예시 교사 4", "의무고용이 다른 구직자에게는 공정할까?", 1]].map(([id, by, text, on]) => ({ id, by, g:4, text, on:!!on })),
     bt:[["b1", "예시 교사 1", "병원이 없는 지역은 어떻게 정해진 걸까?"], ["b2", "예시 교사 2", "사는 곳 때문에 진료를 받기 어려운 것은 공정한가?"]].map(([id, by, text]) => ({ id, by, to:4, text })) });
