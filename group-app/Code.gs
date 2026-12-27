@@ -14,7 +14,7 @@
  */
 const COHORTS = 30, GROUPS = 20;   // 기수는 1~30(연습은 99), 모둠은 1~20
 const SHEET = "설계안", IMG_SHEET = "그림", PIN_SHEET = "비밀번호 초기화", PIN_HEAD = ["기수", "이름(학교)"], SOLO_SHEET = "개인으로 하기 열기", SOLO_HEAD = ["기수", "체크하면 열려요"];
-const HEAD = ["저장 시각", "기수", "모둠 / 개인", "참여자", "학교급·학년·과목", "성취기준", "평가 요소", "유형·배점", "발문", "자료", "조건", "탐구 질문", "질문 초점", "떠오른 질문", "데이터1", "데이터2", "데이터3", "데이터4"];
+const HEAD = ["저장 시각", "기수", "모둠 / 개인", "참여자", "학교급·학년·과목", "성취기준", "평가 요소", "유형·배점", "발문", "자료", "조건", "탐구 질문", "질문 초점", "연수 소감", "데이터1", "데이터2", "데이터3", "데이터4"];
 const DATA_COL = 15, DATA_N = 4, CHUNK = 45000, VAL_MAX = 20000, DOC_MAX = 120000, FLUSH_MS = 15000, TTL = 21600, IMG_N = 8;
 const NAME_RE = /^[가-힣]{2,6}\([^()|]{1,15}\)$/;
 
@@ -102,7 +102,7 @@ function who_(p, id, doc, now){
   const all = c.getAll(Object.keys(doc.m).slice(-30).map(x => pre + x));
   return Object.keys(all).map(k => { const o = JSON.parse(all[k]); return { n:k.slice(pre.length), s:o.s, f:o.f, t:o.t }; }).filter(o => now - o.t < 20000 && o.n !== p.name);
 }
-/* 발표: 같은 기수 모든 모둠의 확정한 내용 (개인 설계안은 보이지 않음) */
+/* 소감 나누기: 같은 기수 모든 모둠의 확정한 내용과 소감 (개인 설계안은 보이지 않음) */
 function all_(p){
   member_(p);
   const out = []; let saved = null;
