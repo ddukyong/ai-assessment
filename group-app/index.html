@@ -541,7 +541,8 @@ details.ex .exfoot{display:flex;justify-content:space-between;align-items:center
 .how{background:var(--accent-soft);border-radius:10px;padding:16px;display:grid;gap:12px;font-size:14.5px;line-height:1.6;word-break:keep-all}.how p{margin:0}.how>p:first-child b{display:block;font-size:16px;color:var(--accent)}
 .how ol{list-style:none;counter-reset:h;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.how li{counter-increment:h;background:var(--surface);border-radius:8px;padding:12px;display:grid;gap:4px;align-content:start}.how li::before{content:counter(h);width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;font-size:13px}.how li span{color:var(--muted);font-size:13.5px}
 @media (max-width:900px){.how ol{grid-template-columns:1fr 1fr}}@media (max-width:560px){.how ol{grid-template-columns:1fr}.how li{grid-template-columns:24px 1fr;column-gap:10px}.how li span{grid-column:2}}
-.brand .byr{color:var(--accent);font-weight:600}.lgt{font-size:20px}.lgt small{display:block;font-size:14px;color:var(--accent);font-weight:600}
+.brand .byr{color:var(--accent);font-weight:600}.lgtab{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}.lgtab button{border:0;background:none;font:inherit;font-weight:600;color:var(--muted);padding:10px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}.lgtab .on{color:var(--accent);border-bottom-color:var(--accent)}
+.lgt{font-size:20px}.lgt small{display:block;font-size:14px;color:var(--accent);font-weight:600}
 </style>
 </head>
 <body>
@@ -582,6 +583,7 @@ details.ex .exfoot{display:flex;justify-content:space-between;align-items:center
 <div class="modal" id="loginModal" hidden>
   <form class="box" id="loginForm">
     <h2 class="lgt"><small>2026 질문 중심 수업 연수</small>모둠별 서·논술형 평가 AI 설계 실습</h2>
+    <div class="lgtab" role="group" aria-label="들어가는 방법"><button type="button" data-lgtab="g" class="on" aria-pressed="true">모둠 활동</button><button type="button" data-lgtab="t" aria-pressed="false">강사용</button></div>
     <p class="hint">같은 기수, 같은 모둠 번호로 들어온 선생님들이 한 설계안을 함께 써요. 다른 사람이 쓴 내용은 몇 초 안에 내 화면에도 보여요.</p>
     <p class="disclaim">이 앱의 프롬프트는 연수에서 문항 설계를 연습하기 위한 예시이며, 공식 지침이 아닙니다. AI가 만든 결과물은 교사가 반드시 검토하고 고쳐 쓰세요.</p>
     <div class="login">
@@ -601,7 +603,8 @@ details.ex .exfoot{display:flex;justify-content:space-between;align-items:center
 
 <div class="modal" id="teachModal" hidden>
   <form class="box" id="teachForm">
-    <h2 class="lgt"><small>2026 질문 중심 수업 연수</small>강사용 화면</h2>
+    <h2 class="lgt"><small>2026 질문 중심 수업 연수</small>모둠별 서·논술형 평가 AI 설계 실습</h2>
+    <div class="lgtab" role="group" aria-label="들어가는 방법"><button type="button" data-lgtab="g" aria-pressed="false">모둠 활동</button><button type="button" data-lgtab="t" class="on" aria-pressed="true">강사용</button></div>
     <p class="hint">한 기수의 모둠이 하고 있는 활동을 볼 수 있어요. 보기만 되고 고칠 수는 없어요.</p>
     <div class="login">
       <div class="f"><label for="tcK">기수</label><input type="text" id="tcK" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="예: 1"></div>
@@ -1997,7 +2000,7 @@ function syncUI(){
 function openGate(){
   let l = {}; try { l = JSON.parse(localStorage.getItem(KEY + "-who")) || {}; } catch (e) {}
   const u = new URL(location.href).searchParams;
-  $("lgK").value = u.get("k") || l.k || ""; $("lgG").value = l.g || ""; $("lgName").value = l.name || ""; $("lgPin").value = ""; $("lgMsg").textContent = ""; $("loginModal").hidden = false;
+  $("lgK").value = u.get("k") || l.k || ""; $("lgG").value = l.g || ""; $("lgName").value = l.name || ""; $("lgPin").value = ""; $("lgMsg").textContent = ""; $("teachModal").hidden = true; $("loginModal").hidden = false;
   setTimeout(() => (["lgK", "lgG", "lgName", "lgPin"].map($).find(x => !x.value) || $("lgPin")).focus(), 0);
 }
 async function enter(l, back){ login = l; CHOOSE = !back; PREVIEW = false; S = blank(); await openDoc("g"); try { sessionStorage.setItem(KEY + "-login", JSON.stringify(l)); localStorage.setItem(KEY + "-who", JSON.stringify({ k:l.k, g:l.g, name:l.name })); } catch (e) {}
@@ -2153,7 +2156,7 @@ document.addEventListener("keydown", e => {
 });
 $("copyClose").onclick = () => $("copyModal").hidden = true;
 
-/* ----- 강사용 화면 (주소 뒤에 ?teacher) -----
+/* ----- 강사용 화면 (로그인 창의 [강사용] 탭. 주소 뒤에 ?teacher를 붙이면 그 탭이 바로 열림) -----
    모둠 목록에서 모둠을 고르면 그 모둠의 화면을 '둘러보기'와 같은 읽기 전용(PREVIEW)으로 보여 줌. 서버에도 고치는 길이 없음 */
 let TT = 0;
 const TWORK = [["평가 요소", s => s.s1.final], ["문항", s => s.s2.q], ["채점기준표", s => s.s4.final]];
@@ -2196,7 +2199,8 @@ async function tOpen(g){
 async function tEnter(k, key){ TEACH = { k, key, g:0, list:[], raw:"" }; try { await tLoad(); } catch (e) { TEACH = null; throw e; }
   try { sessionStorage.setItem(KEY + "-teach", JSON.stringify({ k, key })); } catch (e) {} $("teachModal").hidden = true; draw(); tPoll(); }
 const tWhy = e => e.server ? (/모둠 번호를 다시/.test(e.message) ? "서버가 아직 강사용 화면을 지원하지 않아요." : e.message) : loginWhy(e)[0];
-const tGate = t => { $("teachModal").hidden = false; $("tcMsg").textContent = t || ""; ($("tcK").value ? $("tcKey") : $("tcK")).focus(); };
+const tGate = t => { $("loginModal").hidden = true; $("teachModal").hidden = false; $("tcMsg").textContent = t || ""; ($("tcK").value ? $("tcKey") : $("tcK")).focus(); };
+document.addEventListener("click", e => { const b = e.target.closest("[data-lgtab]"); if (!b || $("lgGo").disabled || $("tcGo").disabled) return; b.dataset.lgtab === "t" ? tGate() : openGate(); });
 $("teachForm").addEventListener("submit", async e => {
   e.preventDefault(); const k = +$("tcK").value.trim(), key = $("tcKey").value.trim();
   if (!(k % 1 === 0 && (k >= 1 && k <= 30 || k === 99))) return tGate("기수는 1~30 가운데 숫자로 써 주세요.");
@@ -2210,7 +2214,7 @@ document.addEventListener("click", async e => {
   if (!TEACH) return; const c = s => e.target.closest(s); let b;
   if ((b = c("[data-tg]"))) return tOpen(+b.dataset.tg);
   if (c("[data-tback]")) return tOpen(0);
-  if (c("[data-tout]")) { clearTimeout(TT); TEACH = null; PREVIEW = false; PEOPLE = []; S = blank(); try { sessionStorage.removeItem(KEY + "-teach"); } catch (x) {} $("teachBar").hidden = true; $("main").innerHTML = ""; setStatus(""); return tGate(); }
+  if (c("[data-tout]")) { clearTimeout(TT); TEACH = null; PREVIEW = false; PEOPLE = []; S = blank(); try { sessionStorage.removeItem(KEY + "-teach"); } catch (x) {} $("teachBar").hidden = true; draw(); setStatus(""); return tGate(); }
   if ((b = c("[data-tpingo]"))) { const T = TEACH, n = T.pin; if (!n) { T.msg = "먼저 선생님을 골라 주세요."; return repaint(); }
     if (!confirm(`${n} 선생님의 비밀번호를 초기화할까요?`)) return;
     T.msg = "초기화하는 중…"; repaint();
@@ -2225,8 +2229,9 @@ $("bannerGo").onclick = () => { PREVIEW = false; S = blank(); syncUI(); draw(); 
 (async () => {
   S = blank(); syncUI(); draw();
   if (new URL(location.href).searchParams.has("demo")) return startPreview();
-  if (new URL(location.href).searchParams.has("teacher")) { document.title = "강사용 화면 · " + document.title; $("main").innerHTML = ""; $("rail").hidden = true; let t = null; try { t = JSON.parse(sessionStorage.getItem(KEY + "-teach")); } catch (e) {}
-    if (!t) return tGate(); setStatus("여는 중…"); try { await tEnter(t.k, t.key); } catch (e) { setStatus(""); $("tcK").value = t.k; tGate(tWhy(e)); } return; }
+  let t = null; try { t = JSON.parse(sessionStorage.getItem(KEY + "-teach")); } catch (e) {}
+  if (t) { setStatus("여는 중…"); try { await tEnter(t.k, t.key); } catch (e) { setStatus(""); $("tcK").value = t.k; tGate(tWhy(e)); } return; }
+  if (new URL(location.href).searchParams.has("teacher")) return tGate();
   let l = null, d = "g"; try { l = JSON.parse(sessionStorage.getItem(KEY + "-login")); d = sessionStorage.getItem(KEY + "-doc") || ""; } catch (e) {}
   if (!l || !SERVER_URL) return openGate();
   setStatus("설계안을 여는 중…"); try { await enter(l, d); } catch (e) { resetDoc("g"); login = null; S = blank(); syncUI(); draw(); setStatus(""); openGate(); setTimeout(() => loginError([loginWhy(e)]), 0); }
