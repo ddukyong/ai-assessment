@@ -74,7 +74,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .banner{max-width:1240px;margin:12px auto 0;background:var(--warn-soft);color:var(--ink);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);
   border-radius:var(--r);padding:10px 14px;font-size:14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .banner b{color:var(--warn)}
-.tbar{background:var(--accent-soft);border-color:var(--accent)}.tbar b{color:var(--accent);font-size:16px}.tbar .btn{margin-left:auto}
+.tbar{background:var(--accent-soft);border-color:var(--accent)}.tbar b{color:var(--accent);font-size:16px}.tbar .btn{margin-left:auto}.tbar .sp{flex:1}.tbar .sp~.btn{margin-left:0}
 .tgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
 .tg{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .tg:hover{border-color:var(--accent)}.tg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.tg.sent{border-color:var(--ok)}
@@ -433,7 +433,7 @@ details.ex .exfoot{display:flex;justify-content:space-between;align-items:center
 .docseg button:disabled{cursor:not-allowed;opacity:.7}
 .pickdoc{grid-column:1/-1;padding:28px;gap:20px}.pickdoc h1{font-size:22px}.pd2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
 .pd2 button{all:unset;box-sizing:border-box;cursor:pointer;border:1.5px solid var(--line);border-radius:12px;padding:24px;display:grid;gap:8px;align-content:start}
-.pd2 b{font-size:20px;color:var(--accent)}.pd2 span{color:var(--muted);font-size:14.5px}.pd2 button:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+.pd2 button{word-break:keep-all}.pd2 b{font-size:20px;color:var(--accent)}.pd2 span{color:var(--muted);font-size:14.5px}.pd2 button:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
 .pd2 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.pd2 button:disabled{cursor:not-allowed;background:var(--bg)}.pd2 button:disabled b{color:var(--muted)}
 #rail[hidden]+main{grid-column:1/-1}.foot-in{justify-content:center;text-align:center}
 /* 유지·변경·삭제 */
@@ -761,7 +761,8 @@ function derive(st){
   st.s0.code = p.filter(x => x.code).map(x => `[${x.code}]`).join(", ");
   st.s0.std = p.map(x => (x.code ? `[${x.code}] ` : "") + String(x.text || "").trim()).join("\n");
 }
-let S, PREVIEW = false, TEACH = null;   // TEACH: 강사용 화면이면 { k 기수, key 비밀번호, g 보고 있는 모둠(0이면 목록), list }
+let S, PREVIEW = false, TEACH = null;   // TEACH: 강사용 화면이면 { k 기수, key 비밀번호, g 보고 있는 모둠(0이면 목록), pick 무엇을 할지 고르는 중, list }
+let TRY = null;   // 강사용 화면의 [직접 체험하기]: { k, key }. 개인 설계안(DOC m)과 같은 화면이고 서버로 보내지 않고 이 기기에만 저장함
 const get = p => p.split(".").reduce((o, k) => o == null ? o : o[k], S);
 const set = (p, v) => { const ks = p.split("."); let o = S; ks.slice(0, -1).forEach(k => { if (o[k] == null) o[k] = {}; o = o[k]; }); o[ks.at(-1)] = v; };
 const v = (p, ph) => { const t = String(get(p) ?? "").trim(); return t || `⟦${ph}⟧`; };
@@ -1671,7 +1672,8 @@ function drawRail(){
 
 function draw(){
   $("sampleBanner").hidden = !PREVIEW || !!TEACH;
-  if (TEACH) { drawBar(); if (!TEACH.g) { $("rail").hidden = true; $("main").innerHTML = teachList(); return; } }
+  if (TEACH) { drawBar(); if (!TEACH.g) { $("rail").hidden = true; $("main").innerHTML = teachHome(); return; } }
+  if (TRY) drawBar();
   drawRail();
   $("rail").hidden = CHOOSE; if (CHOOSE) { $("main").innerHTML = chooseCard(); return; }
   if (mineEmpty()) { $("main").innerHTML = mineCard(); return; }
@@ -1775,7 +1777,7 @@ document.addEventListener("input", e => {
 document.addEventListener("click", e => {
   if (itemClick(e) || rubClick(e)) return;
   const go = e.target.closest("[data-go]");
-  if (go) { S.step = +go.dataset.go; if (S.step === LAST()) GR.at = 0; draw(); window.scrollTo({ top:0 }); soon(); return; }
+  if (go) { S.step = +go.dataset.go; if (S.step === LAST()) GR.at = 0; if (TRY) saveLocal(); draw(); window.scrollTo({ top:0 }); soon(); return; }
   const sj = e.target.closest("[data-subj]");
   if (sj) { if (PREVIEW) return; const k = sj.dataset.subj; if (S.s0.subjKey === k) return; if (S.s0.picks.length && !confirm("과목을 바꾸면 고른 성취기준이 지워져요. 바꿀까요?")) return; clearPicks(); pickSubj(k); S.s0.area = ""; S.s0.q = ""; touched(); draw(); return; }
   const ar = e.target.closest("[data-std-area]");
@@ -1849,11 +1851,12 @@ function merge3(k, base, mine, theirs){
 let BASE = {}, SINCE = 0, SENT = {}, HELD = {}, PEOPLE = [], login = null, DOC = "g", GROUPDOC = null, SOLO = false, CHOOSE = false;   // DOC: g 모둠으로 하기, m 개인으로 하기. SOLO: 이 기수에 개인으로 하기가 열려 있는지
 let busy = false, timer = 0, timerAt = 0, moved = 0, fails = 0, EPOCH = 0;
 const CID = Math.random().toString(36).slice(2, 12).padEnd(8, "0");
-const storeKey = () => `${KEY}|${login.k}|${DOC === "m" ? "p" : login.g}|${login.name}`;
-const saveLocal = () => { if (PREVIEW || !login) return; try { localStorage.setItem(storeKey(), JSON.stringify({ B:BASE, L:flatten(S) })); } catch (e) {} };
+const storeKey = () => TRY ? KEY + "|try" : `${KEY}|${login.k}|${DOC === "m" ? "p" : login.g}|${login.name}`;
+const saveLocal = () => { if (PREVIEW || !login) return; try { localStorage.setItem(storeKey(), JSON.stringify({ B:BASE, L:flatten(S), s:S.step })); if (TRY) setStatus("이 기기에 저장됨", "ok"); } catch (e) { if (TRY) setStatus("이 기기의 저장 공간이 부족해 저장하지 못했어요.", "err"); } };
 const pending = () => { const L = flatten(S), out = []; new Set([...Object.keys(L), ...Object.keys(BASE)]).forEach(k => { const a = L[k] ?? "", b = BASE[k]; if (a !== (b ? b[0] : "") && !HELD[k]) out.push({ k, v:a, b:b ? b[1] : 0 }); }); return out; };
 const setStatus = (t, cls) => { const el = $("syncStatus"); el.textContent = t; el.className = "status" + (cls ? " " + cls : ""); };
 async function api(a, extra){
+  if (TRY) return tryApi(a, extra);
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), 25000);
   try { const r = await (await fetch(SERVER_URL, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(Object.assign({ a, mine:DOC === "m" }, TEACH ? { k:TEACH.k, key:TEACH.key } : login, extra)), signal:ac.signal })).json();
     if (!r.ok) { const e = new Error(r.error || "저장하지 못했어요."); e.server = true; throw e; } return r; }
@@ -1864,7 +1867,7 @@ const soon = () => { moved = Date.now(); if (login && !PREVIEW && !busy) plan(60
 const touched = () => { if (PREVIEW) return; saveLocal(); refresh(); soon(); };
 const body = (ops, extra) => Object.assign({ id:CID, step:S.step, focus:focusKey(), since:SINCE, ops }, extra);
 async function sync(){
-  if (busy || !login || PREVIEW) return; busy = true; clearTimeout(timer); timer = 0;
+  if (busy || !login || PREVIEW || TRY) return; busy = true; clearTimeout(timer); timer = 0;
   const ep = EPOCH, ops = pending(); ops.forEach(o => (SENT[o.k] ||= []).push(o.v));
   if (ops.length) setStatus("저장하는 중…");
   try {
@@ -1904,7 +1907,7 @@ const field$ = a => { if (!a || !a.dataset) return ""; const d = a.dataset;
 const focusKey = () => field$(document.activeElement);
 const holding = k => { const a = document.activeElement; return focusKey() === k && (composing || !!(a.dataset && (a.dataset.pedit || a.dataset.redit))); };
 function repaint(){
-  if (TEACH && !TEACH.g) { const R = document.createElement("main"); R.innerHTML = teachList(); morph($("main"), R); return; }
+  if (TEACH && !TEACH.g) { const R = document.createElement("main"); R.innerHTML = teachHome(); morph($("main"), R); return; }
   if (CHOOSE) { draw(); return; }
   if (composing || PDOWN || DRAG) { WAIT = true; return; } WAIT = false;
   const R = document.createElement("main"); ROOT = R;
@@ -1958,7 +1961,7 @@ document.addEventListener("compositionend", () => { composing = false; released(
 document.addEventListener("focusout", () => { composing = false; released(); });
 document.addEventListener("focusin", e => { if (focusKey()) soon(); });
 document.addEventListener("pointerup", () => setTimeout(() => { if (WAIT) repaint(); }, 30));
-const beacon = bye => { if (login && !PREVIEW && SERVER_URL) navigator.sendBeacon(SERVER_URL, JSON.stringify(Object.assign({ a:"sync", mine:DOC === "m" }, login, body(pending(), { bye })))); };
+const beacon = bye => { if (login && !PREVIEW && !TRY && SERVER_URL) navigator.sendBeacon(SERVER_URL, JSON.stringify(Object.assign({ a:"sync", mine:DOC === "m" }, login, body(pending(), { bye })))); };
 window.addEventListener("pagehide", () => beacon(true));
 document.addEventListener("visibilitychange", () => { if (login && !PREVIEW) plan(100); });
 
@@ -1993,7 +1996,7 @@ const mineCard = () => `<section class="card"><div class="card-h"><h2>개인 설
   <div class="need-g"><div class="need-c"><h4>모둠 설계안 가져오기</h4><p>모둠에서 만든 내용을 그대로 가져와 내 수업에 맞게 고쳐요.</p><button class="btn primary" type="button" data-mine="copy"${GROUPDOC && Object.keys(GROUPDOC).length ? "" : " disabled"}>모둠 설계안 가져오기</button></div>
   <div class="need-c"><h4>빈 설계안으로 시작하기</h4><p>성취기준 고르기부터 혼자 해 봐요.</p><button class="btn" type="button" data-mine="new">빈 설계안으로 시작하기</button></div></div></section>`;
 function syncUI(){
-  const on = !!login && !PREVIEW; $("btnLogin").hidden = !on; $("docSeg").hidden = !on || CHOOSE;
+  const on = !!login && !PREVIEW && !TRY; $("btnLogin").hidden = !on; $("docSeg").hidden = !on || CHOOSE;
   if (on) { $("dgLabel").textContent = `${login.k}기 ${login.g}모둠으로 하기`; const m = $("dmLabel"); m.disabled = !SOLO; m.textContent = SOLO ? "개인으로 하기" : "🔒 개인으로 하기"; m.title = SOLO ? "" : "연수가 끝나면 열려요"; document.querySelectorAll("[data-doc]").forEach(b => { b.classList.toggle("on", b.dataset.doc === DOC); b.setAttribute("aria-pressed", b.dataset.doc === DOC); }); }
   drawPeople();
 }
@@ -2160,7 +2163,11 @@ $("copyClose").onclick = () => $("copyModal").hidden = true;
    모둠 목록에서 모둠을 고르면 그 모둠의 화면을 '둘러보기'와 같은 읽기 전용(PREVIEW)으로 보여 줌. 서버에도 고치는 길이 없음 */
 let TT = 0;
 const TWORK = [["평가 요소", s => s.s1.final], ["문항", s => s.s2.q], ["채점기준표", s => s.s4.final]];
-const teachList = () => `<div class="head"><span class="eyebrow">강사용 화면</span><h1>${TEACH.k}기 모둠 활동 보기</h1><p class="lead">모둠을 누르면 그 모둠의 화면을 볼 수 있어요. 보기만 되고 고칠 수는 없어요. 몇 초마다 저절로 새로 바뀌어요.</p></div>` +
+const teachHome = () => TEACH.pick ? teachPick() : teachList();
+const teachPick = () => `<section class="card pickdoc"><h1>강사 선생님, 어떻게 할까요?</h1><div class="pd2">
+  <button type="button" data-tm="v"><b>모둠 활동 보기</b><span>${TEACH.k}기 모둠이 어디까지 했는지 보고, 모둠의 설계안을 열어 봐요. 비밀번호 초기화도 여기에서 해요.</span></button>
+  <button type="button" data-tm="t"><b>직접 체험하기</b><span>연수생이 하는 활동을 수업 정보 입력부터 최종 제출까지 혼자 해 봐요. 이 기기에만 저장되고 다른 사람에게는 보이지 않아요.</span></button></div></section>`;
+const teachList = () => `<div class="head"><span class="eyebrow">강사용 화면</span><h1>${TEACH.k}기 모둠 활동 보기</h1><p class="lead">모둠을 누르면 그 모둠의 화면을 볼 수 있어요. 보기만 되고 고칠 수는 없어요.</p></div>` +
   (TEACH.list.length ? `<div class="tgs">${TEACH.list.map(x => { const sent = !!x.st.s3.sent, on = n => x.who.find(w => w.n === n);
     return `<button type="button" class="tg${sent ? " sent" : ""}" data-key="g${x.g}" data-tg="${x.g}"><h3>${x.g}모둠<span>${sent ? "✓ 최종 제출" : "제출 전"}</span></h3>
       <ol>${TWORK.map(([t, f], i) => { const c = String(f(x.st) || "").trim() ? ["y", "✓ 확정"] : x.ai[i] ? ["d", "다듬는 중"] : ["", "시작 전"]; return `<li class="${c[0]}"><span>${t}</span><span>${c[1]}</span></li>`; }).join("")}</ol>
@@ -2171,8 +2178,9 @@ const teachList = () => `<div class="head"><span class="eyebrow">강사용 화�
     <button class="btn primary" type="button" data-tpingo>초기화</button><span class="hint" role="status">${esc(TEACH.msg || "")}</span></div></section>`;
 function drawBar(){
   const b = $("teachBar"); b.hidden = false;
-  b.innerHTML = TEACH.g ? `<b>${TEACH.g}모둠</b><span>보기 전용 화면이에요. ${PEOPLE.length ? "지금 " + PEOPLE.map(p => `${esc(short(p.n))}(${p.s}단계)`).join(", ") : "지금 들어와 있는 사람이 없어요"}</span><button class="btn primary" type="button" data-tback>← 모둠 목록</button>`
-    : `<b>${TEACH.k}기</b><span>강사용 화면</span><button class="btn" type="button" data-tout>나가기</button>`;
+  b.innerHTML = TEACH && TEACH.g ? `<b>${TEACH.g}모둠</b><span>보기 전용 화면이에요. ${PEOPLE.length ? "지금 " + PEOPLE.map(p => `${esc(short(p.n))}(${p.s}단계)`).join(", ") : "지금 들어와 있는 사람이 없어요"}</span><button class="btn primary" type="button" data-tback>← 모둠 목록</button>`
+    : `<b>${(TEACH || TRY).k}기 강사용</b>${TEACH && TEACH.pick ? "" : `<div class="docseg" role="group" aria-label="강사용 화면 고르기">${[["v", "모둠 활동 보기", !TRY], ["t", "직접 체험하기", !!TRY]].map(([m, t, on]) => `<button type="button" data-tm="${m}"${on ? ' class="on"' : ""} aria-pressed="${on}">${t}</button>`).join("")}</div>`}
+      <span class="sp"></span>${TRY ? `<button class="btn" type="button" data-treset>처음부터 다시</button>` : ""}<button class="btn" type="button" data-tout>나가기</button>`;
 }
 const tSet = r => { TEACH.list = r.groups.map(x => ({ g:x.g, names:x.names, who:x.who, ai:x.ai, st:unflatten(x.f) })); };
 async function tLoad(){
@@ -2190,14 +2198,27 @@ function tPoll(){
 }
 const lockView = () => $("main").querySelectorAll("input:not([data-docv]):not([data-std-q]), textarea, select").forEach(el => { if (/checkbox|radio/.test(el.type) || el.tagName === "SELECT") el.disabled = true; else el.readOnly = true; });
 async function tOpen(g){
-  TEACH.g = g; TEACH.raw = ""; TEACH.msg = ""; PEOPLE = []; clearTimeout(TT); setStatus("여는 중…");
+  const T = TEACH; T.g = g; T.raw = ""; T.msg = ""; PEOPLE = []; clearTimeout(TT); setStatus("여는 중…");
   if (!g) { PREVIEW = false; S = blank(); draw(); }
-  try { if (g) S = blank(); await tLoad(); if (TEACH.g !== g) return; if (g && S.step === 0) { const s = Math.max(0, ...PEOPLE.map(p => p.s)); S.step = Math.min(s || (S.s3.sent ? 4 : 0), LAST()); } if (g) $("rail").hidden = false; draw(); }
-  catch (e) { TEACH.g = 0; PREVIEW = false; S = blank(); draw(); setStatus(e.server ? e.message : "열지 못했어요. 다시 눌러 주세요.", "err"); }
+  try { if (g) S = blank(); await tLoad(); if (TEACH !== T || T.g !== g) return; if (g && S.step === 0) { const s = Math.max(0, ...PEOPLE.map(p => p.s)); S.step = Math.min(s || (S.s3.sent ? 4 : 0), LAST()); } if (g) $("rail").hidden = false; draw(); }
+  catch (e) { if (TEACH !== T) return; T.g = 0; PREVIEW = false; S = blank(); draw(); setStatus(e.server ? e.message : "열지 못했어요. 다시 눌러 주세요.", "err"); }
   window.scrollTo({ top:0 }); tPoll();
 }
-async function tEnter(k, key){ TEACH = { k, key, g:0, list:[], raw:"" }; try { await tLoad(); } catch (e) { TEACH = null; throw e; }
-  try { sessionStorage.setItem(KEY + "-teach", JSON.stringify({ k, key })); } catch (e) {} $("teachModal").hidden = true; draw(); tPoll(); }
+const tSave = (k, key, m) => { try { sessionStorage.setItem(KEY + "-teach", JSON.stringify({ k, key, m })); } catch (e) {} };
+async function tEnter(k, key, m){ TEACH = { k, key, g:0, pick:!m, list:[], raw:"" }; try { await tLoad(); } catch (e) { TEACH = null; throw e; }
+  tSave(k, key, m); $("teachModal").hidden = true; if (m === "t") return tryOpen(); draw(); tPoll(); }
+/* 직접 체험하기: 개인 설계안과 같은 활동을 이 기기에서만 */
+function tryOpen(){
+  const { k, key } = TEACH || TRY; clearTimeout(TT); TEACH = null; PREVIEW = false; TRY = { k, key }; login = { k, g:0, name:"강사", pin:"" }; resetDoc("m"); MINE_START = true; tSave(k, key, "t");
+  let o = null; try { o = JSON.parse(localStorage.getItem(storeKey())); } catch (e) {}
+  S = unflatten((o && o.L) || {}, Math.min((o && o.s) || 0, LAST())); syncUI(); draw(); setStatus(o ? "이 기기에 저장됨" : "", "ok"); window.scrollTo({ top:0 });
+}
+function tryClose(){ if (!TRY) return; saveLocal(); TRY = null; login = null; MINE_START = false; resetDoc("g"); S = blank(); syncUI(); }
+async function tryApi(a, x){   // 자료 그림도 이 기기에만
+  if (a === "img") { const id = "try" + Date.now(); try { localStorage.setItem(KEY + "|tryimg|" + id, x.file); } catch (e) { throw new Error("이 기기의 저장 공간이 부족해요."); } return { id }; }
+  if (a === "file") { const f = localStorage.getItem(KEY + "|tryimg|" + x.fid); if (!f) throw Object.assign(new Error("그림을 찾을 수 없어요."), { server:true }); return { file:f, mime:"image/jpeg" }; }
+  throw new Error("체험에서는 쓰지 않는 기능이에요.");
+}
 const tWhy = e => e.server ? (/모둠 번호를 다시/.test(e.message) ? "서버가 아직 강사용 화면을 지원하지 않아요." : e.message) : loginWhy(e)[0];
 const tGate = t => { $("loginModal").hidden = true; $("teachModal").hidden = false; $("tcMsg").textContent = t || ""; ($("tcK").value ? $("tcKey") : $("tcK")).focus(); };
 document.addEventListener("click", e => { const b = e.target.closest("[data-lgtab]"); if (!b || $("lgGo").disabled || $("tcGo").disabled) return; b.dataset.lgtab === "t" ? tGate() : openGate(); });
@@ -2211,10 +2232,14 @@ $("teachForm").addEventListener("submit", async e => {
 });
 document.addEventListener("change", e => { if (TEACH && e.target.matches("[data-tpin]")) { const o = e.target.selectedOptions[0]; TEACH.pin = o.value; TEACH.pinG = +o.dataset.g; TEACH.msg = ""; repaint(); } });
 document.addEventListener("click", async e => {
-  if (!TEACH) return; const c = s => e.target.closest(s); let b;
+  if (!TEACH && !TRY) return; const c = s => e.target.closest(s); let b;
+  if ((b = c("[data-tm]"))) { const v = b.dataset.tm === "v"; if (!v) return TRY ? 0 : tryOpen(); if (TEACH && !TEACH.pick) return;
+    if (TRY) { const { k, key } = TRY; tryClose(); TEACH = { k, key, g:0, list:[], raw:"" }; } TEACH.pick = false; tSave(TEACH.k, TEACH.key, "v"); return tOpen(0); }
+  if (c("[data-treset]")) { if (!confirm("체험한 내용을 모두 지우고 처음부터 다시 할까요?")) return;
+    try { Object.keys(localStorage).filter(x => x === storeKey() || x.startsWith(KEY + "|tryimg|")).forEach(x => localStorage.removeItem(x)); } catch (x) {} return tryOpen(); }
   if ((b = c("[data-tg]"))) return tOpen(+b.dataset.tg);
   if (c("[data-tback]")) return tOpen(0);
-  if (c("[data-tout]")) { clearTimeout(TT); TEACH = null; PREVIEW = false; PEOPLE = []; S = blank(); try { sessionStorage.removeItem(KEY + "-teach"); } catch (x) {} $("teachBar").hidden = true; draw(); setStatus(""); return tGate(); }
+  if (c("[data-tout]")) { tryClose(); clearTimeout(TT); TEACH = null; PREVIEW = false; PEOPLE = []; S = blank(); try { sessionStorage.removeItem(KEY + "-teach"); } catch (x) {} $("teachBar").hidden = true; draw(); setStatus(""); return tGate(); }
   if ((b = c("[data-tpingo]"))) { const T = TEACH, n = T.pin; if (!n) { T.msg = "먼저 선생님을 골라 주세요."; return repaint(); }
     if (!confirm(`${n} 선생님의 비밀번호를 초기화할까요?`)) return;
     T.msg = "초기화하는 중…"; repaint();
@@ -2230,7 +2255,7 @@ $("bannerGo").onclick = () => { PREVIEW = false; S = blank(); syncUI(); draw(); 
   S = blank(); syncUI(); draw();
   if (new URL(location.href).searchParams.has("demo")) return startPreview();
   let t = null; try { t = JSON.parse(sessionStorage.getItem(KEY + "-teach")); } catch (e) {}
-  if (t) { setStatus("여는 중…"); try { await tEnter(t.k, t.key); } catch (e) { setStatus(""); $("tcK").value = t.k; tGate(tWhy(e)); } return; }
+  if (t) { setStatus("여는 중…"); try { await tEnter(t.k, t.key, t.m); } catch (e) { setStatus(""); $("tcK").value = t.k; tGate(tWhy(e)); } return; }
   if (new URL(location.href).searchParams.has("teacher")) return tGate();
   let l = null, d = "g"; try { l = JSON.parse(sessionStorage.getItem(KEY + "-login")); d = sessionStorage.getItem(KEY + "-doc") || ""; } catch (e) {}
   if (!l || !SERVER_URL) return openGate();
