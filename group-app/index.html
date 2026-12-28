@@ -74,6 +74,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .banner{max-width:1240px;margin:12px auto 0;background:var(--warn-soft);color:var(--ink);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);
   border-radius:var(--r);padding:10px 14px;font-size:14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .banner b{color:var(--warn)}
+.tbar{background:var(--accent-soft);border-color:var(--accent)}.tbar b{color:var(--accent);font-size:16px}.tbar .btn{margin-left:auto}
+.tgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.tg{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.tg:hover{border-color:var(--accent)}.tg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.tg.sent{border-color:var(--ok)}
+.tg h3{font-size:19px;display:flex;align-items:center;justify-content:space-between;gap:8px}.tg h3 span{font-size:12.5px;font-weight:600;color:var(--muted)}.tg.sent h3 span{color:var(--ok)}
+.tg ol{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:14px}.tg li{display:flex;justify-content:space-between;color:var(--muted)}.tg li.d{color:var(--accent);font-weight:600}.tg li.y{color:var(--ok);font-weight:600}
+.tg p{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 10px}.tg p i{font-style:normal}.tg p .on{color:var(--ink);font-weight:600}.tg p .on::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:4px}
+.tpin{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.tpin select{width:auto;min-width:min(100%,280px)}
 .wrap{padding-block:16px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .layout{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px;align-items:start}
 .rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px);display:flex;flex-direction:column;gap:4px}
@@ -556,6 +564,7 @@ details.ex .exfoot{display:flex;justify-content:space-between;align-items:center
 
 <div class="wrap" id="appWrap">
   <div class="banner" id="sampleBanner" hidden><span><b>예시 둘러보기</b> 통합사회2 장애인 고용 의무제도 수업의 설계안이에요. 고쳐도 저장되지 않아요. 왼쪽 단계를 눌러 살펴보세요.</span><button class="btn primary" type="button" id="bannerGo">로그인하고 시작하기</button></div>
+  <div class="banner tbar" id="teachBar" hidden></div>
   <div class="layout" style="margin-top:16px">
     <nav class="rail" id="rail" aria-label="실습 단계"></nav>
     <main id="main"></main>
@@ -587,6 +596,19 @@ details.ex .exfoot{display:flex;justify-content:space-between;align-items:center
       <span></span>
       <button class="btn primary" type="submit" id="lgGo">들어가기</button>
     </div>
+  </form>
+</div>
+
+<div class="modal" id="teachModal" hidden>
+  <form class="box" id="teachForm">
+    <h2 class="lgt"><small>2026 질문 중심 수업 연수</small>강사용 화면</h2>
+    <p class="hint">한 기수의 모둠이 하고 있는 활동을 볼 수 있어요. 보기만 되고 고칠 수는 없어요.</p>
+    <div class="login">
+      <div class="f"><label for="tcK">기수</label><input type="text" id="tcK" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="예: 1"></div>
+      <div class="f"><label for="tcKey">강사용 비밀번호</label><input type="password" id="tcKey" autocomplete="off"></div>
+    </div>
+    <p class="hint miss" id="tcMsg" role="alert"></p>
+    <div class="nav"><span></span><button class="btn primary" type="submit" id="tcGo">들어가기</button></div>
   </form>
 </div>
 
@@ -736,7 +758,7 @@ function derive(st){
   st.s0.code = p.filter(x => x.code).map(x => `[${x.code}]`).join(", ");
   st.s0.std = p.map(x => (x.code ? `[${x.code}] ` : "") + String(x.text || "").trim()).join("\n");
 }
-let S, PREVIEW = false;
+let S, PREVIEW = false, TEACH = null;   // TEACH: 강사용 화면이면 { k 기수, key 비밀번호, g 보고 있는 모둠(0이면 목록), list }
 const get = p => p.split(".").reduce((o, k) => o == null ? o : o[k], S);
 const set = (p, v) => { const ks = p.split("."); let o = S; ks.slice(0, -1).forEach(k => { if (o[k] == null) o[k] = {}; o = o[k]; }); o[ks.at(-1)] = v; };
 const v = (p, ph) => { const t = String(get(p) ?? "").trim(); return t || `⟦${ph}⟧`; };
@@ -906,7 +928,7 @@ const STEPS = [
   { t:"최종 설계안 제출", short:"최종 설계안 제출하기", pk:0, zone:"end", ai:false, r:() => head("실습 마무리", "최종 설계안 제출하기", "1~3단계에서 확정한 내용이 설계안으로 정리되었어요. 살펴본 뒤 아래에서 최종 제출하세요.") + summaryHTML() + sendCard() +
     card("+", "프롬프트 모음", `<p class="hint">이번 설계에 쓴 프롬프트 3개를 한꺼번에 복사해 두고 다음 평가 때 다시 쓸 수 있어요.</p><div><button class="btn" type="button" data-copy="prompts">프롬프트 모음 복사</button></div>`) },
   { t:"연수 소감", short:"연수 소감 나누기", pk:0, zone:"end", ai:false, after:drawWall, r:() => head("연수 마무리", "연수 소감 나누기", "포스트잇을 붙이면 같은 기수 선생님 모두에게 이름과 소감이 보여요. 여러 장 붙일 수 있고, 내가 붙인 것은 언제든 뗄 수 있어요.") +
-    card(1, "소감 쓰기", noteForm()) + card(2, "함께 나누는 연수 소감", `<div class="reflection-wall" id="wall"></div>`, `<span class="sp"></span><button class="btn" type="button" data-gref>새로 고침</button>`) }
+    (TEACH ? "" : card(1, "소감 쓰기", noteForm())) + card(TEACH ? 1 : 2, "함께 나누는 연수 소감", `<div class="reflection-wall" id="wall"></div>`, TEACH ? "" : `<span class="sp"></span><button class="btn" type="button" data-gref>새로 고침</button>`) }
 ];
 
 /* ----- 설계안 요약 ----- */
@@ -1638,14 +1660,15 @@ function drawRail(){
   $("rail").innerHTML = `<span class="rail-label">실습 단계</span>` + STEPS.slice(0, LAST() + 1).map((s, i) => {
     let head = "";
     if (s.zone !== lastZone && ZONES[s.zone]) { head = `<span class="zone-h z-${s.zone}">${DOC === "m" && s.zone === "end" ? "제출" : ZONES[s.zone][0]}${ZONES[s.zone][1] ? `<small>${ZONES[s.zone][1]}</small>` : ""}</span>`; lastZone = s.zone; }
-    const here = PREVIEW ? [] : PEOPLE.filter(p => p.s === i), tag = here.length ? `<span class="who">${here.map(p => `<i style="background:${pcol(p.n)}" title="${esc(p.n)}"></i>`).join("")}</span>` : "";
+    const here = PREVIEW && !TEACH ? [] : PEOPLE.filter(p => p.s === i), tag = here.length ? `<span class="who">${here.map(p => `<i style="background:${pcol(p.n)}" title="${esc(p.n)}"></i>`).join("")}</span>` : "";
     const aiNo = s.pk - 1;
     return head + `<button type="button" data-go="${i}" class="z-${s.zone}${S.step === i ? " on" : ""}"${S.step === i ? ' aria-current="step"' : ""}><span class="no">${i}</span><span>${typeof s.short === "function" ? s.short(DOC) : s.short || s.t}${s.ai ? `<br><span class="ai">AI 활용 ${"①②③④⑤"[aiNo]}</span>` : ""}</span>${tag}</button>`;
   }).join("");
 }
 
 function draw(){
-  $("sampleBanner").hidden = !PREVIEW;
+  $("sampleBanner").hidden = !PREVIEW || !!TEACH;
+  if (TEACH) { drawBar(); if (!TEACH.g) { $("rail").hidden = true; $("main").innerHTML = teachList(); return; } }
   drawRail();
   $("rail").hidden = CHOOSE; if (CHOOSE) { $("main").innerHTML = chooseCard(); return; }
   if (mineEmpty()) { $("main").innerHTML = mineCard(); return; }
@@ -1829,7 +1852,7 @@ const pending = () => { const L = flatten(S), out = []; new Set([...Object.keys(
 const setStatus = (t, cls) => { const el = $("syncStatus"); el.textContent = t; el.className = "status" + (cls ? " " + cls : ""); };
 async function api(a, extra){
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), 25000);
-  try { const r = await (await fetch(SERVER_URL, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(Object.assign({ a, mine:DOC === "m" }, login, extra)), signal:ac.signal })).json();
+  try { const r = await (await fetch(SERVER_URL, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(Object.assign({ a, mine:DOC === "m" }, TEACH ? { k:TEACH.k, key:TEACH.key } : login, extra)), signal:ac.signal })).json();
     if (!r.ok) { const e = new Error(r.error || "저장하지 못했어요."); e.server = true; throw e; } return r; }
   finally { clearTimeout(t); }
 }
@@ -1878,6 +1901,7 @@ const field$ = a => { if (!a || !a.dataset) return ""; const d = a.dataset;
 const focusKey = () => field$(document.activeElement);
 const holding = k => { const a = document.activeElement; return focusKey() === k && (composing || !!(a.dataset && (a.dataset.pedit || a.dataset.redit))); };
 function repaint(){
+  if (TEACH && !TEACH.g) { const R = document.createElement("main"); R.innerHTML = teachList(); morph($("main"), R); return; }
   if (CHOOSE) { draw(); return; }
   if (composing || PDOWN || DRAG) { WAIT = true; return; } WAIT = false;
   const R = document.createElement("main"); ROOT = R;
@@ -2024,7 +2048,7 @@ const noteForm = () => `<div class="grid">${ASK.map(([k, t, q]) => `<div class="
 const isNote = x => !!x.t;   // 쓴 때가 없는 것은 예전 '떠오른 질문'
 const noteHtml = t => { const out = []; String(t).split("\n").forEach(l => { const h = ASK.map(x => x[1]).find(x => l.startsWith(x + ": ")); h && !out.some(o => o[0] === h) ? out.push([h, l.slice(h.length + 2)]) : out.length ? out[out.length - 1][1] += "\n" + l : out.push(["", l]); });
   return out.map(([h, x]) => `<p>${h ? `<b>${h}</b>` : ""}${esc(x)}</p>`).join(""); };
-const allNotes = () => { const g = PREVIEW ? 1 : login.g, us = S.s3.w.map(x => Object.assign({}, x, { g })), them = PREVIEW ? sampleNotes() : (GR.list || []).filter(x => x.g !== g).flatMap(x => x.st.s3.w.map(n => Object.assign({}, n, { g:x.g })));
+const allNotes = () => { const g = TEACH ? TEACH.g : PREVIEW ? 1 : login.g, us = S.s3.w.map(x => Object.assign({}, x, { g })), them = TEACH ? TEACH.list.filter(x => x.g !== TEACH.g).flatMap(x => x.st.s3.w.map(n => Object.assign({}, n, { g:x.g }))) : PREVIEW ? sampleNotes() : (GR.list || []).filter(x => x.g !== g).flatMap(x => x.st.s3.w.map(n => Object.assign({}, n, { g:x.g })));
   return us.concat(them).filter(isNote).sort((x, y) => y.t - x.t); };
 function drawWall(){
   const box = $("wall"); if (!box || !PREVIEW && !login) return;
@@ -2066,9 +2090,9 @@ const BTN = (a, t, c = "un") => `<button class="btn ${c}" type="button" ${a}>${t
 function sendCard(){
   const i = sentInfo(), g = DOC === "g";
   return `<section class="card send${i ? " done" : ""}" id="sendCard"><div class="card-h"><h2>${i ? "✓ 최종 제출을 마쳤어요" : g ? "우리 모둠 설계안 최종 제출" : "내 설계안 최종 제출"}</h2></div>
-    <p class="hint">${i ? `${esc(i.at)}, ${esc(i.by)} 선생님이 제출했어요. 이후에 고친 내용도 설계안에 바로 들어가요.` : "제출한 뒤에도 고칠 수 있어요."}</p>
+    <p class="hint">${TEACH && !i ? "아직 제출하지 않았어요." : i ? `${esc(i.at)}, ${esc(i.by)} 선생님이 제출했어요. 이후에 고친 내용도 설계안에 바로 들어가요.` : "제출한 뒤에도 고칠 수 있어요."}</p>
     ${field("설계안 제목", "s3.title", { hint:"제출하면 축하 화면에 크게 나와요", ph:"예: 장애인 고용 의무제도, 확대해야 하는가?" })}
-    <div class="sendgo">${i ? (g ? BTN(`data-go="${LAST()}"`, "연수 소감 나누러 가기 →", "primary") : "") + BTN("data-unsend", "제출 취소") : BTN("data-send", "최종 제출", "primary")}</div></section>`;
+    <div class="sendgo"${TEACH ? " hidden" : ""}>${i ? (g ? BTN(`data-go="${LAST()}"`, "연수 소감 나누러 가기 →", "primary") : "") + BTN("data-unsend", "제출 취소") : BTN("data-send", "최종 제출", "primary")}</div></section>`;
 }
 function send(){
   if (PREVIEW) return openShow(); if (!login) return;
@@ -2129,6 +2153,71 @@ document.addEventListener("keydown", e => {
 });
 $("copyClose").onclick = () => $("copyModal").hidden = true;
 
+/* ----- 강사용 화면 (주소 뒤에 ?teacher) -----
+   모둠 목록에서 모둠을 고르면 그 모둠의 화면을 '둘러보기'와 같은 읽기 전용(PREVIEW)으로 보여 줌. 서버에도 고치는 길이 없음 */
+let TT = 0;
+const TWORK = [["평가 요소", s => s.s1.final], ["문항", s => s.s2.q], ["채점기준표", s => s.s4.final]];
+const teachList = () => `<div class="head"><span class="eyebrow">강사용 화면</span><h1>${TEACH.k}기 모둠 활동 보기</h1><p class="lead">모둠을 누르면 그 모둠의 화면을 볼 수 있어요. 보기만 되고 고칠 수는 없어요. 몇 초마다 저절로 새로 바뀌어요.</p></div>` +
+  (TEACH.list.length ? `<div class="tgs">${TEACH.list.map(x => { const sent = !!x.st.s3.sent, on = n => x.who.find(w => w.n === n);
+    return `<button type="button" class="tg${sent ? " sent" : ""}" data-key="g${x.g}" data-tg="${x.g}"><h3>${x.g}모둠<span>${sent ? "✓ 최종 제출" : "제출 전"}</span></h3>
+      <ol>${TWORK.map(([t, f], i) => { const c = String(f(x.st) || "").trim() ? ["y", "✓ 확정"] : x.ai[i] ? ["d", "다듬는 중"] : ["", "시작 전"]; return `<li class="${c[0]}"><span>${t}</span><span>${c[1]}</span></li>`; }).join("")}</ol>
+      <p>${x.names.map(n => { const w = on(n); return `<i${w ? ' class="on"' : ""}>${esc(short(n))}${w ? ` ${w.s}단계` : ""}</i>`; }).join("")}</p></button>`; }).join("")}</div>`
+    : `<section class="card"><p class="hint">아직 들어온 모둠이 없어요. 모둠이 들어오면 여기에 나타나요.</p></section>`) +
+  `<section class="card"><div class="card-h"><h2>비밀번호 초기화</h2></div><p class="hint">비밀번호를 잊은 선생님을 골라 초기화해 주세요. 그다음 그 선생님이 새로 정한 숫자 4자리로 들어가면 새 비밀번호가 돼요. 쓰던 내용은 그대로 있어요.</p>
+    <div class="tpin"><select data-tpin aria-label="비밀번호를 초기화할 선생님"><option value="">선생님 고르기</option>${TEACH.list.flatMap(x => x.names.map(n => `<option value="${esc(n)}"${TEACH.pin === n && TEACH.pinG === x.g ? " selected" : ""} data-g="${x.g}">${x.g}모둠 ${esc(n)}</option>`)).join("")}</select>
+    <button class="btn primary" type="button" data-tpingo>초기화</button><span class="hint" role="status">${esc(TEACH.msg || "")}</span></div></section>`;
+function drawBar(){
+  const b = $("teachBar"); b.hidden = false;
+  b.innerHTML = TEACH.g ? `<b>${TEACH.g}모둠</b><span>보기 전용 화면이에요. ${PEOPLE.length ? "지금 " + PEOPLE.map(p => `${esc(short(p.n))}(${p.s}단계)`).join(", ") : "지금 들어와 있는 사람이 없어요"}</span><button class="btn primary" type="button" data-tback>← 모둠 목록</button>`
+    : `<b>${TEACH.k}기</b><span>강사용 화면</span><button class="btn" type="button" data-tout>나가기</button>`;
+}
+const tSet = r => { TEACH.list = r.groups.map(x => ({ g:x.g, names:x.names, who:x.who, ai:x.ai, st:unflatten(x.f) })); };
+async function tLoad(){
+  const T = TEACH, g = T.g;
+  if (g) { const r = await api("doc", { g }); if (TEACH !== T || T.g !== g) return; const step = S.step, same = T.raw === JSON.stringify(r.f), q = S.s0.q, area = S.s0.area; PEOPLE = r.who;
+    if (!same || !PREVIEW) { T.raw = JSON.stringify(r.f); PREVIEW = true; S = unflatten(r.f, step); if (same) { S.s0.q = q; S.s0.area = area; } }
+    if (S.step === LAST()) { const l = await api("list"); if (TEACH !== T || T.g !== g) return; tSet(l); }
+  } else { const r = await api("list"); if (TEACH !== T || T.g) return; tSet(r); }
+  setStatus("새로 바뀜 " + new Date().toLocaleTimeString("ko-KR", { hour:"numeric", minute:"2-digit", second:"2-digit" }), "ok");
+}
+function tPoll(){
+  clearTimeout(TT); TT = setTimeout(async () => { const T = TEACH; if (!T) return;
+    if (!document.hidden) try { await tLoad(); if (TEACH === T) { drawBar(); repaint(); if (T.g) lockView(); } } catch (e) { if (TEACH === T) setStatus(e.server ? e.message : "연결이 끊겼어요. 다시 연결하는 중…", "err"); }
+    if (TEACH === T) tPoll(); }, TEACH.g ? 5000 : 7000);
+}
+const lockView = () => $("main").querySelectorAll("input:not([data-docv]):not([data-std-q]), textarea, select").forEach(el => { if (/checkbox|radio/.test(el.type) || el.tagName === "SELECT") el.disabled = true; else el.readOnly = true; });
+async function tOpen(g){
+  TEACH.g = g; TEACH.raw = ""; TEACH.msg = ""; PEOPLE = []; clearTimeout(TT); setStatus("여는 중…");
+  if (!g) { PREVIEW = false; S = blank(); draw(); }
+  try { if (g) S = blank(); await tLoad(); if (TEACH.g !== g) return; if (g && S.step === 0) { const s = Math.max(0, ...PEOPLE.map(p => p.s)); S.step = Math.min(s || (S.s3.sent ? 4 : 0), LAST()); } if (g) $("rail").hidden = false; draw(); }
+  catch (e) { TEACH.g = 0; PREVIEW = false; S = blank(); draw(); setStatus(e.server ? e.message : "열지 못했어요. 다시 눌러 주세요.", "err"); }
+  window.scrollTo({ top:0 }); tPoll();
+}
+async function tEnter(k, key){ TEACH = { k, key, g:0, list:[], raw:"" }; try { await tLoad(); } catch (e) { TEACH = null; throw e; }
+  try { sessionStorage.setItem(KEY + "-teach", JSON.stringify({ k, key })); } catch (e) {} $("teachModal").hidden = true; draw(); tPoll(); }
+const tWhy = e => e.server ? (/모둠 번호를 다시/.test(e.message) ? "서버가 아직 강사용 화면을 지원하지 않아요." : e.message) : loginWhy(e)[0];
+const tGate = t => { $("teachModal").hidden = false; $("tcMsg").textContent = t || ""; ($("tcK").value ? $("tcKey") : $("tcK")).focus(); };
+$("teachForm").addEventListener("submit", async e => {
+  e.preventDefault(); const k = +$("tcK").value.trim(), key = $("tcKey").value.trim();
+  if (!(k % 1 === 0 && (k >= 1 && k <= 30 || k === 99))) return tGate("기수는 1~30 가운데 숫자로 써 주세요.");
+  if (!key) return tGate("강사용 비밀번호를 써 주세요.");
+  $("tcGo").disabled = true; $("tcMsg").textContent = "들어가는 중…";
+  try { await tEnter(k, key); $("tcKey").value = ""; $("tcMsg").textContent = ""; } catch (x) { tGate(tWhy(x)); }
+  $("tcGo").disabled = false;
+});
+document.addEventListener("change", e => { if (TEACH && e.target.matches("[data-tpin]")) { const o = e.target.selectedOptions[0]; TEACH.pin = o.value; TEACH.pinG = +o.dataset.g; TEACH.msg = ""; repaint(); } });
+document.addEventListener("click", async e => {
+  if (!TEACH) return; const c = s => e.target.closest(s); let b;
+  if ((b = c("[data-tg]"))) return tOpen(+b.dataset.tg);
+  if (c("[data-tback]")) return tOpen(0);
+  if (c("[data-tout]")) { clearTimeout(TT); TEACH = null; PREVIEW = false; PEOPLE = []; S = blank(); try { sessionStorage.removeItem(KEY + "-teach"); } catch (x) {} $("teachBar").hidden = true; $("main").innerHTML = ""; setStatus(""); return tGate(); }
+  if ((b = c("[data-tpingo]"))) { const T = TEACH, n = T.pin; if (!n) { T.msg = "먼저 선생님을 골라 주세요."; return repaint(); }
+    if (!confirm(`${n} 선생님의 비밀번호를 초기화할까요?`)) return;
+    T.msg = "초기화하는 중…"; repaint();
+    try { await api("pin", { name:n }); T.msg = `초기화했어요. 이제 ${short(n)} 선생님이 새 숫자 4자리로 들어가면 돼요.`; T.pin = ""; } catch (x) { T.msg = x.server ? x.message : "초기화하지 못했어요. 다시 눌러 주세요."; }
+    if (TEACH === T && !T.g) repaint(); }
+});
+
 /* ----- 시작 ----- */
 const startPreview = () => { PREVIEW = true; S = sample(); $("loginModal").hidden = true; syncUI(); draw(); window.scrollTo({ top:0 }); setStatus("예시 둘러보기 중 (저장 안 됨)"); };
 $("btnPreview").onclick = startPreview;
@@ -2136,6 +2225,8 @@ $("bannerGo").onclick = () => { PREVIEW = false; S = blank(); syncUI(); draw(); 
 (async () => {
   S = blank(); syncUI(); draw();
   if (new URL(location.href).searchParams.has("demo")) return startPreview();
+  if (new URL(location.href).searchParams.has("teacher")) { document.title = "강사용 화면 · " + document.title; $("main").innerHTML = ""; $("rail").hidden = true; let t = null; try { t = JSON.parse(sessionStorage.getItem(KEY + "-teach")); } catch (e) {}
+    if (!t) return tGate(); setStatus("여는 중…"); try { await tEnter(t.k, t.key); } catch (e) { setStatus(""); $("tcK").value = t.k; tGate(tWhy(e)); } return; }
   let l = null, d = "g"; try { l = JSON.parse(sessionStorage.getItem(KEY + "-login")); d = sessionStorage.getItem(KEY + "-doc") || ""; } catch (e) {}
   if (!l || !SERVER_URL) return openGate();
   setStatus("설계안을 여는 중…"); try { await enter(l, d); } catch (e) { resetDoc("g"); login = null; S = blank(); syncUI(); draw(); setStatus(""); openGate(); setTimeout(() => loginError([loginWhy(e)]), 0); }

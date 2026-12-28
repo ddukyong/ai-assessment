@@ -8,12 +8,14 @@
  * - 비밀번호는 각자 처음 들어올 때 정한 것을 해시로만 저장하고, 모둠 설계안과 개인 설계안에 같은 것을 씀.
  *   잊은 사람은 '비밀번호 초기화' 시트에 기수와 이름(학교)을 적어 주면, 그 사람이 다음에 쓰는 비밀번호가 새 비밀번호가 됨
  * - '개인으로 하기'는 '개인으로 하기 열기' 시트에서 그 기수 칸에 체크해야 열림 (처음에는 모두 잠김)
+ * - 강사용 화면(주소 뒤에 ?teacher)은 '강사 비밀번호' 시트의 비밀번호로만 열림. 모든 모둠을 보기만 하고 고칠 수 없음.
+ *   비밀번호는 처음에 아무 숫자로 만들어지고, 시트에서 고치면 20초 안에 바뀜 (공개된 이 코드에는 적지 않기)
  * - 코드를 바꾼 뒤에는 [배포 > 배포 관리 > 연필 > 버전: 새 버전 > 배포] (주소는 그대로)
  * - 아래 표시는 이 스크립트가 붙어 있는 스프레드시트 하나만 다루게 권한을 줄임
  * @OnlyCurrentDoc
  */
 const COHORTS = 30, GROUPS = 20;   // 기수는 1~30(연습은 99), 모둠은 1~20
-const SHEET = "설계안", IMG_SHEET = "그림", PIN_SHEET = "비밀번호 초기화", PIN_HEAD = ["기수", "이름(학교)"], SOLO_SHEET = "개인으로 하기 열기", SOLO_HEAD = ["기수", "체크하면 열려요"];
+const SHEET = "설계안", IMG_SHEET = "그림", PIN_SHEET = "비밀번호 초기화", PIN_HEAD = ["기수", "이름(학교)"], SOLO_SHEET = "개인으로 하기 열기", SOLO_HEAD = ["기수", "체크하면 열려요"], KEY_SHEET = "강사 비밀번호", KEY_HEAD = ["강사용 비밀번호 (바꾸려면 아래 칸을 고치세요. 6자 이상)"];
 const HEAD = ["저장 시각", "기수", "모둠 / 개인", "참여자", "학교급·학년·과목", "성취기준", "평가 요소", "유형·배점", "발문", "자료", "조건", "탐구 질문", "질문 초점", "연수 소감", "데이터1", "데이터2", "데이터3", "데이터4"];
 const DATA_COL = 15, DATA_N = 4, CHUNK = 45000, VAL_MAX = 20000, DOC_MAX = 120000, FLUSH_MS = 15000, TTL = 21600, IMG_N = 8;
 const NAME_RE = /^[가-힣]{2,6}\([^()|]{1,15}\)$/;
@@ -24,6 +26,7 @@ function doPost(e){
   try {
     const p = JSON.parse(e.postData.contents), k = Number(p.k), g = Number(p.g);
     if (!(k % 1 === 0 && (k >= 1 && k <= COHORTS || k === 99))) throw new Error("기수를 다시 확인해 주세요.");
+    if (p.key !== undefined) return out_(teach_(p, k));
     if (!(g % 1 === 0 && g >= 1 && g <= GROUPS)) throw new Error("모둠 번호를 다시 확인해 주세요. (1~" + GROUPS + ")");
     p.name = String(p.name || "").replace(/\s+/g, "").replace(/（/g, "(").replace(/）/g, ")");
     if (!NAME_RE.test(p.name)) throw new Error("이름을 '홍길동(수도여고)'처럼 이름(학교) 형태로 써 주세요.");
@@ -105,15 +108,67 @@ function who_(p, id, doc, now){
 /* 소감 나누기: 같은 기수 모든 모둠의 확정한 내용과 소감 (개인 설계안은 보이지 않음) */
 function all_(p){
   member_(p);
+  return { ok:true, groups:groups_(p.k).filter(x => Object.keys(x.d.f).length).map(x => ({ g:x.g, names:Object.keys(x.d.m), f:final_(x.d) })) };
+}
+/* 이 기수에서 한 번이라도 들어온 모둠들 */
+function groups_(k){
   const out = []; let saved = null;
   for (let g = 1; g <= GROUPS; g++) {
-    let d = cached_(p.k, String(g));
-    if (!d) { saved = saved || saved_(p.k); d = saved[g]; }
-    if (!d || !Object.keys(d.f).length) continue;
-    const f = {}; Object.keys(d.f).forEach(k => { if (!/^custom$|\/ai$|\/(judge|link|linkSrc|linkAI|add|at|order|pimg|dmap)(\/|$)/.test(k)) f[k] = d.f[k][0]; });
-    out.push({ g:g, names:Object.keys(d.m), f:f });
+    let d = cached_(k, String(g));
+    if (!d) { saved = saved || saved_(k); d = saved[g]; }
+    if (d) out.push({ g:g, d:d });
   }
-  return { ok:true, groups:out };
+  return out;
+}
+/* 확정한 내용만 (AI 초안과 고치는 중의 표시는 뺌) */
+function final_(d){ const f = {}; Object.keys(d.f).forEach(k => { if (!/^custom$|\/ai$|\/(judge|link|linkSrc|linkAI|add|at|order|pimg|dmap)(\/|$)/.test(k)) f[k] = d.f[k][0]; }); return f; }
+
+/* ===== 강사용 화면: 보기와 비밀번호 초기화만. 설계안을 고치는 길은 없음 ===== */
+function teach_(p, k){
+  const c = CacheService.getScriptCache(), miss = Number(c.get("tmiss") || 0), want = tkey_();
+  if (miss >= 60) throw new Error("비밀번호가 여러 번 틀려서 잠시 막혔어요. 10분 뒤에 다시 해 주세요.");
+  if (want.length < 6 || String(p.key).trim() !== want) { c.put("tmiss", String(miss + 1), 600); Utilities.sleep(700); throw new Error("강사용 비밀번호가 맞지 않아요."); }
+  p.k = k;
+  const act = { list:tlist_, doc:tdoc_, pin:tpin_, file:pic_ }[p.a];
+  if (!act) throw new Error("알 수 없는 요청이에요.");
+  return act(p);
+}
+function tkey_(){
+  const c = CacheService.getScriptCache(); let t = c.get("tkey");
+  if (t === null) {
+    const lock = LockService.getScriptLock(); lock.waitLock(12000);
+    try { t = String(sheet_(KEY_SHEET, KEY_HEAD).getRange(2, 1).getValues()[0][0]).trim(); } finally { lock.releaseLock(); }
+    c.put("tkey", t, 20);
+  }
+  return t;
+}
+/* 지금 들어와 있는 사람과 보고 있는 단계 (who_와 같은 기록을 읽기만 함) */
+function live_(k, gs){
+  const now = Date.now(), keys = [], out = {};
+  gs.forEach(x => Object.keys(x.d.m).slice(-30).forEach(n => keys.push("p|" + k + "|" + x.g + "|" + n)));
+  const all = keys.length ? CacheService.getScriptCache().getAll(keys) : {};
+  Object.keys(all).forEach(key => { const o = JSON.parse(all[key]), a = key.split("|"); if (now - o.t < 20000) (out[a[2]] = out[a[2]] || []).push({ n:a.slice(3).join("|"), s:o.s, f:o.f }); });
+  return out;
+}
+function tlist_(p){
+  const gs = groups_(p.k), on = live_(p.k, gs), has = (d, x) => !!(d.f[x] && d.f[x][0]);
+  return { ok:true, groups:gs.map(x => ({ g:x.g, names:Object.keys(x.d.m), who:on[x.g] || [], ai:["s1/ai", "s2/ai", "s4/ai"].map(a => has(x.d, a)), f:final_(x.d) })) };
+}
+function tdoc_(p){
+  const g = Number(p.g), x = groups_(p.k).find(y => y.g === g); if (!x) throw new Error("이 모둠은 아직 들어온 사람이 없어요.");
+  const f = {}; Object.keys(x.d.f).forEach(k => { f[k] = x.d.f[k][0]; });
+  return { ok:true, g:g, names:Object.keys(x.d.m), who:live_(p.k, [x])[g] || [], f:f };
+}
+/* '비밀번호 초기화' 시트에 한 줄 적어 줌. 그 사람이 다음에 쓰는 비밀번호가 새 비밀번호가 됨 (newPin_) */
+function tpin_(p){
+  const name = String(p.name || ""); if (!groups_(p.k).some(x => x.d.m[name])) throw new Error("이 기수에서 찾을 수 없는 이름이에요.");
+  const lock = LockService.getScriptLock(); lock.waitLock(12000);
+  try {
+    const sh = sheet_(PIN_SHEET, PIN_HEAD), n = sh.getLastRow(), rows = n < 2 ? [] : sh.getRange(2, 1, n - 1, 2).getValues();
+    if (!rows.some(r => parseInt(r[0], 10) === p.k && String(r[1]).replace(/\s+/g, "") === name)) sh.appendRow([p.k, name]);
+    SpreadsheetApp.flush();
+  } finally { lock.releaseLock(); }
+  return { ok:true };
 }
 
 /* ===== 자료 그림 (화면에서 줄여 보냄) ===== */
@@ -126,8 +181,8 @@ function img_(p){
   sheet_(IMG_SHEET, ["저장 시각", "기수", "모둠 / 개인", "번호", "형식", "내용"]).appendRow(row);
   return { ok:true, id:id };
 }
-function file_(p){
-  member_(p);
+function file_(p){ member_(p); return pic_(p); }
+function pic_(p){
   const sh = sheet_(IMG_SHEET, ["저장 시각", "기수", "모둠 / 개인", "번호", "형식", "내용"]), n = sh.getLastRow();
   const ids = n < 2 ? [] : sh.getRange(2, 1, n - 1, 5).getValues(), i = ids.findIndex(r => String(r[3]) === String(p.fid) && Number(r[1]) === p.k);
   if (i < 0) throw new Error("그림을 찾지 못했어요.");
@@ -170,6 +225,7 @@ function sheet_(name, head){
     sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight("bold");
     sh.setFrozenRows(1);
     if (name === SHEET) sheet_(PIN_SHEET, PIN_HEAD);
+    if (name === KEY_SHEET) sh.getRange(2, 1).setValues([[String(100000 + Math.floor(Math.random() * 900000))]]);
     if (name === SOLO_SHEET) { const ks = Array.from({ length:COHORTS }, (_, i) => [i + 1, false]).concat([[99, false]]); sh.getRange(2, 1, ks.length, 2).setValues(ks); sh.getRange(2, 2, ks.length, 1).insertCheckboxes(); }
     if (name === SHEET) { sh.setFrozenColumns(3); sh.hideColumns(DATA_COL, DATA_N); }
   }
